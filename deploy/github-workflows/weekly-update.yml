@@ -1,0 +1,99 @@
+name: Actualización semanal DGE Dengue 2026
+
+on:
+  schedule:
+    # Todos los lunes a las 12:00 UTC (07:00 hora Perú, America/Lima)
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+    inputs:
+      skip_extract:
+        description: "Omitir extracción CDP en vivo (solo recalcular clima/solver/staging)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: weekly-dge-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Chromium para extracción CDP respetuosa
+        if: ${{ !inputs.skip_extract }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends chromium-browser || sudo apt-get install -y --no-install-recommends chromium
+          which chromium chromium-browser google-chrome || true
+
+      - name: Restaurar caché incremental DGE
+        uses: actions/cache@v4
+        with:
+          path: scripts/.cache
+          key: dge-cache-${{ runner.os }}-2026-${{ github.run_id }}
+          restore-keys: |
+            dge-cache-${{ runner.os }}-2026-
+
+      - name: Extraer nuevos cortes semanales DGE (cortés y reanudable)
+        if: ${{ !inputs.skip_extract }}
+        run: |
+          python3 scripts/extract_dge_2026_weekly.py --workers 2 --delay 0.4
+          python3 scripts/prepare_dge_2026_weekly.py
+
+      - name: Actualizar señales climáticas reales (Open-Meteo ERA5)
+        continue-on-error: true
+        run: python3 scripts/fetch_climate_2026.py
+
+      - name: Regenerar límites distritales (si existe capa base en caché)
+        run: |
+          if [ -f scripts/.cache/peru_distrital_simple.geojson ]; then
+            python3 scripts/prepare_district_boundaries.py
+          else
+            echo "[INFO] Usando web/data/peru_distritos_limites.geojson existente."
+          fi
+
+      - name: Ejecutar solver adaptativo ST-DBSCAN + tracker
+        run: python3 scripts/solve_spatiotemporal_clusters.py
+
+      - name: Calcular Rt semanal y pronóstico corto (+4 sem)
+        run: python3 scripts/compute_epi_forecast.py
+
+      - name: Ejecutar backtesting rodante (+1–4 sem, WIS y cobertura P10–P90)
+        run: python3 scripts/run_forecast_backtest.py
+
+      - name: Pre-comprimir .gz, generar dist/gcs_stage y validar esquemas BQ
+        run: python3 scripts/build_release_and_gcs_stage.py --validate-bq-schemas
+
+      - name: Publicar cambios en web/data/ (dispara Cloudflare Pages)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/*.json web/data/*.json.gz web/data/peru_distritos_limites.geojson web/data/peru_distritos_limites.geojson.gz
+          if git diff --cached --quiet; then
+            echo "[INFO] Sin cambios nuevos en web/data/."
+          else
+            CUT_DATE="$(date -u +%Y-%m-%d)"
+            git commit -m "chore(data): actualización semanal DGE + ST-DBSCAN (${CUT_DATE})"
+            git push
+          fi
+
+      - name: Subir artefacto de staging GCS/BigQuery (opcional)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dge-dengue-gcs-stage-${{ github.run_id }}
+          path: dist/gcs_stage/
+          retention-days: 14

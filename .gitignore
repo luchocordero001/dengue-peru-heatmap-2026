@@ -1,0 +1,20 @@
+# Local caches, raw downloads & temporary artifacts
+scripts/.cache/
+dist/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+
+# Pre-compressed local gzip copies & legacy 24MB GeoJSON (CDN/GitHub Pages compresses on the fly; Dockerfile builds .gz)
+web/data/*.gz
+web/data/dengue_points.geojson
+
+# Secrets & Terraform local state
+*.env
+.env.*
+deploy/gcp/terraform/.terraform/
+deploy/gcp/terraform/*.tfstate
+deploy/gcp/terraform/*.tfstate.*
+deploy/gcp/terraform/terraform.tfvars

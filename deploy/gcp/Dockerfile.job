@@ -1,0 +1,49 @@
+# =============================================================================
+# DGE Dengue Heatmap Perú — Imagen Batch para Cloud Run Job (Actualización semanal)
+# Ejecuta: extracción DGE -> solver ST-DBSCAN -> staging GCS -> upload al bucket.
+# Disparado semanalmente por Cloud Scheduler (lunes 06:00 America/Lima).
+# Build desde la raíz del repo:
+#   docker build -f deploy/gcp/Dockerfile.job -t dge-dengue-job:latest .
+# =============================================================================
+
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DEBIAN_FRONTEND=noninteractive \
+    GCS_BUCKET="" \
+    SKIP_EXTRACT="0" \
+    CHROME_BIN="/usr/bin/chromium"
+
+# Chromium headless (requerido por extract_dge_2026_weekly.py vía CDP) + gcloud CLI mínimo
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      chromium \
+      ca-certificates \
+      curl \
+      gnupg \
+      tar \
+    && echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+       > /etc/apt/sources.list.d/google-cloud-sdk.list \
+    && curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+       | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg \
+    && apt-get update && apt-get install -y --no-install-recommends google-cloud-cli \
+    && apt-get purge -y gnupg \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Scripts del pipeline (100% Python 3.12 stdlib, cero pip dependencies)
+COPY scripts/ ./scripts/
+COPY web/data/ ./web/data/
+COPY deploy/gcp/schemas/ ./deploy/gcp/schemas/
+COPY deploy/gcp/run_weekly_job.sh ./deploy/gcp/run_weekly_job.sh
+RUN chmod +x ./deploy/gcp/run_weekly_job.sh
+
+# Usuario no-root para mínimo privilegio en Cloud Run Jobs
+RUN useradd --create-home --shell /bin/bash pipeline \
+    && mkdir -p /app/dist/gcs_stage /app/scripts/.cache \
+    && chown -R pipeline:pipeline /app
+USER pipeline
+
+ENTRYPOINT ["/app/deploy/gcp/run_weekly_job.sh"]

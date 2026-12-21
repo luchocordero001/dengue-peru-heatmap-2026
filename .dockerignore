@@ -1,0 +1,10 @@
+# Exclude large local caches, generated staging artifacts, and Python bytecode
+scripts/.cache/
+dist/
+**/__pycache__/
+*.pyc
+.git/
+.gitignore
+web/data/*.gz
+web/data/dengue_points.geojson
+*.png

@@ -1,0 +1,23 @@
+[
+  { "name": "anio", "type": "INTEGER", "mode": "REQUIRED", "description": "Año epidemiológico (2026)" },
+  { "name": "se", "type": "INTEGER", "mode": "REQUIRED", "description": "Semana epidemiológica (1..53)" },
+  { "name": "ubigeo", "type": "STRING", "mode": "REQUIRED", "description": "Código UBIGEO INEI de 6 dígitos" },
+  { "name": "distrito", "type": "STRING", "mode": "REQUIRED", "description": "Nombre del distrito" },
+  { "name": "provincia", "type": "STRING", "mode": "NULLABLE", "description": "Nombre de la provincia" },
+  { "name": "departamento", "type": "STRING", "mode": "REQUIRED", "description": "Nombre del departamento" },
+  { "name": "regime", "type": "STRING", "mode": "REQUIRED", "description": "Régimen activo: BWh_normal | Transicion | Brote_FEN | Selva_endemica" },
+  { "name": "eps_s_m", "type": "INTEGER", "mode": "REQUIRED", "description": "Radio espacial ST-DBSCAN aplicado al distrito-semana (m)" },
+  { "name": "eps_t_wk", "type": "INTEGER", "mode": "REQUIRED", "description": "Ventana temporal ST-DBSCAN aplicada (semanas)" },
+  { "name": "min_pts", "type": "INTEGER", "mode": "REQUIRED", "description": "Umbral min_pts aplicado al distrito-semana" },
+  { "name": "anti_percolacion", "type": "BOOLEAN", "mode": "REQUIRED", "description": "Si el distrito activó refinamiento anti-percolación en esa SE" },
+  { "name": "geo_cases_wk", "type": "INTEGER", "mode": "REQUIRED", "description": "Casos domiciliarios (tipo_code == 0) en la SE" },
+  { "name": "total_cases_wk", "type": "INTEGER", "mode": "NULLABLE", "description": "Total de casos mapeados en la SE (geo + ref + otros)" },
+  { "name": "ref_cases_wk", "type": "INTEGER", "mode": "NULLABLE", "description": "Casos referenciales (EESS/CP) en la SE" },
+  { "name": "otros_cases_wk", "type": "INTEGER", "mode": "NULLABLE", "description": "Otros casos mapeados en la SE" },
+  { "name": "pct_geo_wk", "type": "FLOAT", "mode": "NULLABLE", "description": "Porcentaje de casos georreferenciados en la SE" },
+  { "name": "pct_geo_anual", "type": "FLOAT", "mode": "NULLABLE", "description": "Porcentaje anual de georreferenciación domiciliaria del distrito" },
+  { "name": "growth_pct", "type": "FLOAT", "mode": "NULLABLE", "description": "Variación porcentual semanal de casos geo (%)" },
+  { "name": "t_mean_c", "type": "FLOAT", "mode": "NULLABLE", "description": "Temperatura media semanal (°C)" },
+  { "name": "precip_14d_mm", "type": "FLOAT", "mode": "NULLABLE", "description": "Precipitación acumulada 14 días (mm)" },
+  { "name": "ingested_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "Timestamp UTC de generación/exportación del staging" }
+]

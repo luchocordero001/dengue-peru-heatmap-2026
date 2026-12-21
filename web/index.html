@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Calor Continuo de Dengue — Perú (DGE)</title>
+  <meta name="description" content="Mapa de calor continuo GPU-acelerado (WebGL) de casos de dengue en todos los distritos del Perú, sin pérdida de zonas afectadas al hacer zoom in o zoom out." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='40%25' stop-color='%23ef4444'/%3E%3Cstop offset='75%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221e" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Map Container -->
+    <div id="map" class="map-canvas" role="application" aria-label="Mapa de calor continuo de dengue en el Perú"></div>
+
+    <!-- Mobile / Collapse Sidebar Button -->
+    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Mostrar u ocultar panel de control" aria-expanded="true" title="Mostrar/ocultar panel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <line x1="9" y1="3" x2="9" y2="21" />
+      </svg>
+    </button>
+
+    <!-- Left Control Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Panel de filtros y métricas">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" fill="url(#heatGradIcon)" />
+              <circle cx="12" cy="12" r="4.5" fill="#fef08a" fill-opacity="0.95" />
+              <defs>
+                <radialGradient id="heatGradIcon" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="55%" stop-color="#f97316" />
+                  <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.7" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1>Dengue Heatmap Perú</h1>
+            <p id="brand-subtitle" class="subtitle">Cobertura continua · Todos los distritos</p>
+          </div>
+        </div>
+        <div id="data-source-badge" class="source-badge is-loading" title="Origen de los datos cargados">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="data-source-label">Cargando datos…</span>
+        </div>
+      </header>
+
+      <div class="sidebar-body">
+        <!-- Metrics -->
+        <section class="panel-section" aria-label="Métricas visibles">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Casos / Peso</span>
+              <span id="metric-casos" class="metric-value">—</span>
+              <span id="metric-casos-sub" class="metric-sub">En filtro activo</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Distritos afectados</span>
+              <span id="metric-distritos" class="metric-value">—</span>
+              <span id="metric-distritos-sub" class="metric-sub">De — en dataset</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Puntos activos</span>
+              <span id="metric-puntos" class="metric-value">—</span>
+              <span class="metric-sub">Sin recorte por zoom</span>
+            </div>
+            <div class="metric-card metric-card-ok">
+              <span class="metric-label">Continuidad zoom</span>
+              <span id="metric-zoom-state" class="metric-value">0–22</span>
+              <span class="metric-sub">WebGL persistente</span>
+            </div>
+          </div>
+
+          <!-- Indicador de cobertura de georreferenciación -->
+          <div id="geo-quality-card" class="geo-quality-card hidden" aria-label="Cobertura de georreferenciación">
+            <div class="geo-quality-head">
+              <span class="geo-quality-title">Precisión espacial</span>
+              <span id="geo-pct-badge" class="geo-pct-badge">—% domicilio</span>
+            </div>
+            <div class="geo-bar" role="img" aria-label="Proporción entre casos georreferenciados, referenciales y otros">
+              <span id="geo-bar-dom" class="geo-seg geo-seg-dom" style="width: 0%"></span>
+              <span id="geo-bar-ref" class="geo-seg geo-seg-ref" style="width: 0%"></span>
+              <span id="geo-bar-oth" class="geo-seg geo-seg-oth" style="width: 0%"></span>
+            </div>
+            <div class="geo-stats-row">
+              <span class="geo-stat"><i class="dot-dom"></i>Geo: <strong id="geo-count-dom">—</strong></span>
+              <span class="geo-stat"><i class="dot-ref"></i>Ref: <strong id="geo-count-ref">—</strong></span>
+              <span class="geo-stat"><i class="dot-oth"></i>Otros: <strong id="geo-count-oth">—</strong></span>
+            </div>
+            <div id="geo-notified-row" class="geo-notified-row hidden"></div>
+            <div id="geo-low-warning" class="geo-warning hidden" role="note">
+              ⚠ Georreferenciación &lt; 50 %: en esta zona predominan puntos referenciales (EESS/CP) sobre domicilios exactos.
+            </div>
+          </div>
+        </section>
+
+        <!-- District Search -->
+        <section class="panel-section" aria-label="Buscador de distrito">
+          <label class="section-title" for="district-search">Buscador de distrito</label>
+          <div class="search-wrapper">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="district-search"
+              type="search"
+              placeholder="Ej. Sullana, Iquitos, SJL o UBIGEO…"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="search-results"
+            />
+            <button id="search-clear" class="search-clear hidden" type="button" aria-label="Limpiar búsqueda">&times;</button>
+            <ul id="search-results" class="search-results hidden" role="listbox" aria-label="Resultados de distritos"></ul>
+          </div>
+        </section>
+
+        <!-- Cascading Location Filters -->
+        <section class="panel-section" aria-label="Filtros geográficos">
+          <div class="section-header-row">
+            <span class="section-title">Ubicación</span>
+            <button id="btn-reset-filters" class="link-btn" type="button">Ver todo el Perú</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="filter-departamento">Departamento</label>
+              <select id="filter-departamento">
+                <option value="">Todos los departamentos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-provincia">Provincia</label>
+              <select id="filter-provincia" disabled>
+                <option value="">Todas las provincias</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-distrito">Distrito</label>
+              <select id="filter-distrito">
+                <option value="">Todos los distritos</option>
+              </select>
+            </div>
+
+            <div id="tipo-filter-group" class="field hidden">
+              <span class="field-label">Tipo de ubicación</span>
+              <div class="segmented-control seg-4" role="group" aria-label="Filtrar por tipo de coordenada">
+                <button type="button" class="seg-btn active" data-tipo="" aria-pressed="true">Todos</button>
+                <button type="button" class="seg-btn" data-tipo="georreferenciado" aria-pressed="false" title="Domicilios geocodificados">Domicilio</button>
+                <button type="button" class="seg-btn" data-tipo="referencial" aria-pressed="false" title="Centro poblado o establecimiento de salud">Referenc.</button>
+                <button type="button" class="seg-btn" data-tipo="total" aria-pressed="false" title="Otros registros en Puntos - Total sin subgrupo">Otros</button>
+              </div>
+            </div>
+
+            <div id="temporal-filters" class="temporal-row hidden">
+              <div class="field">
+                <label for="filter-anio">Año</label>
+                <select id="filter-anio">
+                  <option value="">Todos</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filter-semana">Semana ep.</label>
+                <select id="filter-semana">
+                  <option value="">Todas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Heatmap Controls -->
+        <section class="panel-section" aria-label="Controles del mapa de calor">
+          <div class="section-header-row">
+            <span class="section-title">Mapa de calor</span>
+            <button id="btn-reset-style" class="link-btn" type="button">Restablecer</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="ctrl-radius">Radio</label>
+              <output id="out-radius" for="ctrl-radius">1.0×</output>
+            </div>
+            <input id="ctrl-radius" type="range" min="0.5" max="2.5" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="ctrl-intensity">Intensidad</label>
+              <output id="out-intensity" for="ctrl-intensity">1.0×</output>
+            </div>
+            <input id="ctrl-intensity" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="ctrl-opacity">Opacidad</label>
+              <output id="out-opacity" for="ctrl-opacity">90%</output>
+            </div>
+            <input id="ctrl-opacity" type="range" min="0.25" max="1.0" step="0.05" value="0.90" />
+          </div>
+
+          <label class="toggle-row" for="toggle-points">
+            <span class="toggle-copy">
+              <strong>Puntos individuales</strong>
+              <small>Rojo: domicilio · Azul: referencial · Ámbar: otros</small>
+            </span>
+            <span class="switch">
+              <input id="toggle-points" type="checkbox" />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row" for="toggle-boundaries">
+            <span class="toggle-copy">
+              <strong>Límites distritales</strong>
+              <small>Fronteras INEI y resaltado del ámbito activo</small>
+            </span>
+            <span class="switch">
+              <input id="toggle-boundaries" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+        </section>
+
+        <!-- ST-DBSCAN Clusters & Trajectories -->
+        <section id="clusters-section" class="panel-section hidden" aria-label="Focos y trayectorias ST-DBSCAN">
+          <div class="section-header-row">
+            <span class="section-title-help" data-help="stdbscan">
+              <span class="section-title">Focos ST-DBSCAN</span>
+              <button type="button" class="help-dot" data-help="stdbscan" aria-label="¿Qué es Focos ST-DBSCAN y cómo se interpreta?">?</button>
+            </span>
+            <span id="clusters-active-count" class="clusters-pill">0 focos</span>
+          </div>
+
+          <label class="toggle-row" for="toggle-clusters" data-help="stdbscan">
+            <span class="toggle-copy">
+              <strong>Focos y trayectorias</strong>
+              <small>Elipses SDE + flechas semanales (solo domicilio)</small>
+            </span>
+            <span class="switch">
+              <input id="toggle-clusters" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <div class="lifecycle-toolbar">
+            <span class="lc-toolbar-label">Filtrar estado:</span>
+            <div class="lc-quick-btns">
+              <button type="button" id="btn-lc-all" class="lc-quick-btn active" aria-pressed="true">Todos</button>
+              <button type="button" id="btn-lc-growing" class="lc-quick-btn" aria-pressed="false" data-help="growing">Crecientes</button>
+            </div>
+          </div>
+
+          <div id="lifecycle-filters" class="lifecycle-legend" role="group" aria-label="Filtrar focos ST-DBSCAN por ciclo de vida">
+            <button type="button" class="lc-chip-btn active" data-state="nuevo" data-help="state-nuevo" aria-pressed="true">
+              <span class="lc-left"><i style="background:#a855f7"></i>Nuevo</span>
+              <span class="lc-count" data-count-for="nuevo">0</span>
+            </button>
+            <button type="button" class="lc-chip-btn active" data-state="expandiendo" data-help="state-expandiendo" aria-pressed="true">
+              <span class="lc-left"><i style="background:#ef4444"></i>Expand.</span>
+              <span class="lc-count" data-count-for="expandiendo">0</span>
+            </button>
+            <button type="button" class="lc-chip-btn active" data-state="desplazando" data-help="state-desplazando" aria-pressed="true">
+              <span class="lc-left"><i style="background:#f97316"></i>Desplaz.</span>
+              <span class="lc-count" data-count-for="desplazando">0</span>
+            </button>
+            <button type="button" class="lc-chip-btn active" data-state="estable" data-help="state-estable" aria-pressed="true">
+              <span class="lc-left"><i style="background:#eab308"></i>Estable</span>
+              <span class="lc-count" data-count-for="estable">0</span>
+            </button>
+            <button type="button" class="lc-chip-btn active" data-state="fusion" data-help="state-fusion" aria-pressed="true">
+              <span class="lc-left"><i style="background:#ec4899"></i>Fusión</span>
+              <span class="lc-count" data-count-for="fusion">0</span>
+            </button>
+            <button type="button" class="lc-chip-btn active" data-state="apagandose" data-help="state-apagandose" aria-pressed="true">
+              <span class="lc-left"><i style="background:#38bdf8"></i>Apagándose</span>
+              <span class="lc-count" data-count-for="apagandose">0</span>
+            </button>
+          </div>
+
+          <div id="regime-active-row" class="regime-active-row hidden" data-help="regime">
+            <span class="regime-label">Régimen:</span>
+            <span id="regime-active-badge" class="regime-badge">—</span>
+          </div>
+
+          <div class="export-row">
+            <button id="btn-export-geojson" class="mini-action-btn" type="button" title="Exportar focos visibles en GeoJSON para SIG/brigadas">
+              Exportar GeoJSON
+            </button>
+            <button id="btn-export-csv" class="mini-action-btn" type="button" title="Exportar focos visibles en CSV para brigadas">
+              Exportar CSV
+            </button>
+          </div>
+        </section>
+
+        <!-- Legend -->
+        <section class="panel-section" aria-label="Leyenda de densidad de calor">
+          <span class="section-title">Densidad relativa de calor</span>
+          <div id="legend-bar" class="legend-bar" role="img" aria-label="Gradiente de densidad de calor de muy baja (azul) a crítica (rojo)"></div>
+          <div class="legend-labels">
+            <span>Muy baja</span>
+            <span>Baja</span>
+            <span>Moderada</span>
+            <span>Alta</span>
+            <span>Crítica</span>
+          </div>
+          <p class="legend-hint">
+            Ponderación logarítmica: incluso distritos con pocos casos mantienen visibilidad al alejar o acercar.
+          </p>
+        </section>
+
+        <!-- Analysis Center & Simulator Button -->
+        <button id="btn-open-metrics" class="method-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>Análisis, Simulador y Metodología</span>
+        </button>
+
+        <!-- Technical Note -->
+        <details class="tech-note">
+          <summary>¿Cómo evita desaparecer zonas al hacer zoom?</summary>
+          <p>
+            El visor Shiny original de la DGE obliga a elegir un solo departamento y usa <code>lfx-webgl-heatmap</code> con radio fijo en metros (<code>1100 m</code>). Al alejar (zoom 6–8) ese radio colapsa a 1–2 px y el calor desaparece; al acercar (zoom 14–16) se diluye en una mancha gigante.
+          </p>
+          <p>
+            Esta aplicación carga todos los distritos del Perú en una única capa WebGL <code>heatmap</code> de MapLibre GL JS con <code>heatmap-radius</code>, <code>heatmap-intensity</code> y <code>heatmap-opacity</code> interpolados en píxeles de pantalla desde zoom 0 hasta zoom 22, sin <code>clearMarkers</code> ni recorte por servidor.
+          </p>
+          <p id="data-note-detail" class="note-meta"></p>
+        </details>
+
+        <!-- Civic Collaboration, Attribution & Visit Counter -->
+        <footer class="sidebar-footer" aria-label="Atribución, limitaciones y contador de visitas">
+          <p class="footer-epi-note">
+            Solo casos notificados (~1 de cada ~31 infecciones reales en escenario central; 75–90 % asintomáticas). Últimas 1–2 SE provisionales por rezago de notificación.
+          </p>
+          <div class="footer-meta-row">
+            <span class="footer-attrib">CDC/MINSA (DGE) · INEI · Open-Meteo ERA5 · MIT</span>
+            <span id="visit-counter" class="visit-pill hidden" title="Contador anónimo de visitas (sin cookies ni PII)"></span>
+          </div>
+        </footer>
+      </div>
+    </aside>
+
+    <!-- Top-Right Live HUD + Epidemic Curve -->
+    <div class="map-hud-top" aria-label="Estado del mapa, selector de mapa base y curva epidémica">
+      <div class="hud-top-row">
+        <div class="hud-pill status-pill" id="coverage-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="zoom-readout" class="zoom-readout">Zoom 5.4 · Nacional</span>
+        </div>
+
+        <div class="hud-pill basemap-switcher" role="group" aria-label="Mapa base">
+          <button type="button" class="basemap-btn active" data-basemap="dark" aria-pressed="true">Oscuro</button>
+          <button type="button" class="basemap-btn" data-basemap="light" aria-pressed="false">Claro</button>
+          <button type="button" class="basemap-btn" data-basemap="osm" aria-pressed="false">Calles</button>
+        </div>
+      </div>
+
+      <!-- Epidemic Curve Interactive Widget (SE 01–49) -->
+      <section id="epi-curve-card" class="epi-card hidden" aria-label="Curva epidémica semanal 2026">
+        <div class="epi-header">
+          <div class="epi-title-group">
+            <span class="epi-title">Curva epidémica 2026</span>
+            <span id="epi-summary" class="epi-summary">SE 01–49</span>
+            <span id="epi-rt-badge" class="rt-badge hidden" title="Número reproductivo efectivo estimado (Cori / EpiEstim)">Rt —</span>
+          </div>
+          <div class="epi-header-actions">
+            <button id="epi-analysis-btn" class="epi-analysis-btn" type="button" title="Abrir Centro de Análisis y Simulador What-If">Análisis y Simulador</button>
+            <button id="epi-collapse-btn" class="epi-icon-btn" type="button" aria-label="Contraer o expandir curva epidémica" aria-expanded="true" title="Contraer / expandir">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="epi-body" class="epi-body">
+          <div id="epi-chart-wrap" class="epi-chart-wrap">
+            <svg id="epi-svg" class="epi-svg" viewBox="0 0 368 104" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfico de barras de casos por semana epidemiológica"></svg>
+            <div id="epi-tooltip" class="epi-tooltip hidden" role="tooltip"></div>
+          </div>
+
+          <div class="epi-modes" role="group" aria-label="Ventana temporal">
+            <button type="button" class="epi-mode-btn" data-mode="1w" aria-pressed="false">1 sem</button>
+            <button type="button" class="epi-mode-btn" data-mode="2w" aria-pressed="false">Últ. 2</button>
+            <button type="button" class="epi-mode-btn" data-mode="3w" aria-pressed="false">Últ. 3</button>
+            <button type="button" class="epi-mode-btn" data-mode="4w" aria-pressed="false">Últ. 4</button>
+            <button type="button" class="epi-mode-btn active" data-mode="acumulado" aria-pressed="true">Acum.</button>
+            <button type="button" class="epi-mode-btn" data-mode="rango" aria-pressed="false">Rango</button>
+          </div>
+
+          <div id="epi-range-row" class="epi-range-row hidden">
+            <select id="epi-range-start" aria-label="Semana de inicio"></select>
+            <span class="epi-range-sep">–</span>
+            <select id="epi-range-end" aria-label="Semana de fin"></select>
+          </div>
+
+          <div class="epi-playback">
+            <button id="epi-prev-btn" class="epi-step-btn" type="button" aria-label="Semana anterior" title="Semana anterior">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="16,4 6,12 16,20"/></svg>
+            </button>
+            <button id="epi-play-btn" class="epi-play-btn" type="button" aria-label="Reproducir evolución semanal" aria-pressed="false" title="Animar semanas">
+              <svg id="epi-play-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+              <span>Play</span>
+            </button>
+            <button id="epi-next-btn" class="epi-step-btn" type="button" aria-label="Semana siguiente" title="Semana siguiente">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="8,4 18,12 8,20"/></svg>
+            </button>
+            <span id="epi-date-label" class="epi-date-label">04/01/2026 — 12/12/2026</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom-Right Zoom Level Presets -->
+    <div class="map-hud-bottom" role="group" aria-label="Vistas rápidas por nivel de zoom">
+      <button type="button" class="preset-btn active" data-preset="nacional" title="Vista nacional de todo el Perú">
+        Nacional <small>z5.5</small>
+      </button>
+      <button type="button" class="preset-btn" data-preset="regional" title="Vista regional / provincial">
+        Regional <small>z10</small>
+      </button>
+      <button type="button" class="preset-btn" data-preset="distrital" title="Vista distrital">
+        Distrital <small>z13.5</small>
+      </button>
+      <button type="button" class="preset-btn" data-preset="barrial" title="Vista barrial / nivel casa">
+        Barrial <small>z16.5</small>
+      </button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+      <div class="loader-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-message">Cargando datos de dengue del Perú…</p>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Epidemiological Analysis & Simulation Center Modal -->
+    <div id="metrics-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="metrics-modal-title">
+      <div class="modal-card modal-card-xl">
+        <div class="modal-head">
+          <div>
+            <h2 id="metrics-modal-title">Centro de Análisis y Simulación Epidemiológica</h2>
+            <p class="modal-sub" id="metrics-modal-scope">Ámbito activo: Perú · Datos reales CDC/MINSA DGE 2026 (SE 01–49)</p>
+          </div>
+          <button id="btn-close-metrics" class="modal-close" type="button" aria-label="Cerrar panel">&times;</button>
+        </div>
+        <div id="modal-scope-bar" class="modal-scope-bar" aria-label="Selector rápido de ámbito en el simulador">
+          <div class="scope-pills">
+            <button type="button" class="scope-pill" data-scope="PERU">Perú</button>
+            <button type="button" class="scope-pill" data-scope="METRO:LIMA">Lima Metro</button>
+            <button type="button" class="scope-pill" data-scope="METRO:LIMA_CALLAO">Lima + Callao</button>
+          </div>
+          <div class="scope-search-wrap">
+            <input id="modal-scope-search" type="search" placeholder="Cambiar a depto. o distrito (ej. Surco, SJM, Chiclayo)…" autocomplete="off" />
+            <ul id="modal-scope-results" class="search-results hidden" role="listbox"></ul>
+          </div>
+          <button type="button" id="modal-sync-map-btn" class="scope-sync-btn" title="Aplicar este ámbito en el mapa">Ubicar en mapa</button>
+        </div>
+        <div id="modal-breadcrumb" class="modal-breadcrumb" aria-label="Ruta geográfica"></div>
+        <nav class="modal-tabs" role="tablist" aria-label="Secciones de análisis epidemiológico">
+          <button type="button" class="modal-tab active" role="tab" data-tab="forecast" aria-selected="true">Rt y Simulador (+4 sem)</button>
+          <button type="button" class="modal-tab" role="tab" data-tab="pyramid" aria-selected="false">Subregistro y Pirámide</button>
+          <button type="button" class="modal-tab" role="tab" data-tab="entomology" aria-selected="false">Entomología (Aedes)</button>
+          <button type="button" class="modal-tab" role="tab" data-tab="methodology" aria-selected="false">Metodología y Rendimiento</button>
+        </nav>
+        <div id="metrics-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rich Floating Help Popover (portal outside scrollable sidebar) -->
+  <div id="rich-tooltip" class="rich-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/config.js?v=20261221e"></script>
+  <script src="js/fallback-data.js?v=20261221e"></script>
+  <script src="js/data-loader.js?v=20261221e"></script>
+  <script src="js/heatmap-layers.js?v=20261221e"></script>
+  <script src="js/boundary-layers.js?v=20261221e"></script>
+  <script src="js/cluster-layers.js?v=20261221e"></script>
+  <script src="js/epi-curve.js?v=20261221e"></script>
+  <script src="js/analysis-center.js?v=20261221e"></script>
+  <script src="js/app.js?v=20261221f"></script>
+</body>
+</html>
