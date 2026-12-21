@@ -89,7 +89,7 @@ window.DENGUE_CONFIG = {
 
   // Parámetros por defecto del usuario
   defaults: {
-    basemap: "dark",
+    basemap: "light",
     radiusMultiplier: 1.0,
     intensityMultiplier: 1.0,
     opacity: 0.9,

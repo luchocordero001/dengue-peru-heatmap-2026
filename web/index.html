@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
 
   <!-- MapLibre GL JS -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221e" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221i" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -58,6 +58,27 @@
       </header>
 
       <div class="sidebar-body">
+        <!-- Citizen Feature: Check dengue cases near home -->
+        <section class="panel-section my-zone-section" aria-label="Consulta ciudadana cerca de tu casa">
+          <button id="btn-my-zone" class="my-zone-btn" type="button">
+            <span class="my-zone-btn-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            <span class="my-zone-btn-copy">
+              <strong>Ver si hay casos de dengue en mi zona</strong>
+              <small>Presiona clic si estás en tu casa · Privado (solo en tu equipo)</small>
+            </span>
+          </button>
+          <div class="my-zone-alt-row">
+            <button id="btn-pick-zone" class="link-btn" type="button">O marcar mi cuadra haciendo clic en el mapa</button>
+            <button id="btn-clear-zone" class="link-btn hidden" type="button">Limpiar</button>
+          </div>
+          <div id="my-zone-card" class="my-zone-card hidden" role="region" aria-live="polite" aria-label="Resultado de casos en tu zona"></div>
+        </section>
+
         <!-- Metrics -->
         <section class="panel-section" aria-label="Métricas visibles">
           <div class="metrics-grid">
@@ -342,14 +363,17 @@
           <p id="data-note-detail" class="note-meta"></p>
         </details>
 
-        <!-- Civic Collaboration, Attribution & Visit Counter -->
+        <!-- Civic Collaboration, Attribution, Disclaimer & Visit Counter -->
         <footer class="sidebar-footer" aria-label="Atribución, limitaciones y contador de visitas">
           <p class="footer-epi-note">
-            Solo casos notificados (~1 de cada ~31 infecciones reales en escenario central; 75–90 % asintomáticas). Últimas 1–2 SE provisionales por rezago de notificación.
+            Proyecto independiente de colaboración social (no oficial del MINSA/CDC). Solo muestra casos notificados (~1 de cada ~31 infecciones reales; 75–90 % asintomáticas) con rezago en las últimas 1–2 SE.
           </p>
           <div class="footer-meta-row">
-            <span class="footer-attrib">CDC/MINSA (DGE) · INEI · Open-Meteo ERA5 · MIT</span>
+            <span class="footer-attrib">CDC/MINSA · INEI · Open-Meteo · MIT / CC BY 4.0</span>
             <span id="visit-counter" class="visit-pill hidden" title="Contador anónimo de visitas (sin cookies ni PII)"></span>
+          </div>
+          <div class="footer-legal-row">
+            <button id="btn-open-legal" type="button" class="footer-legal-btn">Aviso legal, fuentes de datos y licencia de uso →</button>
           </div>
         </footer>
       </div>
@@ -364,8 +388,8 @@
         </div>
 
         <div class="hud-pill basemap-switcher" role="group" aria-label="Mapa base">
-          <button type="button" class="basemap-btn active" data-basemap="dark" aria-pressed="true">Oscuro</button>
-          <button type="button" class="basemap-btn" data-basemap="light" aria-pressed="false">Claro</button>
+          <button type="button" class="basemap-btn" data-basemap="dark" aria-pressed="false">Oscuro</button>
+          <button type="button" class="basemap-btn active" data-basemap="light" aria-pressed="true">Claro</button>
           <button type="button" class="basemap-btn" data-basemap="osm" aria-pressed="false">Calles</button>
         </div>
       </div>
@@ -480,7 +504,7 @@
           <button type="button" class="modal-tab active" role="tab" data-tab="forecast" aria-selected="true">Rt y Simulador (+4 sem)</button>
           <button type="button" class="modal-tab" role="tab" data-tab="pyramid" aria-selected="false">Subregistro y Pirámide</button>
           <button type="button" class="modal-tab" role="tab" data-tab="entomology" aria-selected="false">Entomología (Aedes)</button>
-          <button type="button" class="modal-tab" role="tab" data-tab="methodology" aria-selected="false">Metodología y Rendimiento</button>
+          <button type="button" class="modal-tab" role="tab" data-tab="methodology" aria-selected="false">Metodología y Licencia</button>
         </nav>
         <div id="metrics-modal-body" class="modal-body"></div>
       </div>
@@ -492,14 +516,15 @@
 
   <!-- Scripts -->
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/config.js?v=20261221e"></script>
-  <script src="js/fallback-data.js?v=20261221e"></script>
-  <script src="js/data-loader.js?v=20261221e"></script>
-  <script src="js/heatmap-layers.js?v=20261221e"></script>
-  <script src="js/boundary-layers.js?v=20261221e"></script>
-  <script src="js/cluster-layers.js?v=20261221e"></script>
-  <script src="js/epi-curve.js?v=20261221e"></script>
-  <script src="js/analysis-center.js?v=20261221e"></script>
-  <script src="js/app.js?v=20261221f"></script>
+  <script src="js/config.js?v=20261221i"></script>
+  <script src="js/fallback-data.js?v=20261221i"></script>
+  <script src="js/data-loader.js?v=20261221i"></script>
+  <script src="js/heatmap-layers.js?v=20261221i"></script>
+  <script src="js/boundary-layers.js?v=20261221i"></script>
+  <script src="js/cluster-layers.js?v=20261221i"></script>
+  <script src="js/my-zone.js?v=20261221i"></script>
+  <script src="js/epi-curve.js?v=20261221i"></script>
+  <script src="js/analysis-center.js?v=20261221i"></script>
+  <script src="js/app.js?v=20261221i"></script>
 </body>
 </html>

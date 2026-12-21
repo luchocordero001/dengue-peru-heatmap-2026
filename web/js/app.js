@@ -15,6 +15,7 @@
   const layers = window.DengueHeatmapLayers;
   const boundaryLayers = window.DengueBoundaryLayers;
   const clusterLayers = window.DengueClusterLayers;
+  const myZone = window.DengueMyZone;
   const analysisCenter = window.DengueAnalysisCenter;
 
   const state = {
@@ -51,6 +52,8 @@
   let activePopup = null;
   let searchActiveIndex = -1;
   let searchMatches = [];
+  let isPickingZone = false;
+  let lastZoneResult = null;
 
   const perfStats = {
     fetchMs: 0,
@@ -987,6 +990,7 @@
   }
 
   function showClusterPopup(props, lngLat) {
+    if (isPickingZone) return;
     const stMeta = cfg.clusterStates[props.state] || { label: props.state, color: "#eab308" };
     const regLabel = cfg.regimeLabels[props.regime] || props.regime;
     const speedTxt = Number(props.speed_m_wk || 0) > 0
@@ -1042,6 +1046,7 @@
   }
 
   function showFeaturePopup(feature, lngLat) {
+    if (isPickingZone) return;
     const p = feature.properties;
     const [lng, lat] = feature.geometry.coordinates;
     const temporal = p.periodo || (
@@ -1476,6 +1481,16 @@
     }
 
     dom.btnOpenMetrics.addEventListener("click", () => openAnalysisModal("forecast", true));
+    const btnOpenLegal = document.getElementById("btn-open-legal");
+    if (btnOpenLegal) {
+      btnOpenLegal.addEventListener("click", () => {
+        openAnalysisModal("methodology", false);
+        requestAnimationFrame(() => {
+          const panel = dom.metricsModalBody?.querySelector("#legal-disclaimer-panel");
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
     if (dom.epiAnalysisBtn) {
       dom.epiAnalysisBtn.addEventListener("click", () => openAnalysisModal("forecast", true));
     }
@@ -1781,6 +1796,202 @@
     });
   }
 
+  function setPickZoneMode(enabled) {
+    isPickingZone = Boolean(enabled);
+    const pickBtn = document.getElementById("btn-pick-zone");
+    const mapEl = document.getElementById("map");
+    if (pickBtn) {
+      pickBtn.classList.toggle("is-picking", isPickingZone);
+      pickBtn.textContent = isPickingZone
+        ? "Haz clic sobre tu cuadra en el mapa (Esc para cancelar)…"
+        : "O marcar mi cuadra haciendo clic en el mapa";
+    }
+    if (mapEl) mapEl.classList.toggle("is-pick-zone", isPickingZone);
+  }
+
+  function clearMyZone() {
+    setPickZoneMode(false);
+    lastZoneResult = null;
+    if (myZone && map) myZone.clearMarkerAndRings(map);
+    const card = document.getElementById("my-zone-card");
+    const clearBtn = document.getElementById("btn-clear-zone");
+    if (card) {
+      card.classList.add("hidden");
+      card.innerHTML = "";
+    }
+    if (clearBtn) clearBtn.classList.add("hidden");
+  }
+
+  function checkMyZoneAt(lng, lat, { source = "gps", accuracyM = null, fly = true } = {}) {
+    if (!myZone || !allData || !map) return null;
+    setPickZoneMode(false);
+
+    const card = document.getElementById("my-zone-card");
+    const clearBtn = document.getElementById("btn-clear-zone");
+    if (!myZone.isInsidePeru(lng, lat)) {
+      if (card) {
+        card.className = "my-zone-card level-low";
+        card.innerHTML = `
+          <h4 class="mz-title">Ubicación fuera del Perú</h4>
+          <p class="mz-detail">Las coordenadas detectadas (${lat.toFixed(4)}, ${lng.toFixed(4)}) están fuera del ámbito del mapa. Usa <strong>«O marcar mi cuadra haciendo clic en el mapa»</strong> para elegir cualquier punto del Perú.</p>
+          <p class="mz-privacy">🔒 Tu ubicación se procesa solo en tu navegador.</p>`;
+      }
+      if (clearBtn) clearBtn.classList.remove("hidden");
+      return null;
+    }
+
+    const res = myZone.evaluateZone(lng, lat, allData);
+    lastZoneResult = res;
+    myZone.setMarkerAndRings(map, lng, lat);
+
+    if (fly) {
+      map.flyTo({
+        center: [lng, lat],
+        zoom: 15.1,
+        padding: getSidebarPadding(),
+        duration: 850,
+      });
+    }
+
+    const distName = res.district
+      ? `${res.district.distrito}${res.district.departamento ? ` (${res.district.departamento})` : ""}`
+      : "Ubicación seleccionada";
+    const accTxt = source === "gps" && Number.isFinite(accuracyM)
+      ? ` · precisión GPS ±${Math.round(accuracyM)} m`
+      : source === "map"
+        ? " · punto marcado en mapa"
+        : "";
+    const pctGeoTxt = res.pctGeo !== null ? ` · ${res.pctGeo.toFixed(1)}% geo en distrito` : "";
+
+    const nearestTxt = res.nearestCluster
+      ? `Foco activo ST-DBSCAN más cercano a <strong>${nf.format(res.nearestCluster.distM)} m</strong> (${escapeHtml(res.nearestCluster.distrito)}, SE ${String(res.nearestCluster.se).padStart(2, "0")}, ${nf.format(res.nearestCluster.cases)} casos).`
+      : (res.nearestRecentM !== null
+          ? `Caso domiciliario reciente más cercano a <strong>${nf.format(res.nearestRecentM)} m</strong>.`
+          : `Sin casos domiciliarios registrados a ≤ 1 km en ${res.recentRange}.`);
+
+    const lowGeoWarn = (res.pctGeo !== null && res.pctGeo < 50)
+      ? `<p class="mz-warn">⚠ En <strong>${escapeHtml(res.district?.distrito || "este distrito")}</strong> solo el <strong>${res.pctGeo.toFixed(1)} %</strong> de casos tiene domicilio exacto (${res.recent.ref1000 > 0 ? `+${nf.format(res.recent.ref1000)} referenciales cerca` : "el resto figura en EESS/CP"}). Que salgan pocos casos cerca <strong>no descarta</strong> transmisión en tu manzana.</p>`
+      : (res.level === "none" || res.level === "low"
+          ? `<p class="mz-warn">Recuerda: 75–90 % de las infecciones son asintomáticas y las últimas 1–2 SE tienen rezago de notificación. Mantén prevención en casa.</p>`
+          : "");
+
+    if (card) {
+      card.className = `my-zone-card level-${res.level}`;
+      card.innerHTML = `
+        <div class="mz-head">
+          <div>
+            <h4 class="mz-title">${escapeHtml(res.headline)}</h4>
+            <div class="mz-dist">${escapeHtml(distName)}${escapeHtml(pctGeoTxt)}${escapeHtml(accTxt)}</div>
+          </div>
+        </div>
+        <div class="mz-grid">
+          <div class="mz-box">
+            <span class="mz-box-rad" style="color:#ef4444">≤ 250 m</span>
+            <span class="mz-box-val">${nf.format(res.recent.r250)}</span>
+            <span class="mz-box-sub">${res.recentRange} · 2026: ${nf.format(res.year.r250)}</span>
+          </div>
+          <div class="mz-box">
+            <span class="mz-box-rad" style="color:#f97316">≤ 500 m</span>
+            <span class="mz-box-val">${nf.format(res.recent.r500)}</span>
+            <span class="mz-box-sub">${res.recentRange} · 2026: ${nf.format(res.year.r500)}</span>
+          </div>
+          <div class="mz-box">
+            <span class="mz-box-rad" style="color:#38bdf8">≤ 1 km</span>
+            <span class="mz-box-val">${nf.format(res.recent.r1000)}</span>
+            <span class="mz-box-sub">${res.recentRange} · 2026: ${nf.format(res.year.r1000)}</span>
+          </div>
+        </div>
+        <p class="mz-detail">${nearestTxt}</p>
+        ${lowGeoWarn}
+        <ul class="mz-actions">
+          <li><strong>Revisa criaderos hoy:</strong> tapa cilindros/baldes y lava floreros o bebederos (el <em>Aedes</em> vuela 50–150 m).</li>
+          <li><strong>Ante fiebre:</strong> no te automediques con AINEs (ibuprofeno, naproxeno, diclofenaco).</li>
+          <li><strong>Signos de alarma:</strong> dolor abdominal intenso, vómitos persistentes o sangrado → acude a un EESS.</li>
+        </ul>
+        <p class="mz-privacy">🔒 Cálculo 100 % en tu navegador: tu ubicación no se envía ni se guarda.</p>
+      `;
+    }
+    if (clearBtn) clearBtn.classList.remove("hidden");
+    return res;
+  }
+
+  function bindMyZone() {
+    const btn = document.getElementById("btn-my-zone");
+    const pickBtn = document.getElementById("btn-pick-zone");
+    const clearBtn = document.getElementById("btn-clear-zone");
+    const card = document.getElementById("my-zone-card");
+    if (!btn || !myZone) return;
+
+    btn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        if (card) {
+          card.className = "my-zone-card level-low";
+          card.innerHTML = `<h4 class="mz-title">GPS no disponible en este navegador</h4><p class="mz-detail">Usa <strong>«O marcar mi cuadra haciendo clic en el mapa»</strong> para consultar tu zona directamente.</p>`;
+        }
+        setPickZoneMode(true);
+        return;
+      }
+
+      btn.classList.add("is-busy");
+      const titleEl = btn.querySelector("strong");
+      const prevTitle = titleEl ? titleEl.textContent : "";
+      if (titleEl) titleEl.textContent = "Buscando tu ubicación en el dispositivo…";
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          btn.classList.remove("is-busy");
+          if (titleEl) titleEl.textContent = prevTitle;
+          checkMyZoneAt(pos.coords.longitude, pos.coords.latitude, {
+            source: "gps",
+            accuracyM: pos.coords.accuracy,
+            fly: true,
+          });
+          showToast("Zona analizada localmente (250 m / 500 m / 1 km).");
+        },
+        (err) => {
+          btn.classList.remove("is-busy");
+          if (titleEl) titleEl.textContent = prevTitle;
+          const msg =
+            err.code === 1
+              ? "Permiso de ubicación denegado. Puedes activar el GPS o marcar tu cuadra directamente haciendo clic en el mapa."
+              : "No se pudo obtener tu GPS rápido. Haz clic directamente sobre tu cuadra en el mapa para ver los casos cercanos.";
+          if (card) {
+            card.className = "my-zone-card level-low";
+            card.innerHTML = `
+              <h4 class="mz-title">Marca tu casa en el mapa</h4>
+              <p class="mz-detail">${msg}</p>
+              <p class="mz-privacy">🔒 Nunca enviamos ni guardamos tu ubicación.</p>`;
+          }
+          if (clearBtn) clearBtn.classList.remove("hidden");
+          setPickZoneMode(true);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+      );
+    });
+
+    if (pickBtn) {
+      pickBtn.addEventListener("click", () => {
+        setPickZoneMode(!isPickingZone);
+        if (isPickingZone) showToast("Haz clic sobre tu cuadra en el mapa.");
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", clearMyZone);
+    }
+
+    if (map) {
+      map.on("click", (e) => {
+        if (!isPickingZone) return;
+        checkMyZoneAt(e.lngLat.lng, e.lngLat.lat, { source: "map", fly: true });
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isPickingZone) setPickZoneMode(false);
+    });
+  }
+
   async function init() {
     try {
       dom.loadingMessage.textContent = "Cargando datos de dengue del Perú…";
@@ -1869,6 +2080,7 @@
 
       bindEvents();
       bindRichTooltips();
+      bindMyZone();
       syncVisitCounter();
 
       window.__dengueApp = {
@@ -1909,6 +2121,8 @@
         },
         openMetricsModal: (tab) => openAnalysisModal(tab || "methodology"),
         openAnalysisTab: (tab) => openAnalysisModal(tab || "forecast"),
+        checkMyZoneAt: (lng, lat) => checkMyZoneAt(lng, lat, { source: "map", fly: true }),
+        clearMyZone,
         setClusterStatesFilter: (statesArr) => {
           state.activeClusterStates = new Set(Array.isArray(statesArr) ? statesArr : ALL_CLUSTER_STATES);
           if (allData.clusters && clusterLayers) {

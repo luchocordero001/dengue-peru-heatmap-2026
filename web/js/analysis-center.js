@@ -1164,9 +1164,54 @@ window.DengueAnalysisCenter = (function () {
       </div>
 
       ${(climateNote || chiclayoNote) ? `<p class="note-meta" style="margin:0">${[climateNote, chiclayoNote].filter(Boolean).join(" · ")}</p>` : ""}
-      <p class="note-meta" style="margin:0">
-        <strong>Atribución y colaboración abierta:</strong> Datos de CDC/MINSA Perú (DGE), límites INEI y clima Open-Meteo ERA5. Proyecto cívico de código abierto (MIT; derivados bajo CC BY 4.0) respetando la Ley N.° 29733 de datos personales.
-      </p>
+
+      <div id="legal-disclaimer-panel" class="modal-panel legal-panel">
+        <h3>Aviso legal, fuentes de datos, privacidad y licencia de uso</h3>
+        <div class="legal-grid">
+          <div class="legal-card">
+            <h4>1. Iniciativa independiente (sin afiliación oficial)</h4>
+            <p>
+              Este visor es un proyecto cívico, abierto y sin fines de lucro de visualización y análisis epidemiológico.
+              <strong>No es un portal oficial</strong> ni está afiliado, avalado o patrocinado por el Ministerio de Salud (MINSA), el CDC Perú ni el INEI.
+            </p>
+          </div>
+
+          <div class="legal-card">
+            <h4>2. Fuentes de datos y derechos originales</h4>
+            <ul class="legal-list">
+              <li><strong>Vigilancia de dengue 2026:</strong> visor público del <a href="https://app7.dge.gob.pe/maps2/shiny_dengue_heatmap_web/" target="_blank" rel="noopener noreferrer">CDC Perú / MINSA — DGE</a>. Todos los derechos sobre los datos epidemiológicos originales pertenecen al MINSA / CDC Perú.</li>
+              <li><strong>Límites administrativos:</strong> cartografía distrital referencial basada en el <strong>INEI</strong> (algunos distritos recientes pueden no figurar en la capa simplificada).</li>
+              <li><strong>Clima 2026:</strong> reanálisis ERA5 vía <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (Copernicus / ECMWF, CC BY 4.0).</li>
+              <li><strong>Mapas base:</strong> Esri (<em>World Light/Dark Gray Canvas</em>) y <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL).</li>
+            </ul>
+          </div>
+
+          <div class="legal-card">
+            <h4>3. Descargo médico y epidemiológico</h4>
+            <p>
+              La información se ofrece solo con fines <strong>informativos, educativos y exploratorios</strong>. No constituye consejo médico ni sustituye las directivas oficiales de salud pública.
+              Ante fiebre o signos de alarma, acude a un establecimiento de salud y evita automedicarte. Los focos ST-DBSCAN, el <em>Rt</em> y el simulador no son predicciones deterministas.
+            </p>
+          </div>
+
+          <div class="legal-card">
+            <h4>4. Privacidad y Ley N.° 29733 (Perú)</h4>
+            <p>
+              No se recolectan, almacenan ni muestran nombres, DNI, direcciones exactas ni historias clínicas.
+              La función <strong>«Ver si hay casos de dengue en mi zona»</strong> calcula todo <strong>100 % en tu navegador</strong> (tu ubicación nunca sale de tu dispositivo).
+              El contador de visitas (<code>/api/hits</code>) es estrictamente agregado y no usa cookies ni direcciones IP.
+            </p>
+          </div>
+
+          <div class="legal-card legal-card-wide">
+            <h4>5. Licencia de uso y atribución abierta</h4>
+            <p>
+              <strong>Código fuente:</strong> <a href="https://github.com/luchocordero001/dengue-peru-heatmap-2026/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licencia MIT</a> — libre uso, copia, modificación y redistribución citando el repositorio (<a href="https://github.com/luchocordero001/dengue-peru-heatmap-2026" target="_blank" rel="noopener noreferrer">github.com/luchocordero001/dengue-peru-heatmap-2026</a>). El software se entrega <strong>«tal cual» (AS IS)</strong>, sin garantía de ningún tipo.
+              <strong>Derivados analíticos y visualizaciones:</strong> <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">Creative Commons CC BY 4.0</a> — puedes compartir capturas y análisis citando la fuente original (<strong>CDC Perú / MINSA</strong>) y este proyecto.
+            </p>
+          </div>
+        </div>
+      </div>
     `;
   }
 
