@@ -3134,3 +3134,76 @@ html[data-theme="light"] .my-zone-card.level-none { background: rgba(14, 165, 23
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   ST-DBSCAN Quick Summary Cards (Crecientes vs Apagándose)
+   ============================================================================ */
+.lc-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.lc-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-input);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.lc-summary-card:hover {
+  transform: translateY(-1px);
+}
+
+.lc-summary-card.is-growing {
+  border-color: rgba(239, 68, 68, 0.34);
+  background: rgba(239, 68, 68, 0.08);
+}
+.lc-summary-card.is-growing.active,
+.lc-summary-card.is-growing:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.lc-summary-card.is-fading {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.08);
+}
+.lc-summary-card.is-fading.active,
+.lc-summary-card.is-fading:hover {
+  border-color: #0284c7;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.lc-sum-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.lc-summary-card.is-growing .lc-sum-label { color: #dc2626; }
+.lc-summary-card.is-fading .lc-sum-label { color: #0284c7; }
+html:not([data-theme="light"]) .lc-summary-card.is-growing .lc-sum-label { color: #f87171; }
+html:not([data-theme="light"]) .lc-summary-card.is-fading .lc-sum-label { color: #38bdf8; }
+
+.lc-sum-val {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.lc-sum-sub {
+  font-size: 9.8px;
+  line-height: 1.25;
+  color: var(--text-muted);
+}

@@ -14,7 +14,7 @@
 
   <!-- MapLibre GL JS -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221i" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221j" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -277,11 +277,25 @@
             </span>
           </label>
 
+          <div class="lc-summary-grid" aria-label="Resumen rápido de focos creciendo vs apagándose">
+            <button type="button" id="lc-card-growing" class="lc-summary-card is-growing" data-help="growing" aria-pressed="false">
+              <span class="lc-sum-label">Crecientes</span>
+              <strong id="lc-sum-growing" class="lc-sum-val">0</strong>
+              <span class="lc-sum-sub">Nuevo · Expand. · Desplaz.</span>
+            </button>
+            <button type="button" id="lc-card-fading" class="lc-summary-card is-fading" data-help="state-apagandose" aria-pressed="false">
+              <span class="lc-sum-label">Apagándose</span>
+              <strong id="lc-sum-fading" class="lc-sum-val">0</strong>
+              <span id="lc-sum-fading-sub" class="lc-sum-sub">Bajando ≥ 25 %</span>
+            </button>
+          </div>
+
           <div class="lifecycle-toolbar">
-            <span class="lc-toolbar-label">Filtrar estado:</span>
+            <span class="lc-toolbar-label">Ver:</span>
             <div class="lc-quick-btns">
               <button type="button" id="btn-lc-all" class="lc-quick-btn active" aria-pressed="true">Todos</button>
               <button type="button" id="btn-lc-growing" class="lc-quick-btn" aria-pressed="false" data-help="growing">Crecientes</button>
+              <button type="button" id="btn-lc-fading" class="lc-quick-btn" aria-pressed="false" data-help="state-apagandose">Apagándose</button>
             </div>
           </div>
 
@@ -516,15 +530,15 @@
 
   <!-- Scripts -->
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/config.js?v=20261221i"></script>
-  <script src="js/fallback-data.js?v=20261221i"></script>
-  <script src="js/data-loader.js?v=20261221i"></script>
-  <script src="js/heatmap-layers.js?v=20261221i"></script>
-  <script src="js/boundary-layers.js?v=20261221i"></script>
-  <script src="js/cluster-layers.js?v=20261221i"></script>
-  <script src="js/my-zone.js?v=20261221i"></script>
-  <script src="js/epi-curve.js?v=20261221i"></script>
-  <script src="js/analysis-center.js?v=20261221i"></script>
-  <script src="js/app.js?v=20261221i"></script>
+  <script src="js/config.js?v=20261221j"></script>
+  <script src="js/fallback-data.js?v=20261221j"></script>
+  <script src="js/data-loader.js?v=20261221j"></script>
+  <script src="js/heatmap-layers.js?v=20261221j"></script>
+  <script src="js/boundary-layers.js?v=20261221j"></script>
+  <script src="js/cluster-layers.js?v=20261221j"></script>
+  <script src="js/my-zone.js?v=20261221j"></script>
+  <script src="js/epi-curve.js?v=20261221j"></script>
+  <script src="js/analysis-center.js?v=20261221j"></script>
+  <script src="js/app.js?v=20261221j"></script>
 </body>
 </html>

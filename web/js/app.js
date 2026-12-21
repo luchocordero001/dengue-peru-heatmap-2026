@@ -611,6 +611,34 @@
     const isGrowing =
       state.activeClusterStates.size === GROWING_CLUSTER_STATES.length &&
       GROWING_CLUSTER_STATES.every((s) => state.activeClusterStates.has(s));
+    const isFading =
+      state.activeClusterStates.size === 1 && state.activeClusterStates.has("apagandose");
+
+    const growingTotal = (counts.nuevo || 0) + (counts.expandiendo || 0) + (counts.desplazando || 0);
+    const fadingTotal = counts.apagandose || 0;
+    const sumGrowingEl = document.getElementById("lc-sum-growing");
+    const sumFadingEl = document.getElementById("lc-sum-fading");
+    const sumFadingSubEl = document.getElementById("lc-sum-fading-sub");
+    const cardGrowingEl = document.getElementById("lc-card-growing");
+    const cardFadingEl = document.getElementById("lc-card-fading");
+    const btnFadingEl = document.getElementById("btn-lc-fading");
+
+    if (sumGrowingEl) sumGrowingEl.textContent = nf.format(growingTotal);
+    if (sumFadingEl) sumFadingEl.textContent = nf.format(fadingTotal);
+    if (sumFadingSubEl) {
+      const lastSe = allData?.metadata?.ultima_semana || 49;
+      sumFadingSubEl.textContent = state.epiActiveSe >= lastSe - 1
+        ? "Bajando (SE prov.)"
+        : "Bajando ≥ 25 %";
+    }
+    if (cardGrowingEl) {
+      cardGrowingEl.classList.toggle("active", isGrowing);
+      cardGrowingEl.setAttribute("aria-pressed", String(isGrowing));
+    }
+    if (cardFadingEl) {
+      cardFadingEl.classList.toggle("active", isFading);
+      cardFadingEl.setAttribute("aria-pressed", String(isFading));
+    }
 
     if (dom.lcAllBtn) {
       dom.lcAllBtn.classList.toggle("active", isAll);
@@ -619,6 +647,10 @@
     if (dom.lcGrowingBtn) {
       dom.lcGrowingBtn.classList.toggle("active", isGrowing);
       dom.lcGrowingBtn.setAttribute("aria-pressed", String(isGrowing));
+    }
+    if (btnFadingEl) {
+      btnFadingEl.classList.toggle("active", isFading);
+      btnFadingEl.setAttribute("aria-pressed", String(isFading));
     }
   }
 
@@ -1467,16 +1499,37 @@
       });
     }
 
+    function applyClusterStatePreset(statesList) {
+      state.activeClusterStates = new Set(statesList);
+      if (allData.clusters && clusterLayers) {
+        const cl = computeActiveClusters();
+        activeClustersUnfiltered = cl.allInScope;
+        activeClusters = cl.list;
+        clusterLayers.setData(map, cl.list, cl.trails);
+        updateClustersPanel(cl.list, cl.allInScope);
+      }
+    }
+
     if (dom.lcGrowingBtn) {
-      dom.lcGrowingBtn.addEventListener("click", () => {
-        state.activeClusterStates = new Set(GROWING_CLUSTER_STATES);
-        if (allData.clusters && clusterLayers) {
-          const cl = computeActiveClusters();
-          activeClustersUnfiltered = cl.allInScope;
-          activeClusters = cl.list;
-          clusterLayers.setData(map, cl.list, cl.trails);
-          updateClustersPanel(cl.list, cl.allInScope);
-        }
+      dom.lcGrowingBtn.addEventListener("click", () => applyClusterStatePreset(GROWING_CLUSTER_STATES));
+    }
+    const btnFading = document.getElementById("btn-lc-fading");
+    if (btnFading) {
+      btnFading.addEventListener("click", () => applyClusterStatePreset(["apagandose"]));
+    }
+    const cardGrowing = document.getElementById("lc-card-growing");
+    if (cardGrowing) {
+      cardGrowing.addEventListener("click", () => {
+        const already = state.activeClusterStates.size === GROWING_CLUSTER_STATES.length &&
+          GROWING_CLUSTER_STATES.every((s) => state.activeClusterStates.has(s));
+        applyClusterStatePreset(already ? ALL_CLUSTER_STATES : GROWING_CLUSTER_STATES);
+      });
+    }
+    const cardFading = document.getElementById("lc-card-fading");
+    if (cardFading) {
+      cardFading.addEventListener("click", () => {
+        const already = state.activeClusterStates.size === 1 && state.activeClusterStates.has("apagandose");
+        applyClusterStatePreset(already ? ALL_CLUSTER_STATES : ["apagandose"]);
       });
     }
 
