@@ -1153,10 +1153,18 @@
 
   function updateVisitCounterUi(data) {
     if (!data || !Number.isFinite(Number(data.total_views))) return;
+    const storage = String(data.storage || "local-json");
+    // No mostrar contador engañoso ("0 visitas") si Cloudflare Pages aún corre sin KV persistente
+    if (storage === "ephemeral-memory") {
+      if (dom.visitCounter) dom.visitCounter.classList.add("hidden");
+      return;
+    }
+    const total = Math.max(1, Number(data.total_views));
+    const today = Math.max(1, Number(data.today_views ?? 0));
     hitStats = {
-      total_views: Number(data.total_views),
-      today_views: Number(data.today_views ?? 0),
-      storage: String(data.storage || "local-json"),
+      total_views: total,
+      today_views: today,
+      storage,
     };
     if (dom.visitCounter) {
       dom.visitCounter.textContent = `${nf.format(hitStats.total_views)} visitas · hoy: ${nf.format(hitStats.today_views)}`;
