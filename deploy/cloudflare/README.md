@@ -19,20 +19,24 @@ Guía rápida y gratuita para publicar el visor cívico `web/` en **Cloudflare P
 
 ---
 
-## Paso 2 — Crear el KV Namespace `HITS_KV` (persistencia de visitas)
+## Paso 2 — Crear la base de datos D1 `HITS_DB` (persistencia de visitas, 100k/día gratis)
 
-1. Ve a **Workers & Pages → KV → Create a namespace** y nómbralo **`dge-dengue-hits`**.
-2. Abre tu proyecto de Pages → **Settings → Functions → KV namespace bindings → Add binding**:
-   - **Variable name**: `HITS_KV`
-   - **KV namespace**: `dge-dengue-hits`
+1. Ve a **Cloudflare Dashboard → Storage & databases → D1 SQL database → Create database** y nómbrala **`dengue-hits-db`**.
+2. Abre tu proyecto de Pages → **Settings → Bindings → + Add → D1 database**:
+   - **Variable name**: `HITS_DB`
+   - **D1 database**: `dengue-hits-db`
 3. Guarda y ejecuta **Retry deployment** (o haz un push) para activar el binding.
+4. No necesitas ejecutar SQL manual: la función `web/functions/api/hits.js` crea las tablas automáticamente (`hit_days`, `hit_meta`, `hit_ubigeo`) en la primera visita y migra una sola vez el conteo previo de `HITS_KV` si todavía existe ese binding.
 
 Verificación:
 ```bash
 curl -s https://<proyecto>.pages.dev/api/hits
-# {"total_views":0,"today_views":0,"date":"2026-12-21","storage":"cloudflare-kv","privacy":"no-cookies-no-pii"}
+# {"total_views":1,"today_views":1,"date":"2026-12-22","storage":"cloudflare-d1","privacy":"no-cookies-no-pii"}
+
+# Ver histórico diario (últimos 35 días):
+curl -s "https://<proyecto>.pages.dev/api/hits?history=1"
 ```
-- Sin `HITS_KV`, el endpoint responde igualmente `200 OK` usando memoria efímera (`"storage": "ephemeral-memory"`).
+- Sin `HITS_DB`, el endpoint degrada automáticamente a `HITS_KV` (si existe) o a memoria efímera (`"storage": "ephemeral-memory"`, siempre `200 OK`).
 - No almacena IPs, cookies, fingerprints ni datos personales. Solo conteos agregados (`total_views`, `today_views` en fecha `America/Lima` y opcionalmente `ubigeo`).
 
 ---
