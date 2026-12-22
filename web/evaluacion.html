@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación in vivo · Política Pública de Dengue (Perú 2026)</title>
+  <meta name="description" content="Auditoría interactiva e in vivo de las 10 tuercas de la política pública de vacunación contra dengue (TAK-003) en Perú 2026, estructurada en 3 lentes: Rojo, Azul y Gris." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_PE" />
+  <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/evaluacion.html" />
+  <meta property="og:title" content="Evaluación in vivo · Política Pública de Dengue (Perú 2026)" />
+  <meta property="og:description" content="Tres lentes (Rojo · Azul · Gris) y 10 tuercas auditables con datos reales CDC/MINSA, REUNIS y réplica empírica de criterios 2020–2026." />
+  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Evaluación in vivo · Política Pública de Dengue (Perú 2026)" />
+  <meta name="twitter:description" content="Auditoría interactiva de 10 tuercas (R1–R3, A1–A3, G1–G4) con datos reales 2026." />
+  <meta name="twitter:image" content="https://dengue-peru-heatmap-2026.pages.dev/og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='40%25' stop-color='%23ef4444'/%3E%3Cstop offset='75%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/evaluacion.css?v=20261222b" />
+</head>
+<body>
+  <header class="ev-topbar">
+    <div class="ev-topbar-inner">
+      <div class="ev-brand">
+        <a href="./" class="ev-back-link">← Mapa de Calor y Simulador</a>
+        <div class="ev-brand-title">
+          <h1>Evaluación <em>in vivo</em> · Política Pública de Dengue</h1>
+          <div id="ev-cut-chips" class="ev-cut-chips">
+            <span class="ev-chip">Cargando cortes…</span>
+          </div>
+        </div>
+      </div>
+      <div class="ev-actions">
+        <button id="ev-theme-btn" class="ev-btn" type="button" title="Alternar tema Claro / Oscuro">Oscuro</button>
+        <button id="ev-print-btn" class="ev-btn ev-btn-primary" type="button" title="Imprimir o guardar como PDF">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ev-main">
+    <!-- Hero + Portada 3 Lentes -->
+    <section class="ev-hero">
+      <p class="ev-eyebrow">Auditoría cívica abierta · Perú 2026</p>
+      <h2>Implementar una vacuna en un país real bajo incertidumbre no es un ensayo clínico: cada decisión dispara la siguiente pregunta.</h2>
+      <p class="ev-lead">
+        Tablero auditable de <strong>10 tuercas</strong> organizadas en <strong>3 lentes</strong> (Resultado ciudadano · Intervención y cobertura · Organización del Estado), alimentado con microdatos reales del CDC/MINSA, REUNIS y réplica empírica 2020–2026.
+      </p>
+
+      <div class="ev-controls-bar">
+        <div id="ev-lens-filters" class="ev-lens-filters" role="group" aria-label="Filtrar por lente">
+          <button type="button" class="ev-lens-btn active" data-lens="all">Todos (10)</button>
+          <button type="button" class="ev-lens-btn lens-red" data-lens="R">🔴 Rojo · Resultado (3)</button>
+          <button type="button" class="ev-lens-btn lens-blue" data-lens="A">🔵 Azul · Intervención (3)</button>
+          <button type="button" class="ev-lens-btn lens-gray" data-lens="G">⚪ Gris · Estado (4)</button>
+        </div>
+        <div class="ev-view-toggle" role="group" aria-label="Modo de visualización">
+          <button type="button" id="ev-mode-all" class="ev-btn active">Ver todas</button>
+          <button type="button" id="ev-mode-focus" class="ev-btn">Modo Foco (1 tuerca)</button>
+        </div>
+      </div>
+
+      <div id="ev-tuercas-board" class="ev-board" aria-label="Tablero de las 10 tuercas"></div>
+    </section>
+
+    <!-- Bloque destacado: Confusión fundacional en Lima Metropolitana -->
+    <section id="ev-lima-confusion" class="ev-confusion" aria-label="La confusión fundacional en Lima Metropolitana"></section>
+
+    <!-- Las 10 Tuercas -->
+    <section id="ev-tuercas-list" class="ev-tuercas-list" aria-label="Detalle de las 10 tuercas"></section>
+
+    <!-- Bitácora in vivo -->
+    <section class="ev-panel" id="ev-changelog-sec">
+      <div class="ev-sec-head">
+        <h3>Bitácora <em>in vivo</em> (2026)</h3>
+        <span class="ev-muted">Cambios normativos, cortes oficiales y hallazgos</span>
+      </div>
+      <div id="ev-changelog" class="ev-timeline"></div>
+    </section>
+
+    <!-- Referencias verificadas -->
+    <section class="ev-panel" id="ev-refs-sec">
+      <div class="ev-sec-head">
+        <h3>Referencias verificadas y normas oficiales</h3>
+        <span class="ev-muted">13 fuentes primarias clicables</span>
+      </div>
+      <ul id="ev-refs-list" class="ev-refs"></ul>
+    </section>
+  </main>
+
+  <footer class="ev-footer">
+    <p>
+      Iniciativa cívica independiente, sin afiliación oficial con MINSA, CDC Perú ni INEI.
+      Código bajo licencia <strong>MIT</strong>; derivados analíticos bajo <strong>CC BY 4.0</strong>.
+      Datos públicos conforme a la Ley N.° 29733 (sin PII).
+    </p>
+    <p><a href="./">← Volver al Mapa de Calor de Dengue Perú 2026</a></p>
+  </footer>
+
+  <div id="ev-tooltip" class="ev-tooltip hidden" role="tooltip"></div>
+  <div id="ev-toast" class="ev-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/evaluacion.js?v=20261222b"></script>
+</body>
+</html>

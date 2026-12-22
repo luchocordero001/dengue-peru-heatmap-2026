@@ -41,6 +41,7 @@ window.DengueAnalysisCenter = (function () {
     { label: "Esu et al. (2010) — Trop. Med. Int. Health: revisión sistemática de fumigación ULV", url: "https://doi.org/10.1111/j.1365-3156.2010.02489.x" },
     { label: "Pinto, Palomino et al. (2019) — Parasites & Vectors: resistencia kdr en Perú", url: "https://doi.org/10.1186/s13071-019-3739-6" },
     { label: "Bowman et al. (2014) — PLoS NTD: índices Stegomyia vs. transmisión de dengue", url: "https://doi.org/10.1371/journal.pntd.0002848" },
+    { label: "Astete et al. (2025) — J. Infect. Dis.: repelentes espaciales en Iquitos (~34% VE)", url: "https://doi.org/10.1093/infdis/jiae602" },
     { label: "MINSA Perú — RM N.° 228-2023-MINSA (NTS N.° 198-MINSA/DIGESA-2023, ovitrampas)", url: "https://www.gob.pe/minsa" },
   ];
 

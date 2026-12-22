@@ -143,6 +143,7 @@ def build_stage(
     (stage_dir / "analytics" / "forecast").mkdir(parents=True, exist_ok=True)
     (stage_dir / "analytics" / "backtest").mkdir(parents=True, exist_ok=True)
     (stage_dir / "analytics" / "vaccines").mkdir(parents=True, exist_ok=True)
+    (stage_dir / "analytics" / "policy").mkdir(parents=True, exist_ok=True)
 
     # 1. Pre-comprimir todos los web/data/*.json + peru_distritos_limites.geojson -> .gz
     compression_report: list[dict[str, Any]] = []
@@ -490,6 +491,18 @@ def build_stage(
         with gzip.open(stage_dir / "analytics" / "vaccines" / v_gz.name, "rt", encoding="utf-8") as gz_in:
             json.loads(gz_in.read())
 
+    # 4e. Copiar analytics/policy/policy_eval_2026.json.gz si existe
+    policy_path = data_dir / "policy_eval_2026.json"
+    has_policy_eval = policy_path.is_file()
+    policy_eval_version = ""
+    if has_policy_eval:
+        pe_gz = policy_path.with_name(f"{policy_path.name}.gz")
+        shutil.copy2(pe_gz, stage_dir / "analytics" / "policy" / pe_gz.name)
+        pe_obj = json.loads(policy_path.read_text(encoding="utf-8"))
+        policy_eval_version = str(pe_obj.get("meta", {}).get("version", ""))
+        with gzip.open(stage_dir / "analytics" / "policy" / pe_gz.name, "rt", encoding="utf-8") as gz_in:
+            json.loads(gz_in.read())
+
     # 5. Construir manifest.json con SHA-256, tamaños y conteos
     artifacts: list[dict[str, Any]] = []
     for p in sorted(stage_dir.rglob("*")):
@@ -515,6 +528,8 @@ def build_stage(
         "has_epi_forecast": has_forecast,
         "has_backtest": has_backtest,
         "has_vaccines": has_vaccines,
+        "has_policy_eval": has_policy_eval,
+        "policy_eval_version": policy_eval_version,
         "counts": {
             "distritos": len(idx_data.get("distritos", [])),
             "boundary_features": boundary_features_count,
