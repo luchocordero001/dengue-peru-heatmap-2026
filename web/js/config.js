@@ -15,14 +15,15 @@ window.DENGUE_CONFIG = {
 
   // Rutas de datos generados por @data-engineer y @solver-engineer
   dataPaths: {
-    weekly: "data/dengue_2026_weekly.json?v=20261221d",
-    geojson: "data/dengue_points.geojson?v=20261221d",
-    index: "data/distritos_index.json?v=20261221d",
-    clusters: "data/clusters_2026_weekly.json?v=20261221d",
-    solverMetrics: "data/solver_metrics.json?v=20261221d",
-    boundaries: "data/peru_distritos_limites.geojson?v=20261221d",
-    forecast: "data/epi_forecast_2026.json?v=20261221d",
-    backtest: "data/backtest_2026.json?v=20261221d",
+    weekly: "data/dengue_2026_weekly.json?v=20261222a",
+    geojson: "data/dengue_points.geojson?v=20261222a",
+    index: "data/distritos_index.json?v=20261222a",
+    clusters: "data/clusters_2026_weekly.json?v=20261222a",
+    solverMetrics: "data/solver_metrics.json?v=20261222a",
+    boundaries: "data/peru_distritos_limites.geojson?v=20261222a",
+    forecast: "data/epi_forecast_2026.json?v=20261222a",
+    backtest: "data/backtest_2026.json?v=20261222a",
+    vaccines: "data/vaccines_2026.json?v=20261222a",
   },
 
   // Estados del ciclo de vida de focos ST-DBSCAN (colores consistentes en mapa y leyenda)

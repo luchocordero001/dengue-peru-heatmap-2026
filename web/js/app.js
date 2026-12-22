@@ -92,6 +92,10 @@
     geoCountOth: document.getElementById("geo-count-oth"),
     geoNotifiedRow: document.getElementById("geo-notified-row"),
     geoLowWarning: document.getElementById("geo-low-warning"),
+    vaccineMiniCard: document.getElementById("vaccine-mini-card"),
+    vacMiniBadge: document.getElementById("vac-mini-badge"),
+    vacMiniBody: document.getElementById("vac-mini-body"),
+    btnOpenVaccines: document.getElementById("btn-open-vaccines"),
     clustersSection: document.getElementById("clusters-section"),
     clustersCount: document.getElementById("clusters-active-count"),
     toggleClusters: document.getElementById("toggle-clusters"),
@@ -776,6 +780,35 @@
     }
 
     updateGeoQualityCard(result.geoStats);
+    updateVaccineMiniCard();
+  }
+
+  function updateVaccineMiniCard() {
+    if (!dom.vaccineMiniCard || !allData?.vaccines || !window.DengueVaccinePanel) return;
+    const selDist = getSelectedDistrictObj();
+    let scopeKey = "PERU";
+    if (selDist?.ubigeo) scopeKey = `UBI:${selDist.ubigeo}`;
+    else if (state.departamento === "LIMA" && state.provincia === "LIMA") scopeKey = "METRO:LIMA";
+    else if (state.departamento) scopeKey = `DEP:${state.departamento}`;
+
+    const fScope = allData?.forecast?.scopes?.[scopeKey] || null;
+    const info = window.DengueVaccinePanel.resolveVaccineScope(allData.vaccines, scopeKey, fScope);
+    if (!info) {
+      dom.vaccineMiniCard.classList.add("hidden");
+      return;
+    }
+
+    dom.vaccineMiniCard.classList.remove("hidden");
+    dom.vacMiniBadge.classList.remove("is-prio", "is-none");
+    if (info.priorizado) {
+      dom.vacMiniBadge.classList.add("is-prio");
+      dom.vacMiniBadge.textContent = info.kind === "national" ? "88 dist." : (info.kind === "metro" ? "4/43 dist." : "Priorizado");
+      dom.vacMiniBody.innerHTML = `D1: <strong>${Number(info.cob_pob_d1_pct || 0).toFixed(1)}%</strong> · D2: <strong>${Number(info.cob_pob_d2_pct || 0).toFixed(1)}%</strong> <span class="vac-mini-sub">(pob. 6–20a)</span>`;
+    } else {
+      dom.vacMiniBadge.classList.add("is-none");
+      dom.vacMiniBadge.textContent = "Sin vac.";
+      dom.vacMiniBody.textContent = "No priorizado en REUNIS (0 dosis registradas)";
+    }
   }
 
   function applyFilters({ fitMap = false, fromPlay = false } = {}) {
@@ -1214,6 +1247,7 @@
       distrito: selDist?.distrito || "",
       forecastData: allData?.forecast || null,
       backtestData: allData?.backtest || null,
+      vaccinesData: allData?.vaccines || null,
       solverMetrics: allData?.solverMetrics || null,
       perfStats,
       hitStats,
@@ -1542,6 +1576,9 @@
     }
 
     dom.btnOpenMetrics.addEventListener("click", () => openAnalysisModal("forecast", true));
+    if (dom.btnOpenVaccines) {
+      dom.btnOpenVaccines.addEventListener("click", () => openAnalysisModal("vaccines", true));
+    }
     const btnOpenLegal = document.getElementById("btn-open-legal");
     if (btnOpenLegal) {
       btnOpenLegal.addEventListener("click", () => {

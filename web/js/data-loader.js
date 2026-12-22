@@ -320,8 +320,9 @@ window.DengueDataLoader = (function () {
       config.dataPaths.boundaries ? fetchJsonSafe(config.dataPaths.boundaries) : Promise.reject("no boundaries"),
       config.dataPaths.forecast ? fetchJsonSafe(config.dataPaths.forecast) : Promise.reject("no forecast"),
       config.dataPaths.backtest ? fetchJsonSafe(config.dataPaths.backtest) : Promise.reject("no backtest"),
+      config.dataPaths.vaccines ? fetchJsonSafe(config.dataPaths.vaccines) : Promise.reject("no vaccines"),
     ];
-    const [weeklyRes, idxRes, clustersRes, metricsRes, boundariesRes, forecastRes, backtestRes] = await Promise.allSettled(requests);
+    const [weeklyRes, idxRes, clustersRes, metricsRes, boundariesRes, forecastRes, backtestRes, vaccinesRes] = await Promise.allSettled(requests);
     const tFetch = performance.now();
 
     const clustersData = clustersRes.status === "fulfilled"
@@ -336,6 +337,9 @@ window.DengueDataLoader = (function () {
       : null;
     const backtestData = backtestRes.status === "fulfilled" && backtestRes.value?.scopes
       ? backtestRes.value
+      : null;
+    const vaccinesData = vaccinesRes.status === "fulfilled" && vaccinesRes.value?.national
+      ? vaccinesRes.value
       : null;
 
     if (
@@ -355,6 +359,7 @@ window.DengueDataLoader = (function () {
       ds.boundaries = boundariesData;
       ds.forecast = forecastData;
       ds.backtest = backtestData;
+      ds.vaccines = vaccinesData;
       ds.loadTiming = {
         fetchMs: Math.round(tFetch - t0),
         parseMs: Math.round(tEnd - tFetch),
@@ -427,6 +432,7 @@ window.DengueDataLoader = (function () {
       boundaries: boundariesData,
       forecast: forecastData,
       backtest: backtestData,
+      vaccines: vaccinesData,
       loadTiming: {
         fetchMs: Math.round(tFetch - t0),
         parseMs: Math.round(tEnd - tFetch),

@@ -142,6 +142,7 @@ def build_stage(
     (stage_dir / "analytics" / "metrics").mkdir(parents=True, exist_ok=True)
     (stage_dir / "analytics" / "forecast").mkdir(parents=True, exist_ok=True)
     (stage_dir / "analytics" / "backtest").mkdir(parents=True, exist_ok=True)
+    (stage_dir / "analytics" / "vaccines").mkdir(parents=True, exist_ok=True)
 
     # 1. Pre-comprimir todos los web/data/*.json + peru_distritos_limites.geojson -> .gz
     compression_report: list[dict[str, Any]] = []
@@ -476,6 +477,19 @@ def build_stage(
         with gzip.open(stage_dir / "analytics" / "backtest" / bt_gz.name, "rt", encoding="utf-8") as gz_in:
             json.loads(gz_in.read())
 
+    # 4d. Copiar analytics/vaccines/vaccines_2026.json.gz si existe
+    vaccines_path = data_dir / "vaccines_2026.json"
+    has_vaccines = vaccines_path.is_file()
+    vaccines_districts = 0
+    if has_vaccines:
+        v_gz = vaccines_path.with_name(f"{vaccines_path.name}.gz")
+        shutil.copy2(v_gz, stage_dir / "analytics" / "vaccines" / v_gz.name)
+        v_obj = json.loads(vaccines_path.read_text(encoding="utf-8"))
+        if isinstance(v_obj.get("districts"), dict):
+            vaccines_districts = len(v_obj["districts"])
+        with gzip.open(stage_dir / "analytics" / "vaccines" / v_gz.name, "rt", encoding="utf-8") as gz_in:
+            json.loads(gz_in.read())
+
     # 5. Construir manifest.json con SHA-256, tamaños y conteos
     artifacts: list[dict[str, Any]] = []
     for p in sorted(stage_dir.rglob("*")):
@@ -500,6 +514,7 @@ def build_stage(
         "has_solver_metrics": has_metrics,
         "has_epi_forecast": has_forecast,
         "has_backtest": has_backtest,
+        "has_vaccines": has_vaccines,
         "counts": {
             "distritos": len(idx_data.get("distritos", [])),
             "boundary_features": boundary_features_count,
@@ -510,6 +525,7 @@ def build_stage(
             "regime_district_week_rows": regimes_rows_count,
             "forecast_scopes": forecast_scopes,
             "backtest_scopes": backtest_scopes,
+            "vaccines_prioritized_districts": vaccines_districts,
         },
         "bq_schema_validation": bq_validation,
         "web_gzip_compression": compression_report,

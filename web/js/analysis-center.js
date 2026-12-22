@@ -631,7 +631,11 @@ window.DengueAnalysisCenter = (function () {
     }
 
     function buildDrillRowsHtml(rows) {
-      return rows.map((r) => `
+      const vp = window.DengueVaccinePanel;
+      return rows.map((r) => {
+        const vacTxt = vp && ctx.vaccinesData ? vp.getShortCoverageBadge(ctx.vaccinesData, r.key) : "—";
+        const vacCls = vacTxt === "Sin vac." ? "drill-unvac" : "";
+        return `
                 <tr data-drill-key="${escapeHtml(r.key)}" class="${r.isFeatured ? "is-featured" : ""} ${r.isActive ? "is-active-row" : ""}">
                   <td><span class="drill-name">${escapeHtml(r.label)}</span>${r.levelLabel ? `<span class="drill-sub">${r.levelLabel}</span>` : ""}</td>
                   <td>${nf.format(r.se48)}</td>
@@ -639,9 +643,11 @@ window.DengueAnalysisCenter = (function () {
                   <td>${r.growth4w !== null ? `${r.growth4w >= 0 ? "+" : ""}${r.growth4w.toFixed(0)}%` : "—"}</td>
                   <td>${nf.format(r.baseSum)}</td>
                   <td class="drill-sim">${nf.format(r.simSum)}</td>
+                  <td class="${vacCls}">${escapeHtml(vacTxt)}</td>
                   <td class="${r.pctGeo !== null && r.pctGeo < 50 ? "drill-low-geo" : ""}">${r.pctGeo !== null ? `${r.pctGeo.toFixed(1)}%` : "—"}</td>
                 </tr>
-              `).join("");
+              `;
+      }).join("");
     }
 
     const drill = getChildRowsForScope(ctx.forecastData, picked.key);
@@ -666,6 +672,7 @@ window.DengueAnalysisCenter = (function () {
                 <th>Crec. 4s</th>
                 <th id="drill-th-base">Base +${simHorizon}s</th>
                 <th id="drill-th-sim">Sim. +${simHorizon}s</th>
+                <th>Vac. D1</th>
                 <th>% Geo</th>
               </tr>
             </thead>
@@ -1180,6 +1187,7 @@ window.DengueAnalysisCenter = (function () {
             <h4>2. Fuentes de datos y derechos originales</h4>
             <ul class="legal-list">
               <li><strong>Vigilancia de dengue 2026:</strong> visor público del <a href="https://app7.dge.gob.pe/maps2/shiny_dengue_heatmap_web/" target="_blank" rel="noopener noreferrer">CDC Perú / MINSA — DGE</a>. Todos los derechos sobre los datos epidemiológicos originales pertenecen al MINSA / CDC Perú.</li>
+              <li><strong>Vacunación TAK-003 (Qdenga):</strong> <a href="https://www.minsa.gob.pe/reunis/?op=2&amp;niv=9&amp;tbl=6" target="_blank" rel="noopener noreferrer">REUNIS / CENARES — MINSA Perú</a> (corte 20/12/2026, actualización 21/12/2026; denominadores MINSA/INEI 2026).</li>
               <li><strong>Límites administrativos:</strong> cartografía distrital referencial basada en el <strong>INEI</strong> (algunos distritos recientes pueden no figurar en la capa simplificada).</li>
               <li><strong>Clima 2026:</strong> reanálisis ERA5 vía <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (Copernicus / ECMWF, CC BY 4.0).</li>
               <li><strong>Mapas base:</strong> Esri (<em>World Light/Dark Gray Canvas</em>) y <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (ODbL).</li>
@@ -1339,6 +1347,17 @@ window.DengueAnalysisCenter = (function () {
     }
 
     if (activeTab === "forecast") renderForecastTab(bodyEl, ctx);
+    else if (activeTab === "vaccines") {
+      if (window.DengueVaccinePanel) {
+        window.DengueVaccinePanel.render(bodyEl, ctx, activeKey, (nextKey) => {
+          modalScopeKey = nextKey;
+          bodyEl.scrollTop = 0;
+          render(lastModalEl, lastBodyEl, activeTab, lastCtx);
+        });
+      } else {
+        bodyEl.innerHTML = `<div class="modal-panel"><p class="note-meta">Módulo de vacunación no cargado.</p></div>`;
+      }
+    }
     else if (activeTab === "pyramid") renderPyramidTab(bodyEl, ctx);
     else if (activeTab === "entomology") renderEntomologyTab(bodyEl);
     else renderMethodologyTab(bodyEl, ctx);

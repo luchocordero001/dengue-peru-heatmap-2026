@@ -26,7 +26,7 @@
 
   <!-- MapLibre GL JS -->
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221j" />
+  <link rel="stylesheet" href="css/styles.css?v=20261222a" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -136,6 +136,16 @@
             <div id="geo-low-warning" class="geo-warning hidden" role="note">
               ⚠ Georreferenciación &lt; 50 %: en esta zona predominan puntos referenciales (EESS/CP) sobre domicilios exactos.
             </div>
+          </div>
+
+          <!-- Tarjeta compacta de vacunación TAK-003 (REUNIS 20/12/2026) -->
+          <div id="vaccine-mini-card" class="vac-mini-card hidden" aria-label="Cobertura de vacunación TAK-003">
+            <div class="vac-mini-head">
+              <span class="vac-mini-title">Vacunación TAK-003 (al 20/12)</span>
+              <span id="vac-mini-badge" class="vac-badge is-prio">—</span>
+            </div>
+            <div id="vac-mini-body" class="vac-mini-body"></div>
+            <button id="btn-open-vaccines" class="vac-mini-btn" type="button">Simulador TAK-003 →</button>
           </div>
         </section>
 
@@ -528,6 +538,7 @@
         <div id="modal-breadcrumb" class="modal-breadcrumb" aria-label="Ruta geográfica"></div>
         <nav class="modal-tabs" role="tablist" aria-label="Secciones de análisis epidemiológico">
           <button type="button" class="modal-tab active" role="tab" data-tab="forecast" aria-selected="true">Rt y Simulador (+4 sem)</button>
+          <button type="button" class="modal-tab" role="tab" data-tab="vaccines" aria-selected="false">Vacunación (TAK-003)</button>
           <button type="button" class="modal-tab" role="tab" data-tab="pyramid" aria-selected="false">Subregistro y Pirámide</button>
           <button type="button" class="modal-tab" role="tab" data-tab="entomology" aria-selected="false">Entomología (Aedes)</button>
           <button type="button" class="modal-tab" role="tab" data-tab="methodology" aria-selected="false">Metodología y Licencia</button>
@@ -542,15 +553,16 @@
 
   <!-- Scripts -->
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="js/config.js?v=20261221j"></script>
-  <script src="js/fallback-data.js?v=20261221j"></script>
-  <script src="js/data-loader.js?v=20261221j"></script>
-  <script src="js/heatmap-layers.js?v=20261221j"></script>
-  <script src="js/boundary-layers.js?v=20261221j"></script>
-  <script src="js/cluster-layers.js?v=20261221j"></script>
-  <script src="js/my-zone.js?v=20261221j"></script>
-  <script src="js/epi-curve.js?v=20261221j"></script>
-  <script src="js/analysis-center.js?v=20261221j"></script>
-  <script src="js/app.js?v=20261221k"></script>
+  <script src="js/config.js?v=20261222a"></script>
+  <script src="js/fallback-data.js?v=20261222a"></script>
+  <script src="js/data-loader.js?v=20261222a"></script>
+  <script src="js/heatmap-layers.js?v=20261222a"></script>
+  <script src="js/boundary-layers.js?v=20261222a"></script>
+  <script src="js/cluster-layers.js?v=20261222a"></script>
+  <script src="js/my-zone.js?v=20261222a"></script>
+  <script src="js/epi-curve.js?v=20261222a"></script>
+  <script src="js/vaccine-panel.js?v=20261222a"></script>
+  <script src="js/analysis-center.js?v=20261222a"></script>
+  <script src="js/app.js?v=20261222a"></script>
 </body>
 </html>
