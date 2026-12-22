@@ -334,22 +334,35 @@
 
   function svgAgeScatter() {
     const pts = data.age_profiles.filter((p) => !state.r2OnlyLima || p.group.toLowerCase().includes("lima"));
-    const W = 460, H = 200, P = { t: 16, r: 14, b: 30, l: 42 };
+    const W = 460, H = 206, P = { t: 16, r: 16, b: 30, l: 42 };
     const iW = W - P.l - P.r, iH = H - P.t - P.b;
     const xField = state.r2GravAge ? "mean_grav" : "med_all";
     const valid = pts.filter((p) => Number.isFinite(p[xField]));
     const minX = state.r2GravAge ? 15 : 12;
-    const maxX = state.r2GravAge ? 72 : 46;
+    const maxX = state.r2GravAge ? 72 : 45;
     const xOf = (v) => P.l + (Math.max(minX, Math.min(maxX, v)) - minX) / (maxX - minX) * iW;
     const yOf = (v) => P.t + iH - (Math.max(0, Math.min(80, v)) / 80) * iH;
     const colOf = (g) => g.includes("Selva") ? "#059669" : g.includes("Lima") ? "#dc2626" : "#d97706";
-    const keyLabels = new Set(["Yurimaguas", "Iquitos", "Comas", "Chiclayo", "Ate", "Chimbote", "SJL", "SJM"]);
+    // Offsets manuales explícitos para cero solapamiento en ambos modos
+    const offsets = state.r2GravAge
+      ? {
+          Yurimaguas: [7, -6, "start"], Iquitos: [7, 11, "start"], SJL: [7, 4, "start"],
+          Comas: [-7, -7, "end"], Chiclayo: [7, 11, "start"], Ate: [0, -9, "middle"],
+          Chimbote: [-7, 4, "end"], Piura: [-7, 12, "end"],
+        }
+      : {
+          Yurimaguas: [7, 11, "start"], Iquitos: [7, -4, "start"], SJL: [-7, 12, "end"],
+          Comas: [7, -7, "start"], Chiclayo: [7, 4, "start"], Ate: [-7, -8, "end"],
+          Chimbote: [-7, 12, "end"], Surco: [-7, -7, "end"], "San Isidro": [-7, -6, "end"],
+        };
     return `
       <svg class="w-svg" viewBox="0 0 ${W} ${H}">
         ${[0, 20, 40, 60, 80].map((v) => `<line x1="${P.l}" y1="${yOf(v).toFixed(1)}" x2="${W - P.r}" y2="${yOf(v).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3"/><text x="${P.l - 5}" y="${(yOf(v) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="var(--muted)">${v}%</text>`).join("")}
         ${valid.map((p) => {
           const cx = xOf(p[xField]), cy = yOf(p.pct_u20_sev);
-          const lbl = keyLabels.has(p.name) ? `<text x="${(cx + 6).toFixed(1)}" y="${(cy + 3).toFixed(1)}" font-size="8" font-weight="700" fill="var(--text)">${esc(p.name)}</text>` : "";
+          const shortName = p.name.replace("Santiago de ", "").replace("S. J. de Lurigancho", "SJL");
+          const off = offsets[shortName] || offsets[p.name];
+          const lbl = off ? `<text x="${(cx + off[0]).toFixed(1)}" y="${(cy + off[1]).toFixed(1)}" text-anchor="${off[2]}" font-size="8" font-weight="700" fill="var(--text)">${esc(shortName)}</text>` : "";
           return `<circle class="sev-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.reunis ? 5.5 : 4}" fill="${colOf(p.group)}" fill-opacity="0.82" stroke="${p.reunis ? "var(--text)" : "none"}" stroke-width="1.2" data-tip="<strong>${esc(p.name)}</strong> (${esc(p.group)})<br>${state.r2GravAge ? "Edad prom. grave" : "Mediana edad"}: <b>${p[xField]}a</b><br>% alarma+grave ≤20a: <b>${p.pct_u20_sev}%</b><br>${p.reunis ? "En REUNIS" : "Sin vac. REUNIS"}"/>${lbl}`;
         }).join("")}
         <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${state.r2GravAge ? "Edad promedio en Dengue Grave A97.2 (años)" : "Edad mediana de casos (años)"}</text>
@@ -382,6 +395,14 @@
             <div id="r2-scat-svg">${svgAgeScatter()}</div>
             <div class="ev-muted" style="margin-top:4px">Verde: Selva · Ámbar: Costa · Rojo: Lima · Borde negro: en REUNIS</div>
           </div>
+        </div>
+        <div class="r2-highlights">
+          <div class="r2-hcard c1"><strong>1 · Salto de 25–40 años en Dengue Grave</strong><span>Selva (19–24a) vs. Costa y Lima (38–66a): 79.5% de graves en Lima ocurren fuera de 6–20a.</span></div>
+          <div class="r2-hcard c2"><strong>2 · Dos Limas (13 años) y ninguna es Iquitos</strong><span>Pachacámac/SJL (29–30a) vs. Surco/Miraflores/San Isidro (39–42a; 15.8–25% severos ≤20a).</span></div>
+          <div class="r2-hcard c3"><strong>3 · La ironía de Yurimaguas</strong><span>13,365 casos (2020–25), 6/6 años y el grave más joven del país (19.4a) — <b>excluido de REUNIS</b>.</span></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <a href="img/las_epidemias_no_son_las_mismas_2026.png" download="las_epidemias_no_son_las_mismas_2026.png" class="ev-btn ev-btn-primary" style="text-decoration:none">Descargar lámina PNG (alta res. 3200×2040)</a>
         </div>
       </div>`;
   }
