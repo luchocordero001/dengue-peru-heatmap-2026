@@ -3,106 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evaluación in vivo · Política Pública de Dengue (Perú 2026)</title>
-  <meta name="description" content="Auditoría interactiva e in vivo de las 10 tuercas de la política pública de vacunación contra dengue (TAK-003) en Perú 2026, estructurada en 3 lentes: Rojo, Azul y Gris." />
+  <title>Las epidemias de dengue en el Perú no son las mismas · Evaluación viva 2026</title>
+  <meta name="description" content="Historia visual interactiva sobre la estrategia de vacunación contra el dengue (TAK-003) en el Perú 2026: por qué aplicar la misma regla en Iquitos, Piura y Miraflores ignora 25 a 40 años de diferencia en el dengue grave." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_PE" />
   <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/evaluacion.html" />
-  <meta property="og:title" content="Evaluación in vivo · Política Pública de Dengue (Perú 2026)" />
-  <meta property="og:description" content="Tres lentes (Rojo · Azul · Gris) y 10 tuercas auditables con datos reales CDC/MINSA, REUNIS y réplica empírica de criterios 2020–2026." />
-  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/og-preview.png" />
+  <meta property="og:title" content="Las epidemias de dengue en el Perú no son las mismas" />
+  <meta property="og:description" content="Historia visual interactiva con datos reales CDC/MINSA (n = 719,962) y REUNIS 2026: edad del dengue grave, selección de distritos, segunda dosis y cinco reformas prácticas." />
+  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/img/las_epidemias_no_son_las_mismas_2026.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Evaluación in vivo · Política Pública de Dengue (Perú 2026)" />
-  <meta name="twitter:description" content="Auditoría interactiva de 10 tuercas (R1–R3, A1–A3, G1–G4) con datos reales 2026." />
-  <meta name="twitter:image" content="https://dengue-peru-heatmap-2026.pages.dev/og-preview.png" />
+  <meta name="twitter:title" content="Las epidemias de dengue en el Perú no son las mismas" />
+  <meta name="twitter:description" content="Evaluación viva e interactiva de la política de vacunación contra dengue en el Perú 2026." />
+  <meta name="twitter:image" content="https://dengue-peru-heatmap-2026.pages.dev/img/las_epidemias_no_son_las_mismas_2026.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='40%25' stop-color='%23ef4444'/%3E%3Cstop offset='75%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/evaluacion.css?v=20261222d" />
+  <link rel="stylesheet" href="css/evaluacion.css?v=20261222e" />
 </head>
 <body>
+  <!-- Barra superior minimalista (1 sola línea fina) -->
   <header class="ev-topbar">
     <div class="ev-topbar-inner">
-      <div class="ev-brand">
-        <a href="./" class="ev-back-link">← Mapa de Calor y Simulador</a>
-        <div class="ev-brand-title">
-          <h1>Evaluación <em>in vivo</em> · Política Pública de Dengue</h1>
-          <div id="ev-cut-chips" class="ev-cut-chips">
-            <span class="ev-chip">Cargando cortes…</span>
-          </div>
-        </div>
-      </div>
+      <a href="./" class="ev-back-link">← Mapa de Calor y Simulador</a>
+      <span class="ev-topbar-mid" id="ev-topbar-mid">Evaluación viva · Dengue Perú · Actualizado 22 dic. 2026</span>
       <div class="ev-actions">
-        <button id="ev-theme-btn" class="ev-btn" type="button" title="Alternar tema Claro / Oscuro">Oscuro</button>
-        <button id="ev-print-btn" class="ev-btn ev-btn-primary" type="button" title="Imprimir o guardar como PDF">Imprimir / PDF</button>
+        <button id="ev-theme-btn" class="ev-btn-min" type="button" title="Alternar tema Claro / Oscuro">Oscuro</button>
+        <button id="ev-print-btn" class="ev-btn-min" type="button" title="Imprimir o guardar como PDF">PDF</button>
       </div>
     </div>
   </header>
 
-  <main class="ev-main">
-    <!-- Hero + Portada 3 Lentes -->
-    <section class="ev-hero">
-      <p class="ev-eyebrow">Auditoría cívica abierta · Perú 2026</p>
-      <h2>Implementar una vacuna en un país real bajo incertidumbre no es un ensayo clínico: cada decisión dispara la siguiente pregunta.</h2>
-      <p class="ev-lead">
-        Tablero auditable de <strong>10 tuercas</strong> organizadas en <strong>3 lentes</strong> (Resultado ciudadano · Intervención y cobertura · Organización del Estado), alimentado con microdatos reales del CDC/MINSA, REUNIS y réplica empírica 2020–2026.
-      </p>
+  <main class="ev-story">
+    <!-- CAPÍTULO 1 (PORTADA ABOVE-THE-FOLD a 1366×768) -->
+    <section id="cap-resultado" class="story-hero" aria-label="Las epidemias de dengue en el Perú no son las mismas">
+      <span id="tuerca-R2" class="ev-anchor" aria-hidden="true"></span>
+      <div class="ed-top-rule"></div>
 
-      <div class="ev-controls-bar">
-        <div id="ev-lens-filters" class="ev-lens-filters" role="group" aria-label="Filtrar por lente">
-          <button type="button" class="ev-lens-btn active" data-lens="all">Todos (10)</button>
-          <button type="button" class="ev-lens-btn lens-red" data-lens="R">🔴 Rojo · Resultado (3)</button>
-          <button type="button" class="ev-lens-btn lens-blue" data-lens="A">🔵 Azul · Intervención (3)</button>
-          <button type="button" class="ev-lens-btn lens-gray" data-lens="G">⚪ Gris · Estado (4)</button>
+      <div class="hero-head">
+        <div class="hero-titles">
+          <h1>Las epidemias de dengue en el Perú no son las mismas</h1>
+          <p class="hero-sub">Aplicar la misma estrategia de vacunación (<strong>6–20 años</strong>) en Iquitos, Piura y Miraflores ignora <strong>25 a 40 años de diferencia</strong> en la edad del dengue grave.</p>
         </div>
-        <div class="ev-view-toggle" role="group" aria-label="Modo de visualización">
-          <button type="button" id="ev-mode-all" class="ev-btn active">Ver todas</button>
-          <button type="button" id="ev-mode-focus" class="ev-btn">Modo Foco (1 tuerca)</button>
-        </div>
+        <span class="ed-tag" id="hero-data-tag">CDC Perú 2020–2025 · REUNIS 20 dic. 2026</span>
       </div>
 
-      <div id="ev-tuercas-board" class="ev-board" aria-label="Tablero de las 10 tuercas"></div>
+      <nav class="q-nav" aria-label="Navegar por las tres preguntas clave">
+        <a href="#cap-resultado" class="q-pill q-red"><span class="q-dot"></span>1. ¿Qué resultado buscamos?</a>
+        <a href="#cap-intervencion" class="q-pill q-blue"><span class="q-dot"></span>2. ¿La campaña actual puede lograrlo?</a>
+        <a href="#cap-estado" class="q-pill q-gray"><span class="q-dot"></span>3. ¿Cómo organizar mejor al Estado?</a>
+      </nav>
+
+      <!-- Gráfico estrella interactivo (2 paneles editoriales + 3 tarjetas resumen) -->
+      <div id="hero-star-chart" class="hero-star">
+        <div class="ev-loading">Cargando datos verificados de CDC/MINSA y REUNIS…</div>
+      </div>
+
+      <!-- Acordeón discreto: análisis por especialista del Capítulo 1 -->
+      <details class="ed-details ed-details-inline">
+        <summary>Ver análisis por especialista (Epidemiólogo · Infectólogo · Decisor)</summary>
+        <div id="spec-cap1" class="ed-details-body"></div>
+      </details>
     </section>
 
-    <!-- Bloque destacado: Confusión fundacional en Lima Metropolitana -->
-    <section id="ev-lima-confusion" class="ev-confusion" aria-label="La confusión fundacional en Lima Metropolitana"></section>
-
-    <!-- Las 10 Tuercas -->
-    <section id="ev-tuercas-list" class="ev-tuercas-list" aria-label="Detalle de las 10 tuercas"></section>
-
-    <!-- Bitácora in vivo -->
-    <section class="ev-panel" id="ev-changelog-sec">
-      <div class="ev-sec-head">
-        <h3>Bitácora <em>in vivo</em> (2026)</h3>
-        <span class="ev-muted">Cambios normativos, cortes oficiales y hallazgos</span>
-      </div>
-      <div id="ev-changelog" class="ev-timeline"></div>
+    <!-- CAPÍTULO 2: En Lima se mezclan tres objetivos distintos -->
+    <section id="cap-lima" class="story-chapter ch-red" aria-labelledby="ch2-title">
+      <span id="tuerca-R1" class="ev-anchor" aria-hidden="true"></span>
+      <span class="ch-kicker k-red">1 · Qué resultado buscamos</span>
+      <h2 id="ch2-title">En Lima se mezclan tres objetivos distintos — y la vacuna hoy no frena el verano</h2>
+      <p class="ch-lead">Un mismo anuncio suele prometer bajar contagios, descongestionar hospitales y evitar muertes. Con datos de Lima Metropolitana, cada meta responde a una palanca distinta.</p>
+      <div id="ch2-content" class="ch-body"></div>
+      <span id="tuerca-R3" class="ev-anchor" aria-hidden="true"></span>
+      <details class="ed-details">
+        <summary>Ver eficacia real de TAK-003 por serotipo (DENV-1 a DENV-4) y postura de especialistas</summary>
+        <div id="spec-cap2" class="ed-details-body"></div>
+      </details>
     </section>
 
-    <!-- Referencias verificadas -->
-    <section class="ev-panel" id="ev-refs-sec">
-      <div class="ev-sec-head">
-        <h3>Referencias verificadas y normas oficiales</h3>
-        <span class="ev-muted">13 fuentes primarias clicables</span>
-      </div>
-      <ul id="ev-refs-list" class="ev-refs"></ul>
+    <!-- CAPÍTULO 3: De 88 distritos a todo Lima -->
+    <section id="cap-intervencion" class="story-chapter ch-blue" aria-labelledby="ch3-title">
+      <span id="tuerca-A1" class="ev-anchor" aria-hidden="true"></span>
+      <span class="ch-kicker k-blue">2 · La campaña actual</span>
+      <h2 id="ch3-title">De 88 distritos a todo Lima: quién entró, quién quedó fuera y el caso Yurimaguas</h2>
+      <p class="ch-lead">La lista oficial de criterios no está publicada. Al replicar la regla descrita con datos 2020–2026 aparecen brechas claras — justo antes de abrir el 24 de diciembre los 43 distritos de Lima y entre 407 y 497 distritos del país.</p>
+      <div id="ch3-content" class="ch-body"></div>
+    </section>
+
+    <!-- CAPÍTULO 4: La 2.ª dosis y el stock -->
+    <section id="cap-dosis" class="story-chapter ch-blue" aria-labelledby="ch4-title">
+      <span id="tuerca-A2" class="ev-anchor" aria-hidden="true"></span>
+      <span id="tuerca-A3" class="ev-anchor" aria-hidden="true"></span>
+      <span class="ch-kicker k-blue">2 · La campaña actual · Dosis y abastecimiento</span>
+      <h2 id="ch4-title">El cuello de botella que nadie mira: la 2.ª dosis a los 90 días y el stock</h2>
+      <p class="ch-lead">Abrir más puntos aumenta las primeras dosis en titulares, pero proteger realmente frente al dengue exige completar la segunda dosis a los tres meses sin quebrar el almacén.</p>
+      <div id="ch4-content" class="ch-body"></div>
+    </section>
+
+    <!-- CAPÍTULO 5: Cinco reformas prácticas -->
+    <section id="cap-estado" class="story-chapter ch-gray" aria-labelledby="ch5-title">
+      <span id="tuerca-G1" class="ev-anchor" aria-hidden="true"></span>
+      <span id="tuerca-G2" class="ev-anchor" aria-hidden="true"></span>
+      <span id="tuerca-G3" class="ev-anchor" aria-hidden="true"></span>
+      <span class="ch-kicker k-gray">3 · Cómo organizar mejor al Estado</span>
+      <h2 id="ch5-title">Cinco reformas prácticas con lo que el Perú ya tiene</h2>
+      <p class="ch-lead">No hace falta paralizar la campaña ni crear nuevas agencias: estas cinco medidas conectan sistemas existentes, cuidan el presupuesto público y anticipan los brotes semanas antes.</p>
+      <div id="ch5-content" class="ch-body"></div>
+    </section>
+
+    <!-- PIE TÉCNICO: 3 acordeones colapsados por defecto -->
+    <section class="tech-drawer" aria-label="Documentación técnica y fuentes">
+      <p class="tech-drawer-label">Para periodistas, investigadores y ciudadanía · Documentación abierta</p>
+
+      <details class="ed-details tech-acc" id="acc-bitacora">
+        <summary>Bitácora diaria de anuncios y hechos (02 dic. – 22 dic. 2026)</summary>
+        <div id="ev-changelog" class="ed-details-body"></div>
+      </details>
+
+      <details class="ed-details tech-acc" id="acc-transparencia">
+        <span id="tuerca-G4" class="ev-anchor" aria-hidden="true"></span>
+        <summary>Expedientes no publicados y Solicitud de Transparencia (Ley N.° 27806 — copiar en 1 clic)</summary>
+        <div id="ev-transparency-body" class="ed-details-body"></div>
+      </details>
+
+      <details class="ed-details tech-acc" id="acc-fuentes">
+        <summary>Fuentes, metodología y 13 referencias científicas verificadas</summary>
+        <div id="ev-refs-body" class="ed-details-body"></div>
+      </details>
     </section>
   </main>
 
   <footer class="ev-footer">
     <p>
-      Iniciativa cívica independiente, sin afiliación oficial con MINSA, CDC Perú ni INEI.
-      Código bajo licencia <strong>MIT</strong>; derivados analíticos bajo <strong>CC BY 4.0</strong>.
-      Datos públicos conforme a la Ley N.° 29733 (sin PII).
+      Iniciativa cívica independiente, sin afiliación oficial con MINSA, CDC Perú ni INEI ·
+      Código <strong>MIT</strong> · Análisis y gráficos <strong>CC BY 4.0</strong> ·
+      Datos agregados conforme a la Ley N.° 29733 (sin datos personales).
     </p>
-    <p><a href="./">← Volver al Mapa de Calor de Dengue Perú 2026</a></p>
+    <p><a href="./">← Volver al Mapa de Calor y Simulador</a></p>
   </footer>
 
   <div id="ev-tooltip" class="ev-tooltip hidden" role="tooltip"></div>
   <div id="ev-toast" class="ev-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="js/evaluacion.js?v=20261222d"></script>
+  <script src="js/evaluacion.js?v=20261222e"></script>
 </body>
 </html>
