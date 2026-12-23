@@ -93,12 +93,12 @@
         body = `
           <div class="hero-kpis">
             <div class="hkpi">
-              <div class="hkpi-val c-crimson">8 de 10</div>
-              <div class="hkpi-lbl">casos de <strong>dengue grave</strong> en Costa y Lima están fuera de 6–20 años</div>
+              <div class="hkpi-val c-teal">Solo 2 de 10</div>
+              <div class="hkpi-lbl">casos de <strong>dengue grave</strong> en Costa y Lima tienen <strong>6 a 20 años</strong> (grupo vacuna)</div>
             </div>
             <div class="hkpi">
-              <div class="hkpi-val c-gold">3 a 4 de 10</div>
-              <div class="hkpi-lbl">son <strong>mayores de 60 años</strong> (grupo que hoy no recibe vacuna)</div>
+              <div class="hkpi-val c-crimson">3 a 4 de 10</div>
+              <div class="hkpi-lbl">tienen <strong>60 años o más</strong> (los más vulnerables, hoy sin vacuna)</div>
             </div>
           </div>
           <div class="hero-mini-wrap">
@@ -507,10 +507,11 @@
         synth.innerHTML = `
           <div>
             <p class="synth-kicker">En Dengue Grave (A97.2)</p>
-            <div class="synth-big">8 de 10 <span>fuera</span></div>
+            <div class="synth-big">Solo 2 de 10 <span>en 6–20a</span></div>
             <p class="synth-text">
-              En <strong>Piura (81%)</strong>, <strong>Lima Periferia (80%)</strong> y <strong>Costa Norte-Centro (85%)</strong>,
-              8 de cada 10 casos graves están fuera de la franja vacunada (6–20 años). En <strong>Selva</strong>, casi la mitad (50%) tiene 20 años o menos.
+              En <strong>Piura (19%)</strong>, <strong>Lima Periferia (20%)</strong> y <strong>Costa Norte-Centro (15%)</strong>,
+              solo 2 de cada 10 casos graves tienen entre 6 y 20 años — mientras <strong>3 a 4 de cada 10 son mayores de 60</strong>.
+              En la <strong>Selva</strong>, casi 4 de cada 10 (36%) están en 6–20 años.
             </p>
           </div>
           ${buildWaffle([
@@ -641,7 +642,7 @@
 
       let html = "";
       html += `<text x="${pad.l}" y="13" font-size="11" font-weight="700" fill="#78716C">Distribución 100% por grupo de edad</text>`;
-      html += `<text x="${W - 4}" y="13" text-anchor="end" font-size="11" font-weight="700" fill="#78716C">Fuera 6–20</text>`;
+      html += `<text x="${W - 4}" y="13" text-anchor="end" font-size="11" font-weight="700" fill="#0F766E">En 6–20a</text>`;
       for (const pct of [0, 25, 50, 75, 100]) {
         const x = pad.l + (pct / 100) * cw;
         html += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pad.t}" y2="${pad.t + ch}" stroke="#E7E2DE" stroke-dasharray="${pct === 0 || pct === 100 ? "" : "2,3"}" />`;
@@ -672,8 +673,8 @@
           cx += bw;
         });
 
-        const outPct = (100 - d.pcts[1]).toFixed(0);
-        html += `<text x="${W - 4}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="${outPct >= 75 ? "#C81E37" : "#1C1917"}">${outPct}%</text>`;
+        const inPct = d.pcts[1].toFixed(0);
+        html += `<text x="${W - 4}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="${inPct >= 30 ? "#0F766E" : "#C81E37"}">${inPct}%</text>`;
         html += `<rect data-ri="${idx}" x="0" y="${(pad.t + idx * rowH).toFixed(1)}" width="${W}" height="${rowH.toFixed(1)}" fill="transparent" style="cursor:pointer" />`;
       });
 
@@ -684,7 +685,7 @@
           const d = s4[row.key][mode];
           tip.innerHTML = `<div style="font-weight:700;color:#F5B349;margin-bottom:4px;">${row.label} (n = ${fmtInt(d.n)})</div>` +
             d.pcts.map((v, i) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span>${SEGS[i].lbl}</span><strong>${v.toFixed(1)}%</strong></div>`).join("") +
-            `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.18);">Fuera de 6–20a: <strong>${(100 - d.pcts[1]).toFixed(1)}%</strong></div>`;
+            `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.18);">En 6–20 años (vacuna): <strong>${d.pcts[1].toFixed(1)}%</strong></div>`;
           tip.classList.remove("hidden");
           positionTip(tip, wrap, e);
         });
@@ -722,7 +723,7 @@
         med: "41 años",
         p620: 18.7,
         p60: 32.6,
-        note: "Aunque recibió el piloto, hoy 8 de cada 10 graves en Piura están fuera de 6–20a y 1 de cada 3 es adulto mayor (riesgo 5.1×).",
+        note: "Aunque recibió el piloto, hoy solo 2 de cada 10 graves en Piura tienen 6–20 años, mientras 1 de cada 3 es adulto mayor (riesgo 5.1×).",
       },
       {
         feat: false,
