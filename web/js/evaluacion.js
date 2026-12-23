@@ -183,9 +183,8 @@
     focusId: "R2",
     r1Cov: 15,
     r1Sero: "DENV3",
-    r2Mode: "rate", // "rate" | "share"
+    r2PanelA: "grav", // "grav" | "rate" | "share"
     r2OnlyLima: false,
-    r2GravAge: false,
     r3Metric: "hosp", // "hosp" | "vcd"
     a1View: "lima43", // "lima43" | "excluded" | "reunis_only"
   };
@@ -308,100 +307,345 @@
     `;
   }
 
+  /* ---- Tuerca R2 · Visualización editorial interactiva (portada del PNG 3200×2040) ---- */
+  const R2_PANEL_A_UBIGEOS = [
+    ["160201", "Yurimaguas", true],
+    ["160108", "Punchana", false],
+    ["160113", "San Juan Bautista", false],
+    ["160101", "Iquitos", false],
+    ["220901", "Tarapoto", false],
+    ["250101", "Callería", false],
+    ["240101", "Tumbes", false],
+    ["150132", "S. J. de Lurigancho", false],
+    ["130101", "Trujillo", false],
+    ["150125", "Puente Piedra", false],
+    ["150110", "Comas", false],
+    ["200101", "Piura", false],
+    ["140101", "Chiclayo", false],
+    ["150103", "Ate", false],
+    ["021801", "Chimbote", false],
+  ];
+
+  const R2_PANEL_B_LABELS = [
+    ["160108", "Punchana (16a)", 12, 2, "start"],
+    ["160113", "S. J. Bautista (16a)", 14, 17, "start"],
+    ["160101", "Iquitos (17a · 67.5%)", 12, 3, "start"],
+    ["160201", "Yurimaguas (20a · sin vac.)", 12, 4, "start"],
+    ["250101", "Callería (21a)", 12, 4, "start"],
+    ["220901", "Tarapoto (22a)", 11, 3, "start"],
+    ["240101", "Tumbes (26a)", -12, 16, "end"],
+    ["150123", "Pachacámac (29a)", -18, -28, "end"],
+    ["150132", "SJL (30a)", -16, 36, "end"],
+    ["150110", "Comas (32a)", 28, -28, "start"],
+    ["200101", "Piura (33a)", 58, -27, "start"],
+    ["140101", "Chiclayo (35a)", 20, -16, "start"],
+    ["021801", "Chimbote (34a)", -12, 32, "end"],
+    ["150140", "Surco (39a)", 0, -17, "middle"],
+    ["150122", "Miraflores (41.5a)", 4, 18, "middle"],
+    ["150131", "San Isidro (42a · 15.8%)", -12, 4, "end"],
+  ];
+
+  const R2_LIMA_LABELS = [
+    ["150123", "Pachacámac (29a)", 0, 21, "middle"],
+    ["150125", "P. Piedra (30a)", -11, -2, "end"],
+    ["150106", "Carabayllo (31a)", 12, 4, "start"],
+    ["150132", "SJL (30a)", -12, -2, "end"],
+    ["150103", "Ate (30a)", -12, 14, "end"],
+    ["150133", "S. J. Miraflores (31a)", -12, 16, "end"],
+    ["150110", "Comas (32a)", 16, -15, "start"],
+    ["150128", "Rímac (33a)", 12, 4, "start"],
+    ["150117", "Los Olivos (34a)", 12, -4, "start"],
+    ["150108", "Chorrillos (34a)", 11, 15, "start"],
+    ["150130", "San Borja (37a)", -11, -10, "end"],
+    ["150113", "Jesús María (37a)", -11, 14, "end"],
+    ["150140", "Surco (39a)", 0, -15, "middle"],
+    ["150122", "Miraflores (41.5a)", 4, 17, "middle"],
+    ["150131", "San Isidro (42a · 15.8%)", -12, 4, "end"],
+  ];
+
+  function r2Color(group) {
+    const g = String(group || "").toLowerCase();
+    if (g.includes("selva")) return "var(--ed-selva)";
+    if (g.includes("lima")) return "var(--ed-lima)";
+    return "var(--ed-costa)";
+  }
+
+  function r2DistrictTip(p) {
+    const gravTxt = Number.isFinite(p.mean_grav)
+      ? `<b>${p.mean_grav.toFixed(1)}a</b> prom. (med. ${p.med_grav != null ? p.med_grav.toFixed(1) + "a" : "—"}, n=${nf.format(p.n_grav)})`
+      : "sin casos A97.2 en 2020–25";
+    const status = p.reunis
+      ? `<span style="color:#34d399;font-weight:700">● En REUNIS (88 dist.)</span>`
+      : `<span style="color:#f87171;font-weight:700">○ Excluido de REUNIS</span>`;
+    return [
+      `<strong style="font-size:12.5px">${esc(p.name)}</strong> <span style="opacity:.75">(${esc(p.group)})</span>`,
+      status,
+      `Casos 2020–25: <b>${nf.format(p.n_all)}</b>`,
+      `Edad med. / prom.: <b>${p.med_all}a</b> / ${p.mean_all.toFixed(1)}a`,
+      `Alarma+grave ≤20a: <b>${p.pct_u20_sev.toFixed(1)}%</b> (${nf.format(p.n_sev)} casos)`,
+      `Dengue grave A97.2: ${gravTxt}`,
+    ].join("<br>");
+  }
+
+  function svgR2Lollipop() {
+    const byUbi = Object.fromEntries(data.age_profiles.map((r) => [r.ubigeo, r]));
+    const W = 706, H = 460, P = { t: 28, r: 48, b: 40, l: 158 };
+    const iW = W - P.l - P.r, iH = H - P.t - P.b;
+    const maxX = 75.0;
+    const xOf = (v) => P.l + (v / maxX) * iW;
+    const n = R2_PANEL_A_UBIGEOS.length;
+    const stepY = iH / n;
+
+    const grid = [0, 20, 40, 60].map((t) => {
+      const tx = xOf(t).toFixed(1);
+      return `<line x1="${tx}" y1="${P.t}" x2="${tx}" y2="${P.t + iH}" stroke="var(--ed-grid)" stroke-width="1"/>` +
+        `<text x="${tx}" y="${P.t + iH + 19}" text-anchor="middle" font-size="11.5" fill="var(--ed-ink-muted)">${t}a</text>`;
+    }).join("");
+
+    const rows = R2_PANEL_A_UBIGEOS.map(([ubi, label, isYuri], idx) => {
+      const r = byUbi[ubi];
+      if (!r || !Number.isFinite(r.mean_grav)) return "";
+      const val = Number(r.mean_grav);
+      const cy = P.t + stepY * idx + stepY / 2;
+      const col = r2Color(r.group);
+      const x2 = xOf(val);
+      const barH = isYuri ? 15.5 : 13;
+      const tip = esc(r2DistrictTip(r));
+      const badge = isYuri
+        ? `<text x="${(x2 + 11).toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="12" font-weight="800" fill="var(--ed-yuri-fg)">${val.toFixed(1)}a</text>` +
+          `<rect x="${(x2 + 52).toFixed(1)}" y="${(cy - 9.5).toFixed(1)}" width="154" height="19" rx="9.5" fill="var(--ed-yuri-bg)" stroke="var(--ed-lima)" stroke-width="1.2"/>` +
+          `<text x="${(x2 + 129).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--ed-yuri-fg)">EXCLUIDO DE REUNIS</text>`
+        : `<text x="${(x2 + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="11.5" font-weight="700" fill="var(--ed-ink)">${val.toFixed(1)}a</text>`;
+      return `<g class="r2-row" data-ubi="${ubi}" data-tip="${tip}" tabindex="0" role="img" aria-label="${esc(label)}: ${val.toFixed(1)} años">
+        <rect class="r2-row-hl" x="4" y="${(cy - stepY / 2 + 1).toFixed(1)}" width="${W - 8}" height="${(stepY - 2).toFixed(1)}" rx="5" fill="var(--ed-ink)" fill-opacity="0.06" opacity="0"/>
+        <rect x="4" y="${(cy - stepY / 2).toFixed(1)}" width="${W - 8}" height="${stepY.toFixed(1)}" fill="transparent"/>
+        <text x="${P.l - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="${isYuri ? "800" : "600"}" fill="${isYuri ? "var(--ed-yuri-fg)" : "var(--ed-ink)"}">${esc(label)}</text>
+        <rect class="r2-bar" x="${P.l}" y="${(cy - barH / 2).toFixed(1)}" width="${(x2 - P.l).toFixed(1)}" height="${barH}" rx="3" fill="${col}" fill-opacity="${isYuri ? "0.96" : "0.86"}"/>
+        <circle cx="${x2.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isYuri ? 6.2 : 5}" fill="${col}" stroke="var(--ed-card)" stroke-width="1.5"/>
+        ${badge}
+      </g>`;
+    }).join("");
+
+    const ay1 = P.t + stepY * 3 + stepY / 2;
+    const ay2 = P.t + stepY * 14 + stepY / 2;
+    const callout = `<path d="M ${xOf(55).toFixed(1)} ${(ay1 + 26).toFixed(1)} L ${xOf(69).toFixed(1)} ${(ay1 + 26).toFixed(1)} L ${xOf(69).toFixed(1)} ${(ay2 - 12).toFixed(1)}" fill="none" stroke="var(--ed-lima)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>` +
+      `<rect x="${xOf(45.5).toFixed(1)}" y="${(ay1 + 9).toFixed(1)}" width="144" height="34" rx="6" fill="var(--ed-paper)" stroke="var(--ed-lima)" stroke-width="1.2" pointer-events="none"/>` +
+      `<text x="${(xOf(45.5) + 72).toFixed(1)}" y="${(ay1 + 24).toFixed(1)}" text-anchor="middle" font-size="11.2" font-weight="800" fill="var(--ed-lima)" pointer-events="none">+25 a +40 años</text>` +
+      `<text x="${(xOf(45.5) + 72).toFixed(1)}" y="${(ay1 + 37).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="600" fill="var(--ed-ink-muted)" pointer-events="none">Selva → Costa / Lima</text>`;
+
+    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      <rect x="${P.l}" y="${P.t}" width="${(xOf(20) - P.l).toFixed(1)}" height="${iH}" fill="var(--ed-selva-soft)"/>
+      <line x1="${xOf(20).toFixed(1)}" y1="${P.t}" x2="${xOf(20).toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <text x="${((P.l + xOf(20)) / 2).toFixed(1)}" y="${P.t - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ed-selva)">Cohorte ≤ 20a</text>
+      ${grid}
+      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ed-ink-2)">Edad promedio en Dengue Grave (A97.2, años)</text>
+      ${rows}
+      ${callout}
+    </svg>`;
+  }
+
   function svgSeverityByAge() {
     const bins = data.severity_by_age.PERU;
     const lima = data.severity_by_age.LIMA;
     const selva = data.severity_by_age.SELVA;
-    const field = state.r2Mode === "rate" ? "p_grave_pct" : "share_grave_pct";
-    const W = 460, H = 200, P = { t: 16, r: 12, b: 30, l: 38 };
+    const field = state.r2PanelA === "rate" ? "p_grave_pct" : "share_grave_pct";
+    const W = 706, H = 460, P = { t: 28, r: 22, b: 44, l: 54 };
     const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const maxY = Math.max(1, ...bins.map((r) => r[field]), ...lima.map((r) => r[field]), ...selva.map((r) => r[field])) * 1.1;
+    const maxY = Math.max(1, ...bins.map((r) => r[field]), ...lima.map((r) => r[field]), ...selva.map((r) => r[field])) * 1.12;
     const xOf = (i) => P.l + (i / (bins.length - 1)) * iW;
     const yOf = (v) => P.t + iH - (v / maxY) * iH;
-    const poly = (arr, col) => `<polyline points="${arr.map((r, i) => `${xOf(i).toFixed(1)},${yOf(r[field]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linejoin="round"/>`;
-    const bandX1 = xOf(1), bandX2 = xOf(4); // aprox 5–20 años
-    const dots = bins.map((r, i) => `<circle class="sev-pt" cx="${xOf(i).toFixed(1)}" cy="${yOf(r[field]).toFixed(1)}" r="4" fill="transparent" data-tip="<strong>${esc(r.bin)} años</strong><br>Perú: ${r[field].toFixed(2)}% · Lima: ${lima[i][field].toFixed(2)}% · Selva: ${selva[i][field].toFixed(2)}%"/>`).join("");
-    return `
-      <svg class="w-svg" viewBox="0 0 ${W} ${H}">
-        <rect x="${bandX1.toFixed(1)}" y="${P.t}" width="${(bandX2 - bandX1).toFixed(1)}" height="${iH}" fill="rgba(37,99,235,0.10)"/>
-        <text x="${((bandX1 + bandX2) / 2).toFixed(1)}" y="${P.t + 11}" text-anchor="middle" font-size="8.5" fill="var(--blue)" font-weight="700">6–20a</text>
-        ${[0, 0.5, 1].map((f) => `<line x1="${P.l}" y1="${(P.t + iH - f * iH).toFixed(1)}" x2="${W - P.r}" y2="${(P.t + iH - f * iH).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3"/><text x="${P.l - 4}" y="${(P.t + iH - f * iH + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="var(--muted)">${(maxY * f).toFixed(1)}%</text>`).join("")}
-        ${poly(bins, "#475569")}${poly(lima, "#dc2626")}${poly(selva, "#059669")}
-        ${dots}
-        ${[0, 4, 8, 12, 16].map((i) => `<text x="${xOf(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${esc(bins[i].bin)}</text>`).join("")}
-      </svg>`;
+    const poly = (arr, col, sw) => `<polyline points="${arr.map((r, i) => `${xOf(i).toFixed(1)},${yOf(r[field]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const bandX1 = xOf(1), bandX2 = xOf(4);
+    const yGrid = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+      const yy = (P.t + iH - f * iH).toFixed(1);
+      return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="var(--ed-grid)" stroke-width="1"/>` +
+        `<text x="${P.l - 8}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--ed-ink-muted)">${(maxY * f).toFixed(1)}%</text>`;
+    }).join("");
+    const xTicks = [0, 2, 4, 6, 8, 10, 12, 14, 16].map((i) =>
+      `<text x="${xOf(i).toFixed(1)}" y="${P.t + iH + 20}" text-anchor="middle" font-size="11" fill="var(--ed-ink-muted)">${esc(bins[i].bin)}</text>`
+    ).join("");
+    const dots = bins.map((r, i) => {
+      const tip = esc(`<strong>Grupo ${r.bin} años</strong><br>Perú: <b>${r[field].toFixed(2)}%</b><br>Lima: <b>${lima[i][field].toFixed(2)}%</b><br>Selva: <b>${selva[i][field].toFixed(2)}%</b>`);
+      return `<g class="sev-pt" data-tip="${tip}">
+        <rect x="${(xOf(i) - iW / (bins.length * 2)).toFixed(1)}" y="${P.t}" width="${(iW / bins.length).toFixed(1)}" height="${iH}" fill="transparent"/>
+        <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(bins[i][field]).toFixed(1)}" r="4" fill="var(--ed-ink-muted)" stroke="var(--ed-card)" stroke-width="1.2"/>
+        <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(lima[i][field]).toFixed(1)}" r="4.5" fill="var(--ed-lima)" stroke="var(--ed-card)" stroke-width="1.2"/>
+        <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(selva[i][field]).toFixed(1)}" r="4.5" fill="var(--ed-selva)" stroke="var(--ed-card)" stroke-width="1.2"/>
+      </g>`;
+    }).join("");
+    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      <rect x="${bandX1.toFixed(1)}" y="${P.t}" width="${(bandX2 - bandX1).toFixed(1)}" height="${iH}" fill="var(--ed-selva-soft)"/>
+      <line x1="${bandX1.toFixed(1)}" y1="${P.t}" x2="${bandX1.toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <line x1="${bandX2.toFixed(1)}" y1="${P.t}" x2="${bandX2.toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="${((bandX1 + bandX2) / 2).toFixed(1)}" y="${P.t - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ed-selva)">Cohorte 6–20a</text>
+      ${yGrid}
+      ${poly(bins, "var(--ed-ink-muted)", "2.6")}
+      ${poly(lima, "var(--ed-lima)", "3.1")}
+      ${poly(selva, "var(--ed-selva)", "3.1")}
+      ${dots}
+      ${xTicks}
+      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ed-ink-2)">Grupo de edad (años) · CDC Perú 2020–2025 (n = ${nf.format(data.meta.severity_total_n)})</text>
+    </svg>`;
   }
 
-  function svgAgeScatter() {
-    const pts = data.age_profiles.filter((p) => !state.r2OnlyLima || p.group.toLowerCase().includes("lima"));
-    const W = 460, H = 206, P = { t: 16, r: 16, b: 30, l: 42 };
+  function svgR2PanelA() {
+    if (state.r2PanelA === "grav") return svgR2Lollipop();
+    return svgSeverityByAge();
+  }
+
+  function svgR2PanelB() {
+    const isLima = state.r2OnlyLima;
+    const profiles = isLima
+      ? data.age_profiles.filter((p) => p.group.toLowerCase().includes("lima"))
+      : data.age_profiles;
+    const byUbi = Object.fromEntries(data.age_profiles.map((r) => [r.ubigeo, r]));
+
+    const W = 706, H = 460, P = { t: 28, r: 22, b: 44, l: 58 };
     const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const xField = state.r2GravAge ? "mean_grav" : "med_all";
-    const valid = pts.filter((p) => Number.isFinite(p[xField]));
-    const minX = state.r2GravAge ? 15 : 12;
-    const maxX = state.r2GravAge ? 72 : 45;
-    const xOf = (v) => P.l + (Math.max(minX, Math.min(maxX, v)) - minX) / (maxX - minX) * iW;
-    const yOf = (v) => P.t + iH - (Math.max(0, Math.min(80, v)) / 80) * iH;
-    const colOf = (g) => g.includes("Selva") ? "#059669" : g.includes("Lima") ? "#dc2626" : "#d97706";
-    // Offsets manuales explícitos para cero solapamiento en ambos modos
-    const offsets = state.r2GravAge
-      ? {
-          Yurimaguas: [7, -6, "start"], Iquitos: [7, 11, "start"], SJL: [7, 4, "start"],
-          Comas: [-7, -7, "end"], Chiclayo: [7, 11, "start"], Ate: [0, -9, "middle"],
-          Chimbote: [-7, 4, "end"], Piura: [-7, 12, "end"],
-        }
-      : {
-          Yurimaguas: [7, 11, "start"], Iquitos: [7, -4, "start"], SJL: [-7, 12, "end"],
-          Comas: [7, -7, "start"], Chiclayo: [7, 4, "start"], Ate: [-7, -8, "end"],
-          Chimbote: [-7, 12, "end"], Surco: [-7, -7, "end"], "San Isidro": [-7, -6, "end"],
-        };
-    return `
-      <svg class="w-svg" viewBox="0 0 ${W} ${H}">
-        ${[0, 20, 40, 60, 80].map((v) => `<line x1="${P.l}" y1="${yOf(v).toFixed(1)}" x2="${W - P.r}" y2="${yOf(v).toFixed(1)}" stroke="var(--border)" stroke-dasharray="2 3"/><text x="${P.l - 5}" y="${(yOf(v) + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="var(--muted)">${v}%</text>`).join("")}
-        ${valid.map((p) => {
-          const cx = xOf(p[xField]), cy = yOf(p.pct_u20_sev);
-          const shortName = p.name.replace("Santiago de ", "").replace("S. J. de Lurigancho", "SJL");
-          const off = offsets[shortName] || offsets[p.name];
-          const lbl = off ? `<text x="${(cx + off[0]).toFixed(1)}" y="${(cy + off[1]).toFixed(1)}" text-anchor="${off[2]}" font-size="8" font-weight="700" fill="var(--text)">${esc(shortName)}</text>` : "";
-          return `<circle class="sev-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${p.reunis ? 5.5 : 4}" fill="${colOf(p.group)}" fill-opacity="0.82" stroke="${p.reunis ? "var(--text)" : "none"}" stroke-width="1.2" data-tip="<strong>${esc(p.name)}</strong> (${esc(p.group)})<br>${state.r2GravAge ? "Edad prom. grave" : "Mediana edad"}: <b>${p[xField]}a</b><br>% alarma+grave ≤20a: <b>${p.pct_u20_sev}%</b><br>${p.reunis ? "En REUNIS" : "Sin vac. REUNIS"}"/>${lbl}`;
-        }).join("")}
-        <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${state.r2GravAge ? "Edad promedio en Dengue Grave A97.2 (años)" : "Edad mediana de casos (años)"}</text>
-      </svg>`;
+    const minX = isLima ? 27.5 : 13.0;
+    const maxX = isLima ? 43.5 : 45.0;
+    const minY = isLima ? 12.0 : 10.0;
+    const maxY = isLima ? 50.0 : 76.0;
+    const xOf = (v) => P.l + ((v - minX) / (maxX - minX)) * iW;
+    const yOf = (v) => P.t + iH - ((v - minY) / (maxY - minY)) * iH;
+
+    const zones = isLima
+      ? `<rect x="${P.l}" y="${P.t}" width="${iW}" height="${iH}" rx="8" fill="var(--ed-lima-soft)" stroke="var(--ed-lima-line)"/>` +
+        `<text x="${P.l + 14}" y="${P.t + 20}" font-size="11.5" font-weight="800" fill="var(--ed-lima)">LIMA METROPOLITANA (ZOOM · ${profiles.length} DISTRITOS)</text>` +
+        `<text x="${P.l + 14}" y="${P.t + 35}" font-size="10.5" fill="var(--ed-ink-muted)">Incluso dentro de la capital existen 13 años de brecha etaria</text>`
+      : `<rect x="${P.l}" y="${P.t}" width="${(xOf(24.5) - P.l).toFixed(1)}" height="${(yOf(42) - P.t).toFixed(1)}" rx="8" fill="var(--ed-selva-soft)" stroke="var(--ed-selva-line)"/>` +
+        `<text x="${P.l + 11}" y="${P.t + 19}" font-size="11.2" font-weight="800" fill="var(--ed-selva)">SELVA HIPERENDÉMICA</text>` +
+        `<text x="${P.l + 11}" y="${P.t + 33}" font-size="10.2" fill="var(--ed-ink-2)">Adultos ya inmunes → golpe en niños/jóvenes</text>` +
+        `<rect x="${xOf(27.5).toFixed(1)}" y="${yOf(48).toFixed(1)}" width="${(W - P.r - xOf(27.5)).toFixed(1)}" height="${(P.t + iH - yOf(48)).toFixed(1)}" rx="8" fill="var(--ed-lima-soft)" stroke="var(--ed-lima-line)"/>` +
+        `<text x="${W - P.r - 11}" y="${(yOf(48) + 19).toFixed(1)}" text-anchor="end" font-size="11.2" font-weight="800" fill="var(--ed-lima)">COSTA Y LIMA</text>` +
+        `<text x="${W - P.r - 11}" y="${(yOf(48) + 33).toFixed(1)}" text-anchor="end" font-size="10.2" fill="var(--ed-ink-2)">Adultos aún susceptibles</text>`;
+
+    const yTicks = isLima ? [15, 20, 25, 30, 35, 40, 45, 50] : [20, 30, 40, 50, 60, 70];
+    const xTicks = isLima ? [28, 30, 32, 34, 36, 38, 40, 42] : [15, 20, 25, 30, 35, 40, 45];
+    const grid =
+      yTicks.map((yt) => `<line x1="${P.l}" y1="${yOf(yt).toFixed(1)}" x2="${W - P.r}" y2="${yOf(yt).toFixed(1)}" stroke="var(--ed-grid)" stroke-width="1"/><text x="${P.l - 9}" y="${(yOf(yt) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--ed-ink-muted)">${yt}%</text>`).join("") +
+      xTicks.map((xt) => `<line x1="${xOf(xt).toFixed(1)}" y1="${P.t}" x2="${xOf(xt).toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-grid-soft)" stroke-width="1"/><text x="${xOf(xt).toFixed(1)}" y="${P.t + iH + 19}" text-anchor="middle" font-size="11.5" fill="var(--ed-ink-muted)">${xt}a</text>`).join("");
+
+    const lx1 = xOf(29.0), lx2 = xOf(42.0), ly = isLima ? yOf(17.6) : yOf(18.6);
+    const bracket = `<g pointer-events="none">
+      <line x1="${lx1.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
+      <line x1="${lx1.toFixed(1)}" y1="${(ly - 5).toFixed(1)}" x2="${lx1.toFixed(1)}" y2="${(ly + 5).toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
+      <line x1="${lx2.toFixed(1)}" y1="${(ly - 5).toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${(ly + 5).toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
+      <text x="${((lx1 + lx2) / 2).toFixed(1)}" y="${(ly - 7).toFixed(1)}" text-anchor="middle" font-size="10.8" font-weight="800" fill="var(--ed-lima)" stroke="var(--ed-halo)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">13 años de brecha dentro de Lima (29a → 42a)</text>
+    </g>`;
+
+    const dots = profiles.map((p) => {
+      const cx = xOf(Number(p.med_all)), cy = yOf(Number(p.pct_u20_sev));
+      const col = r2Color(p.group);
+      const isYuri = p.ubigeo === "160201";
+      const r = isYuri ? 7.2 : (p.reunis ? 6.2 : 5.0);
+      const stroke = p.reunis ? "var(--ed-ink)" : "var(--ed-card)";
+      const sw = p.reunis ? "2" : "1.2";
+      const tip = esc(r2DistrictTip(p));
+      return `<g class="r2-dot" data-ubi="${p.ubigeo}" data-tip="${tip}" tabindex="0" role="img" aria-label="${esc(p.name)}: ${p.med_all}a mediana, ${p.pct_u20_sev}% ≤20a">
+        <circle class="r2-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 6).toFixed(1)}" fill="${col}" fill-opacity="0.22" opacity="0"/>
+        <circle class="r2-c" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${col}" fill-opacity="0.88" stroke="${stroke}" stroke-width="${sw}"/>
+      </g>`;
+    }).join("");
+
+    const labelList = isLima ? R2_LIMA_LABELS : R2_PANEL_B_LABELS;
+    const labels = labelList.map(([ubi, text, dx, dy, anchor]) => {
+      const p = byUbi[ubi];
+      if (!p) return "";
+      const cx = xOf(Number(p.med_all)), cy = yOf(Number(p.pct_u20_sev));
+      const tx = cx + dx, ty = cy + dy;
+      const isYuri = ubi === "160201";
+      const line = (Math.abs(dx) >= 12 || Math.abs(dy) >= 13)
+        ? `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(anchor === "middle" ? tx : (anchor === "end" ? tx + 3 : tx - 3)).toFixed(1)}" y2="${(dy < 0 ? ty + 3 : ty - 4).toFixed(1)}" stroke="var(--ed-ink-muted)" stroke-width="0.9" stroke-opacity="0.78" pointer-events="none"/>`
+        : "";
+      return `${line}<text class="r2-lbl" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="${isYuri ? "11" : "10.5"}" font-weight="${isYuri ? "800" : "700"}" fill="${isYuri ? "var(--ed-yuri-fg)" : "var(--ed-ink)"}" stroke="var(--ed-halo)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(text)}</text>`;
+    }).join("");
+
+    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      ${zones}
+      ${grid}
+      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ed-ink-2)">Edad mediana de todos los casos (años)</text>
+      <text x="16" y="${(P.t + iH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 16 ${(P.t + iH / 2).toFixed(1)})" font-size="11.5" font-weight="600" fill="var(--ed-ink-2)">% casos alarma / graves en ≤ 20 años</text>
+      ${bracket}
+      ${dots}
+      ${labels}
+    </svg>`;
   }
 
   function widgetR2() {
+    const aSub = state.r2PanelA === "grav"
+      ? "Edad promedio de casos graves por distrito (A97.2, años)"
+      : state.r2PanelA === "rate"
+        ? "Probabilidad de Dengue Grave (A97.2) dado caso notificado"
+        : "Distribución % del total de casos graves por grupo etario";
+    const aLeg = state.r2PanelA === "grav"
+      ? `<span><i style="background:var(--ed-selva)"></i>Selva</span><span><i style="background:var(--ed-costa)"></i>Costa</span><span><i style="background:var(--ed-lima)"></i>Lima</span>`
+      : `<span><i style="background:var(--ed-ink-muted)"></i>Perú</span><span><i style="background:var(--ed-lima)"></i>Lima</span><span><i style="background:var(--ed-selva)"></i>Selva</span>`;
     return `
-      <div class="t-widget">
-        <div class="w-row-2">
-          <div class="w-svg-box">
-            <div class="w-svg-head">
-              <span>${state.r2Mode === "rate" ? "P(Dengue grave A97.2 | caso)" : "% de carga grave por edad"}</span>
-              <div class="w-subtabs">
-                <button type="button" class="w-stab ${state.r2Mode === "rate" ? "active" : ""}" data-r2-mode="rate">Tasa</button>
-                <button type="button" class="w-stab ${state.r2Mode === "share" ? "active" : ""}" data-r2-mode="share">% Carga</button>
-              </div>
-            </div>
-            <div id="r2-sev-svg">${svgSeverityByAge()}</div>
-            <div class="ev-muted" style="margin-top:4px">Gris: Perú · Rojo: Lima · Verde: Selva (n = ${nf.format(data.meta.severity_total_n)})</div>
+      <div class="r2-editorial" id="r2-widget">
+        <div class="r2-top-rule"></div>
+        <div class="r2-ed-head">
+          <div>
+            <h4>Las epidemias de dengue en el Perú no son las mismas</h4>
+            <p>Por qué aplicar la misma estrategia de vacunación (<strong>6–20 años</strong>) en Iquitos, Piura y Miraflores ignora <strong>25 a 40 años de diferencia</strong> en el perfil de edad del dengue grave. Pasa el cursor sobre cualquier distrito para resaltarlo en ambos paneles.</p>
           </div>
-          <div class="w-svg-box">
-            <div class="w-svg-head">
-              <span>«Las epidemias no son las mismas»</span>
-              <div class="w-subtabs" style="gap:8px;font-size:10.5px;font-weight:600">
-                <label style="cursor:pointer"><input type="checkbox" id="r2-lima-chk" ${state.r2OnlyLima ? "checked" : ""}/> Solo Lima</label>
-                <label style="cursor:pointer"><input type="checkbox" id="r2-grav-chk" ${state.r2GravAge ? "checked" : ""}/> Edad A97.2</label>
+          <span class="r2-ed-tag">CDC Perú 2020–2025 (n = ${nf.format(data.meta.severity_total_n)}) · REUNIS (20/12/2026)</span>
+        </div>
+
+        <div class="r2-panels">
+          <div class="r2-panel">
+            <div class="r2-panel-head">
+              <span class="r2-panel-title">${state.r2PanelA === "grav" ? "A · Salto de 25 a 40 años en Dengue Grave (A97.2)" : "A · Perfil etario nacional vs. Lima y Selva"}</span>
+              <div class="w-subtabs" role="group" aria-label="Vista Panel A">
+                <button type="button" class="r2-toggle-pill ${state.r2PanelA === "grav" ? "active" : ""}" data-r2-a="grav">Dengue Grave A97.2</button>
+                <button type="button" class="r2-toggle-pill ${state.r2PanelA === "rate" ? "active" : ""}" data-r2-a="rate">P(grave | caso)</button>
+                <button type="button" class="r2-toggle-pill ${state.r2PanelA === "share" ? "active" : ""}" data-r2-a="share">% Carga por edad</button>
               </div>
             </div>
-            <div id="r2-scat-svg">${svgAgeScatter()}</div>
-            <div class="ev-muted" style="margin-top:4px">Verde: Selva · Ámbar: Costa · Rojo: Lima · Borde negro: en REUNIS</div>
+            <div class="r2-panel-sub">
+              <span>${aSub}</span>
+              <span class="r2-legend">${aLeg}</span>
+            </div>
+            <div id="r2-panel-a-svg">${svgR2PanelA()}</div>
+          </div>
+
+          <div class="r2-panel">
+            <div class="r2-panel-head">
+              <span class="r2-panel-title">B · Dos epidemias: Selva joven vs. Costa y Lima adulta</span>
+              <label class="r2-lima-toggle">
+                <input type="checkbox" id="r2-lima-chk" ${state.r2OnlyLima ? "checked" : ""}/>
+                Solo Lima Metro
+              </label>
+            </div>
+            <div class="r2-panel-sub">
+              <span>Círculo con borde negro = incluido en REUNIS (88 distritos)</span>
+              <span class="r2-legend">
+                <span><i style="background:var(--ed-selva)"></i>Selva</span>
+                <span><i style="background:var(--ed-costa)"></i>Costa</span>
+                <span><i style="background:var(--ed-lima)"></i>Lima</span>
+              </span>
+            </div>
+            <div id="r2-panel-b-svg">${svgR2PanelB()}</div>
           </div>
         </div>
+
         <div class="r2-highlights">
-          <div class="r2-hcard c1"><strong>1 · Salto de 25–40 años en Dengue Grave</strong><span>Selva (19–24a) vs. Costa y Lima (38–66a): 79.5% de graves en Lima ocurren fuera de 6–20a.</span></div>
-          <div class="r2-hcard c2"><strong>2 · Dos Limas (13 años) y ninguna es Iquitos</strong><span>Pachacámac/SJL (29–30a) vs. Surco/Miraflores/San Isidro (39–42a; 15.8–25% severos ≤20a).</span></div>
-          <div class="r2-hcard c3"><strong>3 · La ironía de Yurimaguas</strong><span>13,365 casos (2020–25), 6/6 años y el grave más joven del país (19.4a) — <b>excluido de REUNIS</b>.</span></div>
+          <div class="r2-hcard c1">
+            <strong>1 · Salto de 25–40 años en Dengue Grave</strong>
+            <span>Selva hiperendémica (<strong>19–24a</strong>, adultos ya inmunes) vs. Costa y Lima (<strong>38–66a</strong>, adultos aún susceptibles). En Lima, <strong>79.5 %</strong> de los graves ocurren fuera de 6–20a.</span>
+          </div>
+          <div class="r2-hcard c2">
+            <strong>2 · Dos Limas (13 años) y ninguna es Iquitos</strong>
+            <span>Pachacámac y SJL (<strong>29–30a</strong>) vs. Surco, Miraflores y San Isidro (<strong>39–42a</strong>, solo <strong>15.8–25 %</strong> de alarma/graves en ≤20a). Una regla única no representa a ambos extremos.</span>
+          </div>
+          <div class="r2-hcard c3">
+            <strong>3 · La ironía de Yurimaguas</strong>
+            <span><strong>13,365</strong> casos (2020–25), <strong>2,891</strong> (2026), <strong>6/6</strong> años persistentes y el dengue grave más joven del país (<strong>19.4a</strong>) — <strong>excluido de los 88 distritos de REUNIS</strong> mientras se abren los 43 de Lima el 24/12.</span>
+          </div>
         </div>
-        <div style="display:flex;justify-content:flex-end">
+
+        <div class="r2-foot">
+          <span>Resaltado cruzado activo: hover/enfoque en cualquier barra o círculo · Fuentes: CDC/MINSA + REUNIS (20/12/2026) · <strong>CC BY 4.0</strong></span>
           <a href="img/las_epidemias_no_son_las_mismas_2026.png" download="las_epidemias_no_son_las_mismas_2026.png" class="ev-btn ev-btn-primary" style="text-decoration:none">Descargar lámina PNG (alta res. 3200×2040)</a>
         </div>
       </div>`;
@@ -642,12 +886,23 @@
     }
     bindR1();
 
-    // Bind R2
-    el.querySelectorAll("[data-r2-mode]").forEach((b) => b.addEventListener("click", () => { state.r2Mode = b.dataset.r2Mode; renderTuercas(); }));
+    // Bind R2 (toggles + tooltips + linked brushing Panel A <-> Panel B)
+    el.querySelectorAll("[data-r2-a]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.r2PanelA = b.dataset.r2A;
+        renderTuercas();
+      });
+    });
     const limaChk = document.getElementById("r2-lima-chk");
-    if (limaChk) limaChk.addEventListener("change", (e) => { state.r2OnlyLima = e.target.checked; document.getElementById("r2-scat-svg").innerHTML = svgAgeScatter(); bindTips(); });
-    const gravChk = document.getElementById("r2-grav-chk");
-    if (gravChk) gravChk.addEventListener("change", (e) => { state.r2GravAge = e.target.checked; document.getElementById("r2-scat-svg").innerHTML = svgAgeScatter(); bindTips(); });
+    if (limaChk) {
+      limaChk.addEventListener("change", (e) => {
+        state.r2OnlyLima = e.target.checked;
+        const bWrap = document.getElementById("r2-panel-b-svg");
+        if (bWrap) bWrap.innerHTML = svgR2PanelB();
+        bindR2Interactions();
+      });
+    }
+    bindR2Interactions();
 
     // Bind R3 & A1
     el.querySelectorAll("[data-r3-m]").forEach((b) => b.addEventListener("click", () => { state.r3Metric = b.dataset.r3M; renderTuercas(); }));
@@ -664,8 +919,32 @@
     }
   }
 
-  function bindTips() {
-    document.querySelectorAll(".sev-pt").forEach((pt) => {
+  function bindR2Interactions() {
+    const wrap = document.getElementById("r2-widget");
+    if (!wrap) return;
+    const setActive = (ubi) => {
+      wrap.classList.toggle("is-brushing", Boolean(ubi));
+      wrap.querySelectorAll("[data-ubi]").forEach((node) => {
+        node.classList.toggle("is-active", Boolean(ubi) && node.dataset.ubi === ubi);
+      });
+    };
+    wrap.querySelectorAll("[data-ubi]").forEach((node) => {
+      if (node.dataset.r2Bound) return;
+      node.dataset.r2Bound = "1";
+      const ubi = node.dataset.ubi;
+      node.addEventListener("mouseenter", () => setActive(ubi));
+      node.addEventListener("mousemove", (e) => showTip(node.dataset.tip, e));
+      node.addEventListener("mouseleave", () => { setActive(null); hideTip(); });
+      node.addEventListener("focus", () => {
+        setActive(ubi);
+        const r = node.getBoundingClientRect();
+        showTip(node.dataset.tip, { clientX: r.right, clientY: r.top });
+      });
+      node.addEventListener("blur", () => { setActive(null); hideTip(); });
+    });
+    wrap.querySelectorAll(".sev-pt").forEach((pt) => {
+      if (pt.dataset.r2Bound) return;
+      pt.dataset.r2Bound = "1";
       pt.addEventListener("mousemove", (e) => showTip(pt.dataset.tip, e));
       pt.addEventListener("mouseleave", hideTip);
     });
