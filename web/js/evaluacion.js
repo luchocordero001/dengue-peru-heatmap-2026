@@ -108,7 +108,7 @@
               <text x="368" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#C81E37">■ 60+ (sin vacuna)</text>
               ${svgRows}
             </svg>
-            <p class="hero-mini-caption">Fuente: CDC Perú 2020–2025 (2,504 casos graves A97.2). Solo en la Selva la franja 6–20 supera a 60+.</p>
+            <p class="hero-mini-caption">Datos oficiales de 2,504 casos graves (2020–2025). Solo en la Selva la franja 6–20 supera a los mayores de 60.</p>
           </div>`;
       } else if (tab === "dosis") {
         // Real REUNIS daily cumulative curve (Aug 2026 - Dec 2026)
@@ -131,11 +131,11 @@
           <div class="hero-kpis">
             <div class="hkpi">
               <div class="hkpi-val c-cobalt">44 de 100</div>
-              <div class="hkpi-lbl">reciben <strong>1.ª dosis</strong> de la meta vigente (${fmtInt(nat.vigente_d1)})</div>
+              <div class="hkpi-lbl">de la meta ya recibieron la <strong>1.ª dosis</strong> (${fmtInt(nat.vigente_d1)})</div>
             </div>
             <div class="hkpi">
               <div class="hkpi-val c-gold">5 de 100</div>
-              <div class="hkpi-lbl">completan la <strong>2.ª dosis</strong> vigente (${fmtInt(nat.vigente_d2)} · ~1 de cada 10 vacunados)</div>
+              <div class="hkpi-lbl">completaron la <strong>2.ª dosis</strong> (${fmtInt(nat.vigente_d2)} · 1 de cada 10 vacunados)</div>
             </div>
           </div>
           <div class="hero-mini-wrap">
@@ -153,33 +153,33 @@
               <text x="${pl + cw / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#78716C">Oct 2026</text>
               <text x="${W - pr}" y="${H - 5}" text-anchor="end" font-size="10" fill="#78716C">20 dic. 2026</text>
             </svg>
-            <p class="hero-mini-caption">Dos caminos opuestos en REUNIS: ritmo actual de <strong>${fmtInt(nat.d1_ritmo_14d)} D1/día</strong> frente a <strong>${fmtInt(nat.d2_ritmo_14d)} D2/día</strong>.</p>
+            <p class="hero-mini-caption">Ritmo actual: <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>.</p>
           </div>`;
       } else {
         body = `
           <div class="hero-kpis">
             <div class="hkpi">
-              <div class="hkpi-val c-crimson">Rt ${Number(lima.incidencia.rt_se48).toFixed(2)}</div>
-              <div class="hkpi-lbl">en <strong>Lima Metro</strong> (SE 48): los casos se duplican cada ~1.8 semanas</div>
+              <div class="hkpi-val c-crimson">~2 semanas</div>
+              <div class="hkpi-lbl">es lo que hoy tarda el brote de <strong>Lima</strong> en duplicarse (Rt ${Number(lima.incidencia.rt_se48).toFixed(1)})</div>
             </div>
             <div class="hkpi">
               <div class="hkpi-val c-cobalt">${fmtPct(lima.incidencia.cob_d1_lima43_pct, 1)}</div>
-              <div class="hkpi-lbl">de jóvenes 6–20 en los <strong>43 distritos</strong> con 1.ª dosis (0.02% con 2.ª)</div>
+              <div class="hkpi-lbl">de jóvenes (6–20) en <strong>Lima</strong> tiene 1.ª dosis (casi 0% tiene la 2.ª)</div>
             </div>
           </div>
           <div class="hero-mini-wrap">
             <svg viewBox="0 0 364 128" class="chart-svg" role="img" aria-label="Cobertura vacunal versus población susceptible en Lima">
-              <text x="0" y="14" font-size="11" font-weight="700" fill="#1C1917">¿Qué porción de Lima 43 queda protegida hoy frente al verano?</text>
+              <text x="0" y="14" font-size="11" font-weight="700" fill="#1C1917">Jóvenes de 6–20 en Lima con alguna dosis hoy</text>
               <rect x="0" y="24" width="364" height="24" rx="6" fill="#EFEAE6" />
               <rect x="0" y="24" width="9" height="24" rx="4" fill="#1D4ED8" />
-              <text x="16" y="40" font-size="11" font-weight="700" fill="#1D4ED8">1.6% con 1.ª dosis (en 6–20a) · 98.4% sin cobertura</text>
+              <text x="16" y="40" font-size="11" font-weight="700" fill="#1D4ED8">1.6% con 1.ª dosis · 98.4% sin vacuna</text>
 
-              <text x="0" y="72" font-size="11" font-weight="700" fill="#1C1917">En SJL (epicentro de Lima): predominio de serotipo DENV-3</text>
+              <text x="0" y="72" font-size="11" font-weight="700" fill="#1C1917">En SJL circula casi solo una variante (DENV-3)</text>
               <rect x="0" y="82" width="364" height="24" rx="6" fill="#FEE2E2" />
               <rect x="0" y="82" width="346" height="24" rx="6" fill="#C81E37" />
-              <text x="10" y="98" font-size="10.8" font-weight="700" fill="#FFFFFF">93–98% DENV-3 · 1 dosis sin eficacia demostrada</text>
+              <text x="10" y="98" font-size="10.8" font-weight="700" fill="#FFFFFF">93–98% DENV-3 · 1 sola dosis no demostró protección</text>
             </svg>
-            <p class="hero-mini-caption">En brote activo, la vacuna no frena la ola actual (Petri 2024: 0% eficacia confirmada 1 dosis en DENV-3). Prioridad: control vectorial y atención clínica.</p>
+            <p class="hero-mini-caption">En brote activo, la vacuna no frena la ola actual. Lo urgente hoy es controlar zancudos y reforzar la atención clínica.</p>
           </div>`;
       }
 
@@ -218,13 +218,13 @@
         <div>
           <div class="chart-head">
             <div>
-              <h3 class="chart-title" id="edad-ctitle">De cada 100 casos notificados, ¿cuántos hacen dengue grave?</h3>
-              <p class="chart-sub">Microdatos CDC Perú 2020–2025 (n = 719,963). Pasa el cursor o activa regiones.</p>
+              <h3 class="chart-title" id="edad-ctitle">De cada 100 casos registrados, ¿cuántos se vuelven graves?</h3>
+              <p class="chart-sub">720 mil casos en el Perú (2020–2025). Toca una región para compararla.</p>
             </div>
             <div class="pill-tabs" id="edad-tabs">
-              <button type="button" class="pill-tab active" data-ev="curve">Curva en J (Grave)</button>
-              <button type="button" class="pill-tab" data-ev="g4">4 grupos</button>
-              <button type="button" class="pill-tab" data-ev="ag">Alarma + Grave (U)</button>
+              <button type="button" class="pill-tab active" data-ev="curve">Dengue grave</button>
+              <button type="button" class="pill-tab" data-ev="g4">4 edades</button>
+              <button type="button" class="pill-tab" data-ev="ag">Con signos de alarma</button>
             </div>
           </div>
           <div class="chip-row" id="edad-chips"></div>
@@ -238,35 +238,35 @@
 
       <aside class="synth-card">
         <div>
-          <p class="synth-kicker">Aquí está el descalce</p>
+          <p class="synth-kicker">El gran descalce</p>
           <div class="synth-big">11× <span>más riesgo</span></div>
           <p class="synth-text">
-            En Perú, un paciente de <strong>80+ años</strong> tiene <strong>2.79%</strong> de probabilidad de hacer dengue grave
-            (<strong>1 de cada 36</strong> notificados). En la franja vacunada (<strong>6–20 años</strong>), el riesgo cae al mínimo de toda la vida:
-            <strong>0.25%</strong> (<strong>1 de cada 395</strong>).
+            En mayores de <strong>80 años</strong>, <strong>1 de cada 36</strong> casos se vuelve dengue grave.
+            En la edad que hoy se vacuna (<strong>6 a 20 años</strong>), el riesgo es el más bajo de toda la vida:
+            <strong>1 de cada 395</strong>.
           </p>
         </div>
 
         <div class="waffle-wrap">
-          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">Casos graves por cada 1,000 notificados (Perú)</div>
+          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">Casos graves por cada 1,000 enfermos (Perú)</div>
           <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
             <div>
-              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>6–20 años (vacuna)</span><strong>2.5 de cada 1,000</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>6 a 20 años (vacuna)</span><strong>2.5 de cada 1,000</strong></div>
               <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:9%;height:100%;background:#14B8A6;"></div></div>
             </div>
             <div>
-              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>60+ años (promedio)</span><strong>10.1 de cada 1,000</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>60 años o más</span><strong>10 de cada 1,000</strong></div>
               <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:36%;height:100%;background:#F5B349;"></div></div>
             </div>
             <div>
-              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>80+ años (Perú)</span><strong>27.9 de cada 1,000</strong></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>80 años o más</span><strong>28 de cada 1,000</strong></div>
               <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:100%;height:100%;background:#EF4444;"></div></div>
             </div>
           </div>
         </div>
 
         <div class="synth-callout">
-          <strong>¿Por qué no se vacuna a mayores de 60?</strong> El ensayo clínico TIDES (TAK-003) solo se probó en niños de <strong>4–16 años</strong> en zonas hiperendémicas. Sin datos de eficacia en 60+, proteger a los mayores hoy depende de <strong>triaje temprano, hidratación y UVICLIN</strong>.
+          <strong>¿Por qué no se vacuna a mayores de 60?</strong> Esta vacuna solo se probó en niños de <strong>4 a 16 años</strong> en zonas de altísima transmisión. Sin vacuna para ellos, proteger a los mayores exige <strong>atención temprana e hidratación oportuna</strong>.
         </div>
       </aside>
     `;
@@ -423,8 +423,8 @@
       });
 
       foot.innerHTML = isAG
-        ? `<strong>Ojo con la diferencia entre signos de alarma (A97.1) y grave (A97.2):</strong> en <em>Alarma + Grave</em> aparece una <strong>curva en U</strong> (13–14% en escolares; 18–19% en Selva) por signos de alarma que se resuelven con hidratación oportuna. El dengue grave real (choque/hemorragia) sigue la <strong>curva en J</strong>.`
-        : `<strong>Curva en J:</strong> la franja vacunada (6–20a) tiene el riesgo más bajo de la vida (0.25%). En 80+ alcanza <strong>2.79% en Perú</strong>, <strong>3.08% en Piura</strong> y <strong>4.11% en Lamb./LL/Áncash (20×)</strong>.`;
+        ? `<strong>Signos de alarma vs. dengue grave:</strong> los niños y adolescentes presentan muchos signos de alarma (dolor abdominal o vómitos que se resuelven hidratándolos a tiempo), pero el dengue grave real se concentra en los adultos mayores.`
+        : `<strong>Riesgo por edad:</strong> entre 6 y 20 años el riesgo es mínimo (0.25%). En mayores de 80 sube a <strong>2.8% en Perú</strong>, <strong>3.1% en Piura</strong> y <strong>4.1% en Lambayeque, La Libertad y Áncash (20×)</strong>.`;
     }
 
     document.getElementById("edad-tabs").querySelectorAll("[data-ev]").forEach((btn) => {
@@ -471,13 +471,13 @@
         <div>
           <div class="chart-head">
             <div>
-              <h3 class="chart-title" id="reg-ctitle">Distribución por edad: ¿qué parte cae dentro de 6–20 años?</h3>
-              <p class="chart-sub">Barras 100% con 4 grupos de política pública (CDC Perú 2020–2025, n = 719,962).</p>
+              <h3 class="chart-title" id="reg-ctitle">¿Qué edades concentran los casos en cada región?</h3>
+              <p class="chart-sub">Cada barra suma 100%. Cambia arriba entre graves, todos los casos o 39 distritos.</p>
             </div>
             <div class="pill-tabs" id="reg-tabs">
-              <button type="button" class="pill-tab active" data-rm="grav">Dengue Grave</button>
-              <button type="button" class="pill-tab" data-rm="all">Todos (720k)</button>
-              <button type="button" class="pill-tab" data-rm="sev">Alarma + Grave</button>
+              <button type="button" class="pill-tab active" data-rm="grav">Graves</button>
+              <button type="button" class="pill-tab" data-rm="all">Todos</button>
+              <button type="button" class="pill-tab" data-rm="sev">Con alarma</button>
               <button type="button" class="pill-tab" data-rm="dist">39 distritos</button>
             </div>
           </div>
@@ -520,7 +520,7 @@
             { count: 33, color: "#EF4444", label: "60+ (33% · Piura)" },
           ])}
           <div class="synth-callout">
-            <strong>Criterio OMS (mayo 2024):</strong> recomienda TAK-003 en <strong>zonas de alta transmisión histórica</strong> (seroprevalencia ≥60% a los 9 años), donde la epidemia se parece a la barra de <strong>Selva</strong>, no a Lima Moderna.
+            <strong>Qué recomienda la OMS:</strong> usar esta vacuna en <strong>zonas donde el dengue circula hace años</strong> — como la <strong>Selva</strong>, no como Lima Moderna.
           </div>`;
       } else if (mode === "all") {
         synth.innerHTML = `
@@ -693,8 +693,8 @@
       });
 
       foot.innerHTML = mode === "grav"
-        ? `<strong>En Dengue Grave (A97.2):</strong> el bloque rojo (60+) domina en <strong>Piura (32.6%)</strong>, <strong>Lima (29–35%)</strong>, <strong>Lamb./LL/Áncash (40.1%)</strong> e <strong>Ica (46.5%)</strong> — frente a solo 10.6% en la Selva.`
-        : `<strong>Todos los casos / Alarma+Grave:</strong> el peso de la franja 6–20 cae consistentemente desde la Selva hiperendémica hacia la Costa y Lima Moderna.`;
+        ? `<strong>En dengue grave:</strong> los mayores de 60 (rojo) concentran <strong>33% en Piura</strong>, <strong>30% en Lima</strong>, <strong>40% en la Costa Norte</strong> y <strong>47% en Ica</strong> — frente a solo 11% en la Selva.`
+        : `<strong>Tendencia clara:</strong> el peso de jóvenes de 6–20 años cae a menos de la mitad desde la Selva hacia la Costa y Lima Moderna.`;
     }
 
     document.getElementById("reg-tabs").querySelectorAll("[data-rm]").forEach((btn) => {
@@ -781,8 +781,8 @@
         <div>
           <div class="chart-head">
             <div>
-              <h3 class="chart-title">Regla publicada por el MINSA vs. 88 distritos en REUNIS</h3>
-              <p class="chart-sub">Réplica empírica con microdatos 2020–2026 (persistencia ≥4/6 años sobre Q1 + Pareto 80%).</p>
+              <h3 class="chart-title">Regla anunciada por el MINSA vs. 88 distritos vacunados</h3>
+              <p class="chart-sub">Cruce con datos oficiales 2020–2026: distritos con brotes repetidos y mayor carga.</p>
             </div>
             <div class="pill-tabs" id="crit-tabs">
               <button type="button" class="pill-tab active" data-ct="match">48 de 88 coinciden</button>
@@ -797,20 +797,19 @@
 
       <aside class="synth-card">
         <div>
-          <p class="synth-kicker">La ironía de la selección</p>
+          <p class="synth-kicker">La ironía de la lista</p>
           <div class="synth-big">Yurimaguas <span>fuera</span></div>
           <p class="synth-text">
-            Con <strong>13,365 casos (2020–2025)</strong>, <strong>2,891 en 2026</strong>, persistencia <strong>6 de 6 años</strong>
-            y la <strong>edad promedio de dengue grave más joven del país (19.4 años)</strong>, Yurimaguas es el caso de libro donde sí aplica la vacuna OMS.
-            Quedó excluido de los 88 de REUNIS — mientras el 24/12 se abren puntos en Miraflores y San Isidro.
+            Tuvo brotes <strong>6 años seguidos</strong> y tiene los casos graves <strong>más jóvenes del país (19 años en promedio)</strong>.
+            Es el lugar de libro donde sí funciona vacunar escolares — pero quedó fuera de los 88 elegidos, mientras se abren puntos en Miraflores y San Isidro.
           </p>
         </div>
         ${buildWaffle([
           { count: 55, color: "#14B8A6", label: "48 coinciden (55%)" },
-          { count: 45, color: "#F5B349", label: "40 en REUNIS sin pasar regla (45%)" },
+          { count: 45, color: "#F5B349", label: "40 entraron sin cumplir regla (45%)" },
         ])}
         <div class="synth-callout">
-          <strong>Giro del 22 de diciembre:</strong> sin norma modificatoria publicada ni informe técnico abierto, el MINSA anunció ampliar a los <strong>43 distritos de Lima/Callao</strong> y entre <strong>407 y 497 distritos</strong> con un lote de 350,000 dosis.
+          <strong>Giro del 22 de diciembre:</strong> sin nueva norma publicada ni informe técnico abierto, se anunció abrir los <strong>43 distritos de Lima/Callao</strong> y luego escalar hasta <strong>497 distritos</strong>.
         </div>
       </aside>
     `;
@@ -822,19 +821,19 @@
       if (tab === "match") {
         stage.innerHTML = `
           <svg viewBox="0 0 640 250" class="chart-svg" role="img" aria-label="Comparación entre 74 distritos que cumplen la regla CDC y 88 en REUNIS">
-            <text x="0" y="18" font-size="12" font-weight="700" fill="#1C1917">1. Distritos que cumplen la regla CDC (≥4/6 años + Pareto 80%): 74 distritos</text>
+            <text x="0" y="18" font-size="12" font-weight="700" fill="#1C1917">1. Distritos que cumplen la regla anunciada (brotes repetidos + alta carga): 74</text>
             <rect x="0" y="28" width="400" height="34" rx="6" fill="#0F766E" />
             <rect x="404" y="28" width="236" height="34" rx="6" fill="#C81E37" />
-            <text x="200" y="49" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 sí entraron a REUNIS</text>
-            <text x="522" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">26 excluidos (Yurimaguas, 8 Lima)</text>
+            <text x="200" y="49" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 sí entraron a vacunarse</text>
+            <text x="522" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">26 quedaron fuera (Yurimaguas, 8 Lima)</text>
 
-            <text x="0" y="96" font-size="12" font-weight="700" fill="#1C1917">2. Distritos realmente vacunados en REUNIS: 88 distritos</text>
+            <text x="0" y="96" font-size="12" font-weight="700" fill="#1C1917">2. Distritos realmente vacunados en 2026: 88</text>
             <rect x="0" y="106" width="348" height="34" rx="6" fill="#0F766E" />
             <rect x="352" y="106" width="288" height="34" rx="6" fill="#D97706" />
-            <text x="174" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 cumplen la regla (54.5%)</text>
-            <text x="496" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">40 no pasan la regla (ej. SJM 2/6, Trujillo 3/6)</text>
+            <text x="174" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 cumplen la regla (55%)</text>
+            <text x="496" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">40 no pasan la regla (ej. SJM, Trujillo)</text>
 
-            <text x="0" y="174" font-size="12" font-weight="700" fill="#1C1917">3. En Lima Metropolitana (43 distritos): de 4 priorizados a los 43 sin restricción (24/12)</text>
+            <text x="0" y="174" font-size="12" font-weight="700" fill="#1C1917">3. Lima (43 distritos): de 4 priorizados a abrir todos desde el 24 de diciembre</text>
             <rect x="0" y="184" width="46" height="30" rx="5" fill="#0F766E" />
             <rect x="50" y="184" width="118" height="30" rx="5" fill="#C81E37" />
             <rect x="172" y="184" width="22" height="30" rx="5" fill="#D97706" />
@@ -842,16 +841,16 @@
             <text x="23" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
             <text x="109" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">8 excluidos</text>
             <text x="183" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
-            <text x="419" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#57534E">31 sin persistencia histórica (abiertos desde el 24/12)</text>
-            <text x="0" y="234" font-size="11" fill="#57534E">■ 3 entraron cumpliendo (SJL, Ate, VMT/Comas fuera) · ■ 1 entró sin cumplir (SJM 2/6 años) · F1 nacional = ${sq.f1_pct}%</text>
+            <text x="419" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#57534E">31 con pocos brotes previos (abiertos desde el 24/12)</text>
+            <text x="0" y="234" font-size="11" fill="#57534E">■ 3 cumplieron y entraron · ■ 8 cumplieron pero quedaron fuera · ■ 1 entró sin cumplir (SJM)</text>
           </svg>`;
-        foot.innerHTML = `<strong>Transparencia pendiente:</strong> incluso probando 4 variantes matemáticas de «primer quintil» y «mediana», ninguna reproduce exactamente los 88 distritos porque el expediente del CDC no es público.`;
+        foot.innerHTML = `<strong>Falta el informe original:</strong> sin publicar la hoja de cálculo del Ministerio, no es posible saber por qué entraron 40 distritos fuera de regla y salieron 26 que sí calificaban.`;
       } else if (tab === "excl") {
         const rows = (rep.excluded_top || []).slice(0, 14);
         stage.innerHTML = `
           <div class="ed-table-wrap">
             <table class="ed-table">
-              <thead><tr><th>Distrito</th><th>Depto.</th><th class="num">Años ≥Q1</th><th class="num">Casos 24–26</th><th class="num">2026</th></tr></thead>
+              <thead><tr><th>Distrito</th><th>Depto.</th><th class="num">Años con brote</th><th class="num">Casos 24–26</th><th class="num">2026</th></tr></thead>
               <tbody>
                 ${rows
                   .map(
@@ -873,7 +872,7 @@
         stage.innerHTML = `
           <div class="ed-table-wrap">
             <table class="ed-table">
-              <thead><tr><th>Distrito (Lima Metro)</th><th class="num">Años ≥Q1</th><th class="num">Casos 24–26</th><th class="num">2026</th><th>Estado previo al 24/12</th></tr></thead>
+              <thead><tr><th>Distrito (Lima)</th><th class="num">Años con brote</th><th class="num">Casos 24–26</th><th class="num">2026</th><th>Estado previo al 24/12</th></tr></thead>
               <tbody>
                 ${rows
                   .map((r) => {
@@ -957,26 +956,26 @@
       <aside class="synth-card">
         <div>
           <p class="synth-kicker">Verano 2026–2027 vs. llegadas</p>
-          <div class="synth-big">350k <span>hoy</span> · 2.5 M <span>may 27</span></div>
+          <div class="synth-big">350 mil <span>hoy</span> · 2.5 M <span>en mayo</span></div>
           <p class="synth-text">
-            La temporada crítica del verano se juega con el stock remanente (<strong>~170k–200k</strong>) más el envío parcial de
-            <strong>350,000 dosis</strong> reportado el 22 de diciembre (parte de las <strong>1,157,760</strong> autorizadas por RM 1034).
-            El 4.to lote anunciado (<strong>2.5 millones · S/ 162 M</strong>) llegaría recién en <strong>mayo–julio 2027</strong>.
+            El verano se enfrentará con las dosis en almacén (<strong>~170–200 mil</strong>) más el envío de
+            <strong>350 mil dosis</strong> recibido el 22 de diciembre. El gran lote anunciado
+            (<strong>2.5 millones · S/ 162 M</strong>) llegaría recién entre <strong>mayo y julio de 2027</strong>.
           </p>
         </div>
 
         <div class="waffle-wrap">
-          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">La escalera sin evaluación intermedia</div>
+          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">Cómo escaló la campaña sin evaluación previa</div>
           <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
-            <div style="display:flex;justify-content:space-between;"><span>Piloto nov. 2024 (RM 764)</span><strong>16 dist. · 445k dosis</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>Campaña 2026 (NTS 243)</span><strong>88 dist. · 1.16 M RM 1034</strong></div>
-            <div style="display:flex;justify-content:space-between;"><span>Anuncio 21–22 dic. 2026</span><strong style="color:#F5B349">43 Lima + 497 dist.*</strong></div>
-            <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid rgba(255,255,255,0.14);"><span>Evaluación publicada del piloto</span><strong style="color:#FCA5A5">0 informes abiertos</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Piloto nov. 2024</span><strong>16 distritos · 445 mil dosis</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Campaña 2026</span><strong>88 distritos · 1.16 M aprobadas</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Anuncio dic. 2026</span><strong style="color:#F5B349">43 Lima + 497 distritos*</strong></div>
+            <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid rgba(255,255,255,0.14);"><span>Evaluación pública del piloto</span><strong style="color:#FCA5A5">Ninguna publicada</strong></div>
           </div>
         </div>
 
         <div class="synth-callout">
-          <strong>Regla anti-doble conteo:</strong> distinguir siempre <em>anunciado</em>, <em>autorizado con RM</em>, <em>recibido en almacén</em> y <em>aplicado en personas</em>. No sumar «1.4 M» ni «400k DS 021» con RM 1034 (1.16 M) sin actas abiertas.
+          <strong>Para no contar doble:</strong> anunciar una compra no es lo mismo que tener las vacunas en los centros de salud. Hay que distinguir siempre <em>anunciado</em>, <em>aprobado</em>, <em>recibido</em> y <em>aplicado</em>.
         </div>
       </aside>
     `;
@@ -1090,20 +1089,20 @@
       <aside class="synth-card">
         <div>
           <p class="synth-kicker">Campaña vigente · De cada 100 de la meta</p>
-          <div class="synth-big">44 D1 <span>·</span> 5 D2</div>
+          <div class="synth-big">44 con 1.ª <span>·</span> 5 con 2.ª</div>
           <p class="synth-text">
-            Hoy se aplican <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo
-            <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>. En el piloto previo (2024–2026),
-            <strong>27 de cada 100</strong> abandonaron antes de la segunda dosis (<strong>38 de cada 100</strong> en Loreto).
+            Hoy se ponen <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo
+            <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>. En el piloto anterior,
+            <strong>27 de cada 100</strong> no volvieron por la segunda dosis (<strong>38 de cada 100</strong> en Loreto).
           </p>
         </div>
         ${buildWaffle([
-          { count: 5, color: "#F5B349", label: "2.ª dosis completa (5%)" },
+          { count: 5, color: "#F5B349", label: "Esquema completo (5%)" },
           { count: 39, color: "#60A5FA", label: "Solo 1.ª dosis (39%)" },
-          { count: 56, color: "rgba(255,255,255,0.18)", label: "Sin iniciar meta (56%)" },
+          { count: 56, color: "rgba(255,255,255,0.18)", label: "Aún sin vacunar (56%)" },
         ])}
         <div class="synth-callout">
-          <strong>Presupuesto y stock:</strong> RM 1034 autorizó <strong>S/ 69.5 millones</strong> por 1.16 M dosis (S/ 120 el esquema completo solo biológico). Brecha neta de 2.ª dosis hoy: <strong>${fmtInt(nat.brecha_d2_neta)} personas</strong>; 5 regiones proyectan quiebre antes del 15/01/2027.
+          <strong>Costo y stock:</strong> se aprobaron <strong>S/ 69.5 millones</strong> por 1.16 M dosis (S/ 120 por persona solo en vacuna). Hoy hay <strong>${fmtInt(nat.brecha_d2_neta)} personas</strong> esperando su 2.ª dosis y cinco regiones podrían quedarse sin stock antes del 15 de enero.
         </div>
       </aside>
     `;
@@ -1175,7 +1174,7 @@
         stage.innerHTML = `
           <div class="ed-table-wrap">
             <table class="ed-table">
-              <thead><tr><th>Serotipo</th><th class="num">Seropositivo (caso)</th><th class="num">Seropositivo (hosp.)</th><th class="num">Seronegativo (caso)</th><th class="num">Seronegativo (hosp.)</th></tr></thead>
+              <thead><tr><th>Variante</th><th class="num">Ya tuvo dengue (caso)</th><th class="num">Ya tuvo dengue (hosp.)</th><th class="num">Nunca tuvo (caso)</th><th class="num">Nunca tuvo (hosp.)</th></tr></thead>
               <tbody>
                 ${seros
                   .map((s) => {
@@ -1194,7 +1193,7 @@
               </tbody>
             </table>
           </div>`;
-        foot.innerHTML = `<strong>Por qué importa el serotipo y el seroestatus (Tricou 2024 / Petri 2024):</strong> TAK-003 es muy eficaz en DENV-2 y en seropositivos, pero <strong>no demostró eficacia en seronegativos frente a DENV-3</strong> ni con 1 sola dosis frente a DENV-3.`;
+        foot.innerHTML = `<strong>Por qué importa la variante:</strong> la vacuna protege muy bien frente a DENV-2 y en quienes ya tuvieron dengue antes, pero <strong>no demostró eficacia frente a DENV-3 en quienes nunca se infectaron</strong> ni con una sola dosis.`;
       }
     }
 
@@ -1218,34 +1217,34 @@
     if (radarHost) {
       const BOXES = [
         {
-          wk: "Sem -5/-4", t: "Clima + Huevos", s: "Ovitrampas", hb: "TUERCA SUELTA", hs: "Puntual / ausente", sb: "MALLA FIJA", ss: "Semanal municipal",
-          what: "Detecta postura de huevos de Aedes y ventanas de calor/lluvia en cuadrícula urbana.",
-          hoy: "Sin red fija semanal; poner ovitrampas solo donde ya hubo brote llega tarde y deja ciegos a los barrios vecinos.",
-          sat: "Malla fija georreferenciada leída cada semana por personal municipal + DIRIS (bajo costo, cobertura continua).",
+          wk: "Sem -5/-4", t: "Huevos y clima", s: "Ovitrampas", hb: "FALTA RED", hs: "Solo puntuales", sb: "MALLA FIJA", ss: "Semanal municipal",
+          what: "Mide si el zancudo ya está poniendo huevos en el barrio y si el calor acelera su ciclo.",
+          hoy: "No hay una red fija semanal. Poner trampas solo donde ya hubo brote llega tarde y deja ciegos a los barrios vecinos.",
+          sat: "Personal municipal y de salud revisan cada semana una malla fija de ovitrampas en toda la ciudad.",
         },
         {
-          wk: "Sem -3/-2", t: "Zancudo adulto", s: "Gravitrap (Singapur)", hb: "CAJA VACÍA", hs: "No medimos adultos", sb: "GAI + SEROTIPO", ss: "Hembras que pican",
-          what: "Mide hembras adultas grávidas (las que realmente pican) y permite RT-PCR en pools para detectar serotipo antes de los casos.",
-          hoy: "Dependemos de índices larvarios bimensuales (IA/IB) que correlacionan mal con el brote real.",
-          sat: "Singapur (>70,000 Gravitraps): índice GAI semanal público. Donde el GAI es alto, el riesgo de brote es 3–4× mayor y se actúa antes.",
+          wk: "Sem -3/-2", t: "Zancudo adulto", s: "Trampa tipo Singapur", hb: "CAJA VACÍA", hs: "No los medimos", sb: "RADAR ADULTO", ss: "Mide los que pican",
+          what: "Captura hembras adultas (las que realmente pican y contagian) y permite detectar qué variante del virus circula.",
+          hoy: "Solo contamos larvas cada dos meses, un dato que no predice bien dónde ni cuándo va a estallar el brote.",
+          sat: "En Singapur usan más de 70 mil trampas de adultos: cuando suben en una cuadra, el riesgo de brote se triplica y actúan 3 semanas antes.",
         },
         {
-          wk: "Sem -2/-1", t: "Infección oculta", s: "75–90% sin clínica", hb: "INVISIBLE", hs: "390M vs 96M (Bhatt)", sb: "ANTICIPADO", ss: "Cortado antes",
-          what: "El virus se propaga desde personas asintomáticas o presintomáticas (84–88% de la transmisión, ten Bosch 2018).",
-          hoy: "Sin radar vectorial previo, esta ola crece 2–3 ciclos completos sin aparecer en ningún tablero.",
-          sat: "El alza previa en ovitrampa + Gravitrap + clima dispara control de criaderos y 3 ciclos espaciales antes del salto clínico.",
+          wk: "Sem -2/-1", t: "Contagio oculto", s: "3 de 4 sin síntomas", hb: "INVISIBLE", hs: "Nadie lo ve", sb: "ANTICIPADO", ss: "Cortado a tiempo",
+          what: "La gran mayoría de contagios ocurre sin fiebre ni consulta médica (solo 1 de cada 4 personas tiene síntomas).",
+          hoy: "Al no medir zancudos antes, esta ola silenciosa crece varias semanas sin aparecer en ningún reporte.",
+          sat: "La alerta previa de ovitrampas, trampas de adultos y clima permite fumigar y eliminar criaderos antes de que crezca.",
         },
         {
-          wk: "Semana 0", t: "Caso notificado", s: "NOTIWEB (+1–2 sem)", hb: "AQUÍ ACTUAMOS", hs: "Solo ~1 de cada 30", sb: "NOWCASTING", ss: "Confirma y calibra",
-          what: "Punta del iceberg: casos que acuden al establecimiento y se registran en CDC con rezago de notificación.",
-          hoy: "Hoy el control reactivo arranca recién aquí — persiguiendo una foto de hace 3 a 5 semanas.",
-          sat: "Con corrección de rezago y Rt en tiempo casi real, NOTIWEB calibra la alerta en vez de ser un despertador tardío.",
+          wk: "Semana 0", t: "Caso registrado", s: "Llega con rezago", hb: "AQUÍ ACTUAMOS", hs: "Solo 1 de cada 30", sb: "CONFIRMA", ss: "Ajusta la alerta",
+          what: "Son solo los enfermos que acuden al médico y entran al sistema — apenas ~1 de cada 30 infecciones reales, y con 1–2 semanas de retraso.",
+          hoy: "Hoy las brigadas salen recién aquí: es correr detrás de una foto tomada hace un mes.",
+          sat: "Corrigiendo el retraso de registro, los casos sirven para confirmar la alerta y dirigir recursos, no como despertador tardío.",
         },
         {
-          wk: "Sem +1/+2", t: "Grave / Hospital", s: "A97.2 · Foco 60+", hb: "SATURACIÓN", hs: "Tarde para fumigar", sb: "ESCUDO LISTO", ss: "UVICLIN para 60+",
-          what: "Dengue grave y hospitalización (en Costa y Lima, 30–47% ocurre en mayores de 60 años sin vacuna).",
-          hoy: "Aquí ya no sirve fumigar ni poner 1.ª dosis; el sistema apaga incendios en emergencias saturadas.",
-          sat: "Con 3 semanas de aviso, se activa triaje diferenciado, hidratación (UVICLIN) y visitas a hogares 60+ (PGH/MIDIS).",
+          wk: "Sem +1/+2", t: "Hospital y graves", s: "Golpea a 60+", hb: "SATURACIÓN", hs: "Tarde para fumigar", sb: "LISTO ANTES", ss: "Salas para 60+",
+          what: "Pacientes con complicaciones graves (en Costa y Lima, 3 a 4 de cada 10 son mayores de 60 años).",
+          hoy: "Aquí ya no sirve fumigar ni poner primera dosis: los hospitales terminan apagando incendios.",
+          sat: "Con 3 semanas de aviso, se preparan salas de hidratación y se visita antes a los adultos mayores más vulnerables.",
         },
       ];
 
@@ -1299,7 +1298,7 @@
           </div>
 
           <div class="synth-callout">
-            <strong>Ventana legal ya abierta (nuevo ROF MINSA):</strong> no hace falta crear una ley ni otra agencia. La ley ya asigna al MINSA la rectoría en <strong>inteligencia sanitaria</strong>: el nuevo ROF puede convertirla en un <strong>Sistema de Alerta Temprana</strong> construido con municipios, DIRIS y academia.
+            <strong>No hace falta una nueva ley:</strong> el MINSA ya tiene la función de inteligencia sanitaria. Su nuevo reglamento interno (ROF) puede convertirla en un <strong>Sistema de Alerta Temprana</strong> junto a municipios, DIRIS y universidades.
           </div>
         </aside>
       `;
@@ -1487,30 +1486,30 @@
       {
         border: "b-teal",
         num: "2–4 sem",
-        title: "Malla fija + Gravitrap (Singapur)",
-        desc: "Ovitrampas georreferenciadas semanales con municipios + Gravitraps centinela para hembras adultas (GAI) y serotipos en pools.",
-        fix: "Claves: cobertura en malla fija (no solo tras brote) + 3 ciclos espaciales donde realmente sube el adulto.",
+        title: "Malla fija de trampas (tipo Singapur)",
+        desc: "Ovitrampas revisadas cada semana por municipios + trampas de zancudos adultos en zonas críticas para adelantarse al brote.",
+        fix: "Fumigar solo donde sube el zancudo adulto, en 3 pasadas completas cada 3–5 días.",
       },
       {
         border: "b-gold",
-        num: "ROF",
-        title: "Inteligencia Sanitaria en un tablero",
-        desc: "La ley ya asigna esta competencia al MINSA; el nuevo ROF puede volverla un Sistema de Alerta Temprana (vector + clima + casos).",
-        fix: "Claves: co-construido entre MINSA/CDC, equipos de vigilancia de las DIRIS, municipios y academia.",
+        num: "1 tablero",
+        title: "Alerta temprana en el nuevo ROF",
+        desc: "Juntar en un solo mapa las trampas de zancudos, el clima y los casos con corrección de rezago bajo la rectoría del MINSA.",
+        fix: "Construido entre el MINSA, los equipos de las DIRIS, municipios y universidades.",
       },
       {
         border: "b-blue",
         num: "0%",
-        title: "Silos de datos sin cruce nominal",
-        desc: "NOTIWEB, HISMINSA, SUSALUD, NetLab y SINADEF hoy no conversan por persona — impidiendo medir efectividad real y rezagados de D2.",
-        fix: "Claves: enlace nominal anonimizado por DNI-hash + publicación abierta de los 4 expedientes del CDC.",
+        title: "Sistemas que hoy no conversan",
+        desc: "Los registros de vacunados, enfermos, hospitalizados y fallecidos están separados — así no se sabe quién faltó a su 2.ª dosis ni cuánto protegió.",
+        fix: "Cruzar los registros de forma anónima y publicar los informes técnicos del Ministerio.",
       },
       {
         border: "b-crimson",
-        num: "PGH",
-        title: "Padrón de hogares como escudo 60+",
-        desc: "El Perú tiene un padrón nominal casa por casa (MIDIS) ya usado para bonos, pero las metas siguen en cuotas distritales agregadas.",
-        fix: "Claves: cruzar el PGH con alertas tempranas para activar visitas, triaje y UVICLIN en adultos mayores.",
+        num: "60+",
+        title: "Padrón de hogares para proteger mayores",
+        desc: "El Perú ya tiene un padrón casa por casa (el mismo usado para bonos), pero hoy no se usa para ubicar y cuidar a los mayores en zonas de brote.",
+        fix: "Cruzar el padrón con las zonas de alerta para visitar y atender antes a los mayores de 60.",
       },
     ];
     cardsHost.innerHTML = cards
@@ -1533,18 +1532,18 @@
     document.getElementById("sec-hacer-system").innerHTML = `
       <article class="sys-card">
         <span class="sys-num">Decisión 01</span>
-        <h3 class="sys-title">Resguardar la 2.ª dosis y priorizar zonas hiperendémicas</h3>
-        <p class="sys-body">Reservar stock para completar los esquemas a 90 días y corregir exclusiones evidentes como Yurimaguas antes de diluir dosis en distritos de baja transmisión histórica.</p>
+        <h3 class="sys-title">Asegurar la 2.ª dosis y priorizar la Selva</h3>
+        <p class="sys-body">Guardar vacunas para completar la segunda dosis a los 3 meses y corregir exclusiones como Yurimaguas antes de repartir dosis en distritos de bajo riesgo.</p>
       </article>
       <article class="sys-card">
         <span class="sys-num">Decisión 02</span>
-        <h3 class="sys-title">Blindar a los mayores de 60 años en la Costa y Lima</h3>
-        <p class="sys-body">Donde 30–47% del dengue grave ocurre en mayores sin vacuna, la prioridad inmediata es triaje diferenciado, hidratación temprana (UVICLIN) y seguimiento nominal con padrón de hogares.</p>
+        <h3 class="sys-title">Proteger a los mayores de 60 en Costa y Lima</h3>
+        <p class="sys-body">Donde 3 a 4 de cada 10 casos graves son adultos mayores sin vacuna, lo urgente es atención rápida, hidratación oportuna y visitas usando el padrón de hogares.</p>
       </article>
       <article class="sys-card">
         <span class="sys-num">Decisión 03</span>
-        <h3 class="sys-title">Anticipar el brote con zancudos y datos abiertos</h3>
-        <p class="sys-body">Activar vigilancia semanal de adultos con municipios (anticipa brotes 2–4 semanas), cruzar HIS + NOTI + NetLab y publicar los expedientes técnicos del CDC.</p>
+        <h3 class="sys-title">Medir zancudos cada semana con municipios</h3>
+        <p class="sys-body">Pasar de la foto al video: red fija de trampas con gobiernos locales, cruce de datos de salud y publicación abierta de los informes técnicos.</p>
       </article>
     `;
 
@@ -1704,7 +1703,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223d", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223f", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 
