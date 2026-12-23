@@ -1,150 +1,238 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Las epidemias de dengue en el Perú no son las mismas · Evaluación viva 2026</title>
-  <meta name="description" content="Historia visual interactiva sobre la estrategia de vacunación contra el dengue (TAK-003) en el Perú 2026: por qué aplicar la misma regla en Iquitos, Piura y Miraflores ignora 25 a 40 años de diferencia en el dengue grave." />
+  <title>Dos epidemias distintas, una sola receta · Vacunación contra el dengue en el Perú 2026</title>
+  <meta name="description" content="Historia visual interactiva con datos reales del CDC/MINSA (719,962 casos) y REUNIS 2026: por qué el dengue grave en la Costa y Lima golpea a los mayores mientras la vacuna apunta a 6–20 años y solo 1 de cada 10 completa la segunda dosis." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_PE" />
   <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/evaluacion.html" />
-  <meta property="og:title" content="Las epidemias de dengue en el Perú no son las mismas" />
-  <meta property="og:description" content="Historia visual interactiva con datos reales CDC/MINSA (n = 719,962) y REUNIS 2026: edad del dengue grave, selección de distritos, segunda dosis y cinco reformas prácticas." />
+  <meta property="og:title" content="Dos epidemias distintas. Una sola receta." />
+  <meta property="og:description" content="Evaluación visual abierta de la vacunación contra el dengue en el Perú 2026 con microdatos CDC/MINSA y REUNIS." />
   <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/img/las_epidemias_no_son_las_mismas_2026.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Las epidemias de dengue en el Perú no son las mismas" />
-  <meta name="twitter:description" content="Evaluación viva e interactiva de la política de vacunación contra dengue en el Perú 2026." />
+  <meta name="twitter:title" content="Dos epidemias distintas. Una sola receta." />
+  <meta name="twitter:description" content="Evaluación visual abierta de la vacunación contra el dengue en el Perú 2026." />
   <meta name="twitter:image" content="https://dengue-peru-heatmap-2026.pages.dev/img/las_epidemias_no_son_las_mismas_2026.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='40%25' stop-color='%23ef4444'/%3E%3Cstop offset='75%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%234A0E1C'/%3E%3Cpath d='M16 6 C16 6 23 14.5 23 19.5 A7 7 0 0 1 9 19.5 C9 14.5 16 6 16 6 Z' fill='%23F5B349'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/evaluacion.css?v=20261222e" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/evaluacion.css?v=20261223b" />
 </head>
 <body>
-  <!-- Barra superior minimalista (1 sola línea fina) -->
-  <header class="ev-topbar">
-    <div class="ev-topbar-inner">
-      <a href="./" class="ev-back-link">← Mapa de Calor y Simulador</a>
-      <span class="ev-topbar-mid" id="ev-topbar-mid">Evaluación viva · Dengue Perú · Actualizado 22 dic. 2026</span>
-      <div class="ev-actions">
-        <button id="ev-theme-btn" class="ev-btn-min" type="button" title="Alternar tema Claro / Oscuro">Oscuro</button>
-        <button id="ev-print-btn" class="ev-btn-min" type="button" title="Imprimir o guardar como PDF">PDF</button>
+  <!-- Barra superior limpia sobre borgoña -->
+  <header class="top-bar">
+    <div class="container top-bar-inner">
+      <a href="#portada" class="brand">
+        <span class="brand-drop" aria-hidden="true"></span>
+        <span class="brand-title">Dengue Perú 2026</span>
+      </a>
+      <div class="top-links">
+        <a href="./" class="top-link">← Mapa de calor y simulador</a>
+        <a href="#fuentes" class="top-link top-link-muted">Fuentes y método</a>
       </div>
     </div>
   </header>
 
-  <main class="ev-story">
-    <!-- CAPÍTULO 1 (PORTADA ABOVE-THE-FOLD a 1366×768) -->
-    <section id="cap-resultado" class="story-hero" aria-label="Las epidemias de dengue en el Perú no son las mismas">
-      <span id="tuerca-R2" class="ev-anchor" aria-hidden="true"></span>
-      <div class="ed-top-rule"></div>
-
-      <div class="hero-head">
-        <div class="hero-titles">
-          <h1>Las epidemias de dengue en el Perú no son las mismas</h1>
-          <p class="hero-sub">Aplicar la misma estrategia de vacunación (<strong>6–20 años</strong>) en Iquitos, Piura y Miraflores ignora <strong>25 a 40 años de diferencia</strong> en la edad del dengue grave.</p>
+  <!-- PORTADA (Hero borgoña oscuro) -->
+  <section id="portada" class="hero" aria-label="Portada">
+    <div class="container hero-grid">
+      <div class="hero-left">
+        <p class="hero-kicker" id="hero-kicker">PERÚ 2026 · EVALUACIÓN ABIERTA EN TIEMPO REAL</p>
+        <h1 class="hero-h1">
+          Dos epidemias distintas.<br />
+          <em class="gold-italic">Una sola receta.</em>
+        </h1>
+        <p class="hero-lead">
+          El Perú abrió la vacuna contra el dengue (6–20 años) en pleno brote. Pero fuera de la Selva,
+          <strong>8 de cada 10 casos de dengue grave ocurren fuera de esa edad</strong> — y hoy solo
+          <strong>1 de cada 10</strong> vacunados en la campaña vigente completó su segunda dosis.
+        </p>
+        <div class="hero-ctas">
+          <a href="#que-hacer" class="btn-gold">¿Qué podemos cambiar?</a>
+          <a href="#edad" class="btn-ghost">Ver la historia ↓</a>
         </div>
-        <span class="ed-tag" id="hero-data-tag">CDC Perú 2020–2025 · REUNIS 20 dic. 2026</span>
+
+        <!-- Motivo editorial limpio (HTML flex, cero recorte) -->
+        <div class="hero-motif" aria-label="Comparación rápida Selva versus Costa y Lima">
+          <div class="motif-pill">
+            <span class="motif-dot dot-teal"></span>
+            <div>
+              <div class="motif-title">Selva hiperendémica</div>
+              <div class="motif-sub">Grave med. 21a · 36% en 6–20</div>
+            </div>
+          </div>
+          <span class="motif-arrow" aria-hidden="true">→</span>
+          <div class="motif-pill">
+            <span class="motif-dot dot-red"></span>
+            <div>
+              <div class="motif-title">Costa y Lima</div>
+              <div class="motif-sub">Grave med. 41–56a · 30–47% 60+</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <nav class="q-nav" aria-label="Navegar por las tres preguntas clave">
-        <a href="#cap-resultado" class="q-pill q-red"><span class="q-dot"></span>1. ¿Qué resultado buscamos?</a>
-        <a href="#cap-intervencion" class="q-pill q-blue"><span class="q-dot"></span>2. ¿La campaña actual puede lograrlo?</a>
-        <a href="#cap-estado" class="q-pill q-gray"><span class="q-dot"></span>3. ¿Cómo organizar mejor al Estado?</a>
-      </nav>
+      <!-- Tarjeta interactiva blanca de la derecha -->
+      <div class="hero-card" id="hero-card">
+        <div class="hero-card-loading">Cargando microdatos reales CDC/MINSA y REUNIS…</div>
+      </div>
+    </div>
+  </section>
 
-      <!-- Gráfico estrella interactivo (2 paneles editoriales + 3 tarjetas resumen) -->
-      <div id="hero-star-chart" class="hero-star">
-        <div class="ev-loading">Cargando datos verificados de CDC/MINSA y REUNIS…</div>
+  <!-- NAVEGACIÓN FIJA DE 7 SECCIONES -->
+  <nav class="sticky-nav" aria-label="Secciones del informe">
+    <div class="container sticky-nav-inner" id="sticky-nav">
+      <a href="#edad" class="snav-link active" data-sec="edad">Edad</a>
+      <a href="#regiones" class="snav-link" data-sec="regiones">Regiones</a>
+      <a href="#criterios" class="snav-link" data-sec="criterios">Criterios</a>
+      <a href="#dos-dosis" class="snav-link" data-sec="dos-dosis">Dos dosis</a>
+      <a href="#estado" class="snav-link" data-sec="estado">El Estado</a>
+      <a href="#que-hacer" class="snav-link" data-sec="que-hacer">Qué hacer</a>
+      <a href="#fuentes" class="snav-link" data-sec="fuentes">Fuentes</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1. EDAD (Blanco · Lente Rojo 1) -->
+    <section id="edad" class="sec sec-white" aria-labelledby="h-edad">
+      <div class="container">
+        <p class="sec-kicker">01 · El riesgo por edad</p>
+        <h2 id="h-edad" class="sec-h2">El dengue grave golpea a los mayores. La vacuna apunta al valle más bajo.</h2>
+        <p class="sec-lead">
+          Entre los 5 y 49 años, la probabilidad de hacer dengue grave es casi plana y mínima.
+          A partir de los 60 se dispara — hasta multiplicar por 11 el riesgo en mayores de 80 años.
+        </p>
+
+        <div class="split-grid" id="sec-edad-body"></div>
+      </div>
+    </section>
+
+    <!-- 2. REGIONES (Crema/blush suave · Lente Rojo 2) -->
+    <section id="regiones" class="sec sec-blush" aria-labelledby="h-regiones">
+      <div class="container">
+        <p class="sec-kicker">02 · Territorios distintos</p>
+        <h2 id="h-regiones" class="sec-h2">No hay un solo dengue en el Perú: en la Selva es joven; en la Costa y Lima es adulto.</h2>
+        <p class="sec-lead">
+          Donde el virus circula hace décadas, los adultos acumulan inmunidad y la carga grave recae en escolares.
+          Donde los brotes son recientes, los adultos y mayores siguen siendo susceptibles.
+        </p>
+
+        <div class="split-grid" id="sec-regiones-body"></div>
+
+        <!-- 4 tarjetas territoriales -->
+        <div class="grid-4" id="sec-regiones-cards"></div>
+
+        <!-- Cita puente editorial -->
+        <blockquote class="pull-quote">
+          «Aplicar en Miraflores, Chiclayo o Piura la misma receta diseñada para Iquitos es tratar dos epidemias distintas como si fueran una.»
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 3. CRITERIOS (Blanco · Lente Azul 1) -->
+    <section id="criterios" class="sec sec-white" aria-labelledby="h-criterios">
+      <div class="container">
+        <p class="sec-kicker">03 · Quién recibe la vacuna</p>
+        <h2 id="h-criterios" class="sec-h2">La regla técnica apunta a unos distritos. La campaña priorizó otros.</h2>
+        <p class="sec-lead">
+          El informe técnico del CDC no es público. Al replicar con datos 2020–2026 los tres criterios difundidos por el MINSA,
+          solo 48 de los 88 distritos priorizados coinciden — y el 24 de diciembre se anunció abrir todos los distritos de Lima.
+        </p>
+
+        <div class="split-grid" id="sec-criterios-body"></div>
+      </div>
+    </section>
+
+    <!-- 4. DOS DOSIS (Blush suave · Lente Azul 2) -->
+    <section id="dos-dosis" class="sec sec-blush" aria-labelledby="h-dosis">
+      <div class="container">
+        <p class="sec-kicker">04 · El esquema completo y el almacén</p>
+        <h2 id="h-dosis" class="sec-h2">La primera dosis avanza. La segunda casi no llega — y el stock se diluye.</h2>
+        <p class="sec-lead">
+          La vacuna TAK-003 exige dos dosis separadas por tres meses. Abrir más puntos suma primeras dosis en titulares,
+          pero sin resguardar la segunda dosis cinco regiones proyectan quiebre de stock antes del 15 de enero.
+        </p>
+
+        <div class="split-grid" id="sec-dosis-body"></div>
+
+        <blockquote class="pull-quote">
+          «El problema ya no es solo comprar dosis. Es completar el esquema donde la epidemia es joven y cuidar a los mayores donde la epidemia es adulta.»
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 5. EL ESTADO (Blanco · Lente Gris) -->
+    <section id="estado" class="sec sec-white" aria-labelledby="h-estado">
+      <div class="container">
+        <p class="sec-kicker">05 · Cómo se organiza el Estado</p>
+        <h2 id="h-estado" class="sec-h2">El Perú ya tiene datos y sistemas para hacerlo bien. Hoy no conversan entre sí.</h2>
+        <p class="sec-lead">
+          Implementar una vacuna en un país real bajo incertidumbre no fracasa solo por falta de dinero:
+          se traba en cuatro piezas operativas que ya existen, pero operan desconectadas.
+        </p>
+
+        <div class="grid-4" id="sec-estado-cards"></div>
+      </div>
+    </section>
+
+    <!-- 6. QUÉ HACER (Bloque carmesí + Panel interactivo por rol) -->
+    <section id="que-hacer" class="sec-action" aria-labelledby="h-hacer">
+      <div class="action-crimson">
+        <div class="container">
+          <p class="hero-kicker">06 · Decisiones concretas</p>
+          <h2 id="h-hacer" class="action-h2">
+            El siguiente sol no debe diluirse en dosis sueltas.<br />
+            <em class="gold-italic">Debe proteger donde está el riesgo.</em>
+          </h2>
+          <div class="grid-3" id="sec-hacer-system"></div>
+        </div>
       </div>
 
-      <!-- Acordeón discreto: análisis por especialista del Capítulo 1 -->
-      <details class="ed-details ed-details-inline">
-        <summary>Ver análisis por especialista (Epidemiólogo · Infectólogo · Decisor)</summary>
-        <div id="spec-cap1" class="ed-details-body"></div>
-      </details>
+      <div class="action-roles">
+        <div class="container">
+          <div class="roles-head">
+            <div>
+              <p class="sec-kicker">Desde tu lugar</p>
+              <h3 class="roles-h3">¿Qué puedes hacer hoy?</h3>
+            </div>
+            <div class="role-pills" id="role-pills" role="tablist" aria-label="Elegir tu rol"></div>
+          </div>
+          <div class="grid-3" id="role-cards"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- CAPÍTULO 2: En Lima se mezclan tres objetivos distintos -->
-    <section id="cap-lima" class="story-chapter ch-red" aria-labelledby="ch2-title">
-      <span id="tuerca-R1" class="ev-anchor" aria-hidden="true"></span>
-      <span class="ch-kicker k-red">1 · Qué resultado buscamos</span>
-      <h2 id="ch2-title">En Lima se mezclan tres objetivos distintos — y la vacuna hoy no frena el verano</h2>
-      <p class="ch-lead">Un mismo anuncio suele prometer bajar contagios, descongestionar hospitales y evitar muertes. Con datos de Lima Metropolitana, cada meta responde a una palanca distinta.</p>
-      <div id="ch2-content" class="ch-body"></div>
-      <span id="tuerca-R3" class="ev-anchor" aria-hidden="true"></span>
-      <details class="ed-details">
-        <summary>Ver eficacia real de TAK-003 por serotipo (DENV-1 a DENV-4) y postura de especialistas</summary>
-        <div id="spec-cap2" class="ed-details-body"></div>
-      </details>
-    </section>
+    <!-- 7. FUENTES (Blanco · Humildad epistémica y transparencia) -->
+    <section id="fuentes" class="sec sec-white sec-fuentes" aria-labelledby="h-fuentes">
+      <div class="container">
+        <p class="sec-kicker">07 · Método y transparencia</p>
+        <h2 id="h-fuentes" class="sec-h2">De dónde salen estos números</h2>
+        <p class="sec-lead" id="fuentes-lead">
+          De los microdatos abiertos del CDC/MINSA (2020–2025, n = 719,962 y corte SE 49 2026),
+          el tablero público REUNIS y las Resoluciones Ministeriales publicadas en gob.pe.
+          Muestran qué ocurre y dónde; no sustituyen los expedientes técnicos internos del MINSA,
+          cuya publicación abierta permitiría verificar cada supuesto.
+        </p>
 
-    <!-- CAPÍTULO 3: De 88 distritos a todo Lima -->
-    <section id="cap-intervencion" class="story-chapter ch-blue" aria-labelledby="ch3-title">
-      <span id="tuerca-A1" class="ev-anchor" aria-hidden="true"></span>
-      <span class="ch-kicker k-blue">2 · La campaña actual</span>
-      <h2 id="ch3-title">De 88 distritos a todo Lima: quién entró, quién quedó fuera y el caso Yurimaguas</h2>
-      <p class="ch-lead">La lista oficial de criterios no está publicada. Al replicar la regla descrita con datos 2020–2026 aparecen brechas claras — justo antes de abrir el 24 de diciembre los 43 distritos de Lima y entre 407 y 497 distritos del país.</p>
-      <div id="ch3-content" class="ch-body"></div>
-    </section>
+        <div class="fuentes-actions">
+          <a href="img/las_epidemias_no_son_las_mismas_2026.png" download class="btn-outline">Descargar lámina resumen (PNG alta resolución)</a>
+          <a href="./" class="btn-outline">Explorar el Mapa de Calor y Simulador 2026</a>
+        </div>
 
-    <!-- CAPÍTULO 4: La 2.ª dosis y el stock -->
-    <section id="cap-dosis" class="story-chapter ch-blue" aria-labelledby="ch4-title">
-      <span id="tuerca-A2" class="ev-anchor" aria-hidden="true"></span>
-      <span id="tuerca-A3" class="ev-anchor" aria-hidden="true"></span>
-      <span class="ch-kicker k-blue">2 · La campaña actual · Dosis y abastecimiento</span>
-      <h2 id="ch4-title">El cuello de botella que nadie mira: la 2.ª dosis a los 90 días y el stock</h2>
-      <p class="ch-lead">Abrir más puntos aumenta las primeras dosis en titulares, pero proteger realmente frente al dengue exige completar la segunda dosis a los tres meses sin quebrar el almacén.</p>
-      <div id="ch4-content" class="ch-body"></div>
-    </section>
+        <div class="accordions" id="fuentes-accordions"></div>
 
-    <!-- CAPÍTULO 5: Cinco reformas prácticas -->
-    <section id="cap-estado" class="story-chapter ch-gray" aria-labelledby="ch5-title">
-      <span id="tuerca-G1" class="ev-anchor" aria-hidden="true"></span>
-      <span id="tuerca-G2" class="ev-anchor" aria-hidden="true"></span>
-      <span id="tuerca-G3" class="ev-anchor" aria-hidden="true"></span>
-      <span class="ch-kicker k-gray">3 · Cómo organizar mejor al Estado</span>
-      <h2 id="ch5-title">Cinco reformas prácticas con lo que el Perú ya tiene</h2>
-      <p class="ch-lead">No hace falta paralizar la campaña ni crear nuevas agencias: estas cinco medidas conectan sistemas existentes, cuidan el presupuesto público y anticipan los brotes semanas antes.</p>
-      <div id="ch5-content" class="ch-body"></div>
-    </section>
-
-    <!-- PIE TÉCNICO: 3 acordeones colapsados por defecto -->
-    <section class="tech-drawer" aria-label="Documentación técnica y fuentes">
-      <p class="tech-drawer-label">Para periodistas, investigadores y ciudadanía · Documentación abierta</p>
-
-      <details class="ed-details tech-acc" id="acc-bitacora">
-        <summary>Bitácora diaria de anuncios y hechos (02 dic. – 22 dic. 2026)</summary>
-        <div id="ev-changelog" class="ed-details-body"></div>
-      </details>
-
-      <details class="ed-details tech-acc" id="acc-transparencia">
-        <span id="tuerca-G4" class="ev-anchor" aria-hidden="true"></span>
-        <summary>Expedientes no publicados y Solicitud de Transparencia (Ley N.° 27806 — copiar en 1 clic)</summary>
-        <div id="ev-transparency-body" class="ed-details-body"></div>
-      </details>
-
-      <details class="ed-details tech-acc" id="acc-fuentes">
-        <summary>Fuentes, metodología y 13 referencias científicas verificadas</summary>
-        <div id="ev-refs-body" class="ed-details-body"></div>
-      </details>
+        <footer class="ed-footer">
+          <span>Proyecto independiente de colaboración social · No oficial del MINSA/CDC · Licencia MIT / CC BY 4.0</span>
+          <span id="footer-cut">Corte DGE SE 49 · REUNIS 20 dic. 2026 · Act. 23 dic. 2026</span>
+        </footer>
+      </div>
     </section>
   </main>
 
-  <footer class="ev-footer">
-    <p>
-      Iniciativa cívica independiente, sin afiliación oficial con MINSA, CDC Perú ni INEI ·
-      Código <strong>MIT</strong> · Análisis y gráficos <strong>CC BY 4.0</strong> ·
-      Datos agregados conforme a la Ley N.° 29733 (sin datos personales).
-    </p>
-    <p><a href="./">← Volver al Mapa de Calor y Simulador</a></p>
-  </footer>
-
-  <div id="ev-tooltip" class="ev-tooltip hidden" role="tooltip"></div>
-  <div id="ev-toast" class="ev-toast hidden" role="status" aria-live="polite"></div>
-
-  <script src="js/evaluacion.js?v=20261222e"></script>
+  <script src="js/evaluacion.js?v=20261223b"></script>
 </body>
 </html>

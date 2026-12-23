@@ -1,11 +1,10 @@
-/* ============================================================================
-   Historia Visual Interactiva · Dengue Perú 2026
-   Narrativa periodística en 5 capítulos (FT / NYT / OWID), 100% desde
-   data/policy_eval_2026.json?v=20261222b (sin códigos internos en portada).
-   ============================================================================ */
-
+/* evaluacion.js — Historia visual interactiva · Dengue Perú 2026
+   Alimentado 100% por web/data/policy_eval_2026.json (CDC 2020–2025, DGE SE 49, REUNIS 20 dic. 2026). */
 (function () {
-  const nf = new Intl.NumberFormat("es-PE");
+  "use strict";
+
+  const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString("es-PE");
+  const fmtPct = (n, d = 1) => `${Number(n).toFixed(d)}%`;
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -13,831 +12,1299 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  let data = null;
-  const state = {
-    r2PanelA: "grav", // "grav" | "rate" | "share"
-    r2OnlyLima: false,
-    simCov: 15,
-    simSero: "DENV3",
-    serMetric: "hosp", // "hosp" | "vcd"
-    distTab: "lima43", // "lima43" | "excluded" | "reunis_only"
-  };
-
-  const ttEl = document.getElementById("ev-tooltip");
-  const toastEl = document.getElementById("ev-toast");
-  let toastTimer = null;
-
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.remove("hidden");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2500);
-  }
-  function showTip(html, ev) {
-    ttEl.innerHTML = html;
-    ttEl.classList.remove("hidden");
-    const x = Math.min(window.innerWidth - 292, ev.clientX + 12);
-    const y = Math.min(window.innerHeight - 130, ev.clientY + 12);
-    ttEl.style.left = `${Math.max(8, x)}px`;
-    ttEl.style.top = `${Math.max(8, y)}px`;
-  }
-  function hideTip() {
-    ttEl.classList.add("hidden");
-  }
-
-  /* ---- Datos curados para los 2 paneles editoriales del Capítulo 1 ---- */
-  const PANEL_A_UBIGEOS = [
-    ["160201", "Yurimaguas", true],
-    ["160108", "Punchana", false],
-    ["160113", "San Juan Bautista", false],
-    ["160101", "Iquitos", false],
-    ["220901", "Tarapoto", false],
-    ["250101", "Callería", false],
-    ["240101", "Tumbes", false],
-    ["150132", "S. J. de Lurigancho", false],
-    ["130101", "Trujillo", false],
-    ["150125", "Puente Piedra", false],
-    ["150110", "Comas", false],
-    ["200101", "Piura", false],
-    ["140101", "Chiclayo", false],
-    ["150103", "Ate", false],
-    ["021801", "Chimbote", false],
-  ];
-
-  const PANEL_B_LABELS = [
-    ["160108", "Punchana (16a)", 12, 2, "start"],
-    ["160113", "S. J. Bautista (16a)", 14, 17, "start"],
-    ["160101", "Iquitos (17a · 67.5%)", 12, 3, "start"],
-    ["160201", "Yurimaguas (20a · sin vac.)", 12, 4, "start"],
-    ["250101", "Callería (21a)", 12, 4, "start"],
-    ["220901", "Tarapoto (22a)", 11, 3, "start"],
-    ["240101", "Tumbes (26a)", -12, 16, "end"],
-    ["150123", "Pachacámac (29a)", -18, -28, "end"],
-    ["150132", "SJL (30a)", -16, 36, "end"],
-    ["150110", "Comas (32a)", 28, -28, "start"],
-    ["200101", "Piura (33a)", 58, -27, "start"],
-    ["140101", "Chiclayo (35a)", 20, -16, "start"],
-    ["021801", "Chimbote (34a)", -12, 32, "end"],
-    ["150140", "Surco (39a)", 0, -17, "middle"],
-    ["150122", "Miraflores (41.5a)", 4, 18, "middle"],
-    ["150131", "San Isidro (42a · 15.8%)", -12, 4, "end"],
-  ];
-
-  const LIMA_LABELS = [
-    ["150123", "Pachacámac (29a)", 0, 21, "middle"],
-    ["150125", "P. Piedra (30a)", -11, -2, "end"],
-    ["150106", "Carabayllo (31a)", 12, 4, "start"],
-    ["150132", "SJL (30a)", -12, -2, "end"],
-    ["150103", "Ate (30a)", -12, 14, "end"],
-    ["150133", "S. J. Miraflores (31a)", -12, 16, "end"],
-    ["150110", "Comas (32a)", 16, -15, "start"],
-    ["150128", "Rímac (33a)", 12, 4, "start"],
-    ["150117", "Los Olivos (34a)", 12, -4, "start"],
-    ["150108", "Chorrillos (34a)", 11, 15, "start"],
-    ["150130", "San Borja (37a)", -11, -10, "end"],
-    ["150113", "Jesús María (37a)", -11, 14, "end"],
-    ["150140", "Surco (39a)", 0, -15, "middle"],
-    ["150122", "Miraflores (41.5a)", 4, 17, "middle"],
-    ["150131", "San Isidro (42a · 15.8%)", -12, 4, "end"],
-  ];
-
-  function regColor(group) {
-    const g = String(group || "").toLowerCase();
-    if (g.includes("selva")) return "var(--ed-selva)";
-    if (g.includes("lima")) return "var(--ed-lima)";
-    return "var(--ed-costa)";
-  }
-
-  function districtTip(p) {
-    const grav = Number.isFinite(p.mean_grav)
-      ? `<b>${p.mean_grav.toFixed(1)}a</b> prom. (med. ${p.med_grav != null ? p.med_grav.toFixed(1) + "a" : "—"}, n=${nf.format(p.n_grav)})`
-      : "sin casos graves en 2020–25";
-    const status = p.reunis
-      ? `<span style="color:#34d399;font-weight:700">● En REUNIS (88 distritos)</span>`
-      : `<span style="color:#f87171;font-weight:700">○ Excluido de REUNIS</span>`;
-    return [
-      `<strong style="font-size:12.5px">${esc(p.name)}</strong> <span style="opacity:.75">(${esc(p.group)})</span>`,
-      status,
-      `Casos 2020–25: <b>${nf.format(p.n_all)}</b>`,
-      `Edad med. / prom.: <b>${p.med_all}a</b> / ${p.mean_all.toFixed(1)}a`,
-      `Alarma+grave ≤20a: <b>${p.pct_u20_sev.toFixed(1)}%</b> (${nf.format(p.n_sev)} casos)`,
-      `Dengue grave A97.2: ${grav}`,
-    ].join("<br>");
-  }
-
-  function svgLollipop() {
-    const byUbi = Object.fromEntries(data.age_profiles.map((r) => [r.ubigeo, r]));
-    const W = 706, H = 450, P = { t: 26, r: 46, b: 38, l: 156 };
-    const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const xOf = (v) => P.l + (v / 75.0) * iW;
-    const stepY = iH / PANEL_A_UBIGEOS.length;
-
-    const grid = [0, 20, 40, 60]
-      .map((t) => `<line x1="${xOf(t).toFixed(1)}" y1="${P.t}" x2="${xOf(t).toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-grid)"/><text x="${xOf(t).toFixed(1)}" y="${P.t + iH + 18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${t}a</text>`)
-      .join("");
-
-    const rows = PANEL_A_UBIGEOS.map(([ubi, label, isYuri], idx) => {
-      const r = byUbi[ubi];
-      if (!r || !Number.isFinite(r.mean_grav)) return "";
-      const val = Number(r.mean_grav);
-      const cy = P.t + stepY * idx + stepY / 2;
-      const col = regColor(r.group);
-      const x2 = xOf(val);
-      const barH = isYuri ? 15 : 12.5;
-      const badge = isYuri
-        ? `<text x="${(x2 + 11).toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="12" font-weight="800" fill="var(--ed-yuri-fg)">${val.toFixed(1)}a</text>` +
-          `<rect x="${(x2 + 52).toFixed(1)}" y="${(cy - 9.5).toFixed(1)}" width="154" height="19" rx="9.5" fill="var(--ed-yuri-bg)" stroke="var(--ed-lima)" stroke-width="1.2"/>` +
-          `<text x="${(x2 + 129).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="800" fill="var(--ed-yuri-fg)">EXCLUIDO DE REUNIS</text>`
-        : `<text x="${(x2 + 9).toFixed(1)}" y="${(cy + 4).toFixed(1)}" font-size="11.5" font-weight="700" fill="var(--ink)">${val.toFixed(1)}a</text>`;
-      return `<g class="r2-row" data-ubi="${ubi}" data-tip="${esc(districtTip(r))}" tabindex="0" role="img" aria-label="${esc(label)}: ${val.toFixed(1)} años">
-        <rect class="r2-row-hl" x="4" y="${(cy - stepY / 2 + 1).toFixed(1)}" width="${W - 8}" height="${(stepY - 2).toFixed(1)}" rx="5" fill="var(--ink)" fill-opacity="0.06" opacity="0"/>
-        <rect x="4" y="${(cy - stepY / 2).toFixed(1)}" width="${W - 8}" height="${stepY.toFixed(1)}" fill="transparent"/>
-        <text x="${P.l - 10}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="12.5" font-weight="${isYuri ? "800" : "600"}" fill="${isYuri ? "var(--ed-yuri-fg)" : "var(--ink)"}">${esc(label)}</text>
-        <rect x="${P.l}" y="${(cy - barH / 2).toFixed(1)}" width="${(x2 - P.l).toFixed(1)}" height="${barH}" rx="3" fill="${col}" fill-opacity="${isYuri ? "0.96" : "0.86"}"/>
-        <circle cx="${x2.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isYuri ? 6 : 4.8}" fill="${col}" stroke="var(--surface)" stroke-width="1.4"/>
-        ${badge}
-      </g>`;
-    }).join("");
-
-    const ay1 = P.t + stepY * 3 + stepY / 2;
-    const ay2 = P.t + stepY * 14 + stepY / 2;
-    const callout =
-      `<path d="M ${xOf(55).toFixed(1)} ${(ay1 + 26).toFixed(1)} L ${xOf(69).toFixed(1)} ${(ay1 + 26).toFixed(1)} L ${xOf(69).toFixed(1)} ${(ay2 - 12).toFixed(1)}" fill="none" stroke="var(--ed-lima)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>` +
-      `<rect x="${xOf(45.5).toFixed(1)}" y="${(ay1 + 9).toFixed(1)}" width="144" height="34" rx="6" fill="var(--bg)" stroke="var(--ed-lima)" stroke-width="1.2" pointer-events="none"/>` +
-      `<text x="${(xOf(45.5) + 72).toFixed(1)}" y="${(ay1 + 24).toFixed(1)}" text-anchor="middle" font-size="11.2" font-weight="800" fill="var(--ed-lima)" pointer-events="none">+25 a +40 años</text>` +
-      `<text x="${(xOf(45.5) + 72).toFixed(1)}" y="${(ay1 + 37).toFixed(1)}" text-anchor="middle" font-size="9.8" font-weight="600" fill="var(--muted)" pointer-events="none">Selva → Costa / Lima</text>`;
-
-    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-      <rect x="${P.l}" y="${P.t}" width="${(xOf(20) - P.l).toFixed(1)}" height="${iH}" fill="var(--ed-selva-soft)"/>
-      <line x1="${xOf(20).toFixed(1)}" y1="${P.t}" x2="${xOf(20).toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.4" stroke-dasharray="5 4"/>
-      <text x="${((P.l + xOf(20)) / 2).toFixed(1)}" y="${P.t - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ed-selva)">Cohorte ≤ 20a</text>
-      ${grid}
-      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink-2)">Edad promedio en Dengue Grave (A97.2, años)</text>
-      ${rows}
-      ${callout}
-    </svg>`;
-  }
-
-  function svgAgeCurves() {
-    const bins = data.severity_by_age.PERU;
-    const lima = data.severity_by_age.LIMA;
-    const selva = data.severity_by_age.SELVA;
-    const field = state.r2PanelA === "rate" ? "p_grave_pct" : "share_grave_pct";
-    const W = 706, H = 450, P = { t: 26, r: 22, b: 42, l: 54 };
-    const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const maxY = Math.max(1, ...bins.map((r) => r[field]), ...lima.map((r) => r[field]), ...selva.map((r) => r[field])) * 1.12;
-    const xOf = (i) => P.l + (i / (bins.length - 1)) * iW;
-    const yOf = (v) => P.t + iH - (v / maxY) * iH;
-    const poly = (arr, col, sw) => `<polyline points="${arr.map((r, i) => `${xOf(i).toFixed(1)},${yOf(r[field]).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const bandX1 = xOf(1), bandX2 = xOf(4);
-    const yGrid = [0, 0.25, 0.5, 0.75, 1]
-      .map((f) => {
-        const yy = (P.t + iH - f * iH).toFixed(1);
-        return `<line x1="${P.l}" y1="${yy}" x2="${W - P.r}" y2="${yy}" stroke="var(--ed-grid)"/><text x="${P.l - 8}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--muted)">${(maxY * f).toFixed(1)}%</text>`;
-      })
-      .join("");
-    const xTicks = [0, 2, 4, 6, 8, 10, 12, 14, 16]
-      .map((i) => `<text x="${xOf(i).toFixed(1)}" y="${P.t + iH + 19}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(bins[i].bin)}</text>`)
-      .join("");
-    const dots = bins
-      .map((r, i) => {
-        const tip = esc(`<strong>Grupo ${r.bin} años</strong><br>Perú: <b>${r[field].toFixed(2)}%</b><br>Lima: <b>${lima[i][field].toFixed(2)}%</b><br>Selva: <b>${selva[i][field].toFixed(2)}%</b>`);
-        return `<g class="sev-pt" data-tip="${tip}">
-          <rect x="${(xOf(i) - iW / (bins.length * 2)).toFixed(1)}" y="${P.t}" width="${(iW / bins.length).toFixed(1)}" height="${iH}" fill="transparent"/>
-          <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(bins[i][field]).toFixed(1)}" r="4" fill="var(--muted)" stroke="var(--surface)" stroke-width="1.2"/>
-          <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(lima[i][field]).toFixed(1)}" r="4.5" fill="var(--ed-lima)" stroke="var(--surface)" stroke-width="1.2"/>
-          <circle cx="${xOf(i).toFixed(1)}" cy="${yOf(selva[i][field]).toFixed(1)}" r="4.5" fill="var(--ed-selva)" stroke="var(--surface)" stroke-width="1.2"/>
-        </g>`;
-      })
-      .join("");
-    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-      <rect x="${bandX1.toFixed(1)}" y="${P.t}" width="${(bandX2 - bandX1).toFixed(1)}" height="${iH}" fill="var(--ed-selva-soft)"/>
-      <line x1="${bandX1.toFixed(1)}" y1="${P.t}" x2="${bandX1.toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <line x1="${bandX2.toFixed(1)}" y1="${P.t}" x2="${bandX2.toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-selva)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <text x="${((bandX1 + bandX2) / 2).toFixed(1)}" y="${P.t - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ed-selva)">Cohorte 6–20a</text>
-      ${yGrid}
-      ${poly(bins, "var(--muted)", "2.6")}
-      ${poly(lima, "var(--ed-lima)", "3.1")}
-      ${poly(selva, "var(--ed-selva)", "3.1")}
-      ${dots}
-      ${xTicks}
-      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink-2)">Grupo de edad (años) · n = ${nf.format(data.meta.severity_total_n)}</text>
-    </svg>`;
-  }
-
-  function svgScatter() {
-    const isLima = state.r2OnlyLima;
-    const profiles = isLima
-      ? data.age_profiles.filter((p) => p.group.toLowerCase().includes("lima"))
-      : data.age_profiles;
-    const byUbi = Object.fromEntries(data.age_profiles.map((r) => [r.ubigeo, r]));
-
-    const W = 706, H = 450, P = { t: 26, r: 22, b: 42, l: 58 };
-    const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const minX = isLima ? 27.5 : 13.0, maxX = isLima ? 43.5 : 45.0;
-    const minY = isLima ? 12.0 : 10.0, maxY = isLima ? 50.0 : 76.0;
-    const xOf = (v) => P.l + ((v - minX) / (maxX - minX)) * iW;
-    const yOf = (v) => P.t + iH - ((v - minY) / (maxY - minY)) * iH;
-
-    const zones = isLima
-      ? `<rect x="${P.l}" y="${P.t}" width="${iW}" height="${iH}" rx="8" fill="var(--ed-lima-soft)" stroke="var(--ed-lima-line)"/>` +
-        `<text x="${P.l + 14}" y="${P.t + 19}" font-size="11.5" font-weight="800" fill="var(--ed-lima)">LIMA METROPOLITANA (ZOOM · ${profiles.length} DISTRITOS)</text>` +
-        `<text x="${P.l + 14}" y="${P.t + 34}" font-size="10.5" fill="var(--muted)">Incluso dentro de la capital existen 13 años de brecha etaria</text>`
-      : `<rect x="${P.l}" y="${P.t}" width="${(xOf(24.5) - P.l).toFixed(1)}" height="${(yOf(42) - P.t).toFixed(1)}" rx="8" fill="var(--ed-selva-soft)" stroke="var(--ed-selva-line)"/>` +
-        `<text x="${P.l + 11}" y="${P.t + 18}" font-size="11.2" font-weight="800" fill="var(--ed-selva)">SELVA HIPERENDÉMICA</text>` +
-        `<text x="${P.l + 11}" y="${P.t + 32}" font-size="10.2" fill="var(--ink-2)">Adultos ya inmunes → golpe en niños/jóvenes</text>` +
-        `<rect x="${xOf(27.5).toFixed(1)}" y="${yOf(48).toFixed(1)}" width="${(W - P.r - xOf(27.5)).toFixed(1)}" height="${(P.t + iH - yOf(48)).toFixed(1)}" rx="8" fill="var(--ed-lima-soft)" stroke="var(--ed-lima-line)"/>` +
-        `<text x="${W - P.r - 11}" y="${(yOf(48) + 19).toFixed(1)}" text-anchor="end" font-size="11.2" font-weight="800" fill="var(--ed-lima)">COSTA Y LIMA</text>` +
-        `<text x="${W - P.r - 11}" y="${(yOf(48) + 33).toFixed(1)}" text-anchor="end" font-size="10.2" fill="var(--ink-2)">Adultos aún susceptibles</text>`;
-
-    const yTicks = isLima ? [15, 20, 25, 30, 35, 40, 45, 50] : [20, 30, 40, 50, 60, 70];
-    const xTicks = isLima ? [28, 30, 32, 34, 36, 38, 40, 42] : [15, 20, 25, 30, 35, 40, 45];
-    const grid =
-      yTicks.map((yt) => `<line x1="${P.l}" y1="${yOf(yt).toFixed(1)}" x2="${W - P.r}" y2="${yOf(yt).toFixed(1)}" stroke="var(--ed-grid)"/><text x="${P.l - 9}" y="${(yOf(yt) + 4).toFixed(1)}" text-anchor="end" font-size="11.5" fill="var(--muted)">${yt}%</text>`).join("") +
-      xTicks.map((xt) => `<line x1="${xOf(xt).toFixed(1)}" y1="${P.t}" x2="${xOf(xt).toFixed(1)}" y2="${P.t + iH}" stroke="var(--ed-grid-soft)"/><text x="${xOf(xt).toFixed(1)}" y="${P.t + iH + 18}" text-anchor="middle" font-size="11.5" fill="var(--muted)">${xt}a</text>`).join("");
-
-    const lx1 = xOf(29.0), lx2 = xOf(42.0), ly = isLima ? yOf(17.6) : yOf(18.6);
-    const bracket = `<g pointer-events="none">
-      <line x1="${lx1.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
-      <line x1="${lx1.toFixed(1)}" y1="${(ly - 5).toFixed(1)}" x2="${lx1.toFixed(1)}" y2="${(ly + 5).toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
-      <line x1="${lx2.toFixed(1)}" y1="${(ly - 5).toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${(ly + 5).toFixed(1)}" stroke="var(--ed-lima)" stroke-width="1.8"/>
-      <text x="${((lx1 + lx2) / 2).toFixed(1)}" y="${(ly - 7).toFixed(1)}" text-anchor="middle" font-size="10.8" font-weight="800" fill="var(--ed-lima)" stroke="var(--ed-halo)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">13 años de brecha dentro de Lima (29a → 42a)</text>
-    </g>`;
-
-    const dots = profiles
-      .map((p) => {
-        const cx = xOf(Number(p.med_all)), cy = yOf(Number(p.pct_u20_sev));
-        const col = regColor(p.group);
-        const isYuri = p.ubigeo === "160201";
-        const r = isYuri ? 7.0 : p.reunis ? 6.0 : 4.8;
-        return `<g class="r2-dot" data-ubi="${p.ubigeo}" data-tip="${esc(districtTip(p))}" tabindex="0" role="img" aria-label="${esc(p.name)}: ${p.med_all}a mediana, ${p.pct_u20_sev}% ≤20a">
-          <circle class="r2-ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 6).toFixed(1)}" fill="${col}" fill-opacity="0.22" opacity="0"/>
-          <circle class="r2-c" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${col}" fill-opacity="0.88" stroke="${p.reunis ? "var(--ink)" : "var(--surface)"}" stroke-width="${p.reunis ? "2" : "1.2"}"/>
-        </g>`;
-      })
-      .join("");
-
-    const labels = (isLima ? LIMA_LABELS : PANEL_B_LABELS)
-      .map(([ubi, text, dx, dy, anchor]) => {
-        const p = byUbi[ubi];
-        if (!p) return "";
-        const cx = xOf(Number(p.med_all)), cy = yOf(Number(p.pct_u20_sev));
-        const tx = cx + dx, ty = cy + dy;
-        const isYuri = ubi === "160201";
-        const line = Math.abs(dx) >= 12 || Math.abs(dy) >= 13
-          ? `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${(anchor === "middle" ? tx : anchor === "end" ? tx + 3 : tx - 3).toFixed(1)}" y2="${(dy < 0 ? ty + 3 : ty - 4).toFixed(1)}" stroke="var(--muted)" stroke-width="0.9" stroke-opacity="0.78" pointer-events="none"/>`
-          : "";
-        return `${line}<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="${isYuri ? "11" : "10.5"}" font-weight="${isYuri ? "800" : "700"}" fill="${isYuri ? "var(--ed-yuri-fg)" : "var(--ink)"}" stroke="var(--ed-halo)" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(text)}</text>`;
-      })
-      .join("");
-
-    return `<svg class="r2-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-      ${zones}${grid}
-      <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink-2)">Edad mediana de todos los casos (años)</text>
-      <text x="16" y="${(P.t + iH / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 16 ${(P.t + iH / 2).toFixed(1)})" font-size="11.5" font-weight="600" fill="var(--ink-2)">% casos alarma / graves en ≤ 20 años</text>
-      ${bracket}${dots}${labels}
-    </svg>`;
-  }
-
-  /* ---- Render Capítulo 1: Gráfico estrella above-the-fold ---- */
-  function renderHeroStar() {
-    const aSub = state.r2PanelA === "grav"
-      ? "Edad promedio de casos graves por distrito (A97.2, años)"
-      : state.r2PanelA === "rate"
-        ? "Probabilidad de dengue grave (A97.2) dado caso notificado"
-        : "Distribución % de los casos graves por grupo de edad";
-    const aLeg = state.r2PanelA === "grav"
-      ? `<span><i style="background:var(--ed-selva)"></i>Selva</span><span><i style="background:var(--ed-costa)"></i>Costa</span><span><i style="background:var(--ed-lima)"></i>Lima</span>`
-      : `<span><i style="background:var(--muted)"></i>Perú</span><span><i style="background:var(--ed-lima)"></i>Lima</span><span><i style="background:var(--ed-selva)"></i>Selva</span>`;
-
-    document.getElementById("hero-star-chart").innerHTML = `
-      <div class="r2-panels">
-        <div class="r2-panel">
-          <div class="r2-panel-head">
-            <span class="r2-panel-title">${state.r2PanelA === "grav" ? "A · Salto de 25 a 40 años en Dengue Grave (A97.2)" : "A · Perfil etario: Perú vs. Lima y Selva"}</span>
-            <div class="w-subtabs" role="group" aria-label="Vista del gráfico izquierdo">
-              <button type="button" class="r2-toggle-pill ${state.r2PanelA === "grav" ? "active" : ""}" data-r2-a="grav">Dengue Grave A97.2</button>
-              <button type="button" class="r2-toggle-pill ${state.r2PanelA === "rate" ? "active" : ""}" data-r2-a="rate">P(grave | caso)</button>
-              <button type="button" class="r2-toggle-pill ${state.r2PanelA === "share" ? "active" : ""}" data-r2-a="share">% Carga</button>
-            </div>
-          </div>
-          <div class="r2-panel-sub">
-            <span>${aSub}</span>
-            <span class="r2-legend">${aLeg}</span>
-          </div>
-          <div id="r2-panel-a-svg">${state.r2PanelA === "grav" ? svgLollipop() : svgAgeCurves()}</div>
-        </div>
-
-        <div class="r2-panel">
-          <div class="r2-panel-head">
-            <span class="r2-panel-title">B · Dos epidemias: Selva joven vs. Costa y Lima adulta</span>
-            <label class="r2-lima-toggle">
-              <input type="checkbox" id="r2-lima-chk" ${state.r2OnlyLima ? "checked" : ""}/>
-              Solo Lima Metro
-            </label>
-          </div>
-          <div class="r2-panel-sub">
-            <span>Círculo con borde negro = incluido en REUNIS (88 distritos)</span>
-            <span class="r2-legend">
-              <span><i style="background:var(--ed-selva)"></i>Selva</span>
-              <span><i style="background:var(--ed-costa)"></i>Costa</span>
-              <span><i style="background:var(--ed-lima)"></i>Lima</span>
-            </span>
-          </div>
-          <div id="r2-panel-b-svg">${svgScatter()}</div>
-        </div>
-      </div>
-
-      <div class="r2-highlights">
-        <div class="r2-hcard c1">
-          <strong>1 · Salto de 25–40 años en Dengue Grave</strong>
-          <span>Selva (<strong>19–24a</strong>, adultos inmunes) vs. Costa y Lima (<strong>38–66a</strong>). En Lima, <strong>79.5 %</strong> de los graves ocurren fuera de 6–20a.</span>
-        </div>
-        <div class="r2-hcard c2">
-          <strong>2 · Dos Limas (13 años) y ninguna es Iquitos</strong>
-          <span>Pachacámac y SJL (<strong>29–30a</strong>) vs. Surco, Miraflores y San Isidro (<strong>39–42a</strong>, solo <strong>15.8–25 %</strong> graves ≤20a).</span>
-        </div>
-        <div class="r2-hcard c3">
-          <strong>3 · La ironía de Yurimaguas</strong>
-          <span><strong>13,365</strong> casos (2020–25), <strong>6/6</strong> años persistentes y el grave más joven (<strong>19.4a</strong>) — <strong>excluido de REUNIS</strong>.</span>
-        </div>
-      </div>
-
-      <div class="r2-foot">
-        <span>Pasa el cursor sobre cualquier distrito para resaltarlo en ambos gráficos · Fuentes: CDC/MINSA + REUNIS (${esc(data.meta.reunis_cut)}) · <strong>CC BY 4.0</strong></span>
-        <a href="img/las_epidemias_no_son_las_mismas_2026.png" download="las_epidemias_no_son_las_mismas_2026.png" class="ev-btn-primary">Descargar PNG 3200×2040</a>
-      </div>
-    `;
-
-    bindHeroInteractions();
-  }
-
-  function bindHeroInteractions() {
-    const wrap = document.getElementById("hero-star-chart");
-    if (!wrap) return;
-
-    wrap.querySelectorAll("[data-r2-a]").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.r2PanelA = b.dataset.r2A;
-        renderHeroStar();
-      });
+  /* Helper: build 100-dot waffle HTML from [{count, color, label}] */
+  function buildWaffle(segments) {
+    const dots = [];
+    let total = 0;
+    segments.forEach((seg) => {
+      const c = Math.max(0, Math.min(100 - total, Math.round(seg.count)));
+      for (let i = 0; i < c; i++) {
+        dots.push(`<span class="wdot" style="background:${seg.color}"></span>`);
+      }
+      total += c;
     });
-
-    const limaChk = document.getElementById("r2-lima-chk");
-    if (limaChk) {
-      limaChk.addEventListener("change", (e) => {
-        state.r2OnlyLima = e.target.checked;
-        document.getElementById("r2-panel-b-svg").innerHTML = svgScatter();
-        bindHeroBrushing(wrap);
-      });
+    while (total < 100) {
+      dots.push(`<span class="wdot" style="background:rgba(255,255,255,0.18)"></span>`);
+      total++;
     }
-
-    bindHeroBrushing(wrap);
+    const leg = segments
+      .map(
+        (s) =>
+          `<span class="wleg-item"><span class="wleg-sw" style="background:${s.color}"></span>${esc(s.label)}</span>`
+      )
+      .join("");
+    return `<div class="waffle-wrap"><div class="waffle-grid" aria-hidden="true">${dots.join("")}</div><div class="waffle-legend">${leg}</div></div>`;
   }
 
-  function bindHeroBrushing(wrap) {
-    const setActive = (ubi) => {
-      wrap.classList.toggle("is-brushing", Boolean(ubi));
-      wrap.querySelectorAll("[data-ubi]").forEach((n) => {
-        n.classList.toggle("is-active", Boolean(ubi) && n.dataset.ubi === ubi);
-      });
-    };
-    wrap.querySelectorAll("[data-ubi]").forEach((node) => {
-      if (node.dataset.bound) return;
-      node.dataset.bound = "1";
-      const ubi = node.dataset.ubi;
-      node.addEventListener("mouseenter", () => setActive(ubi));
-      node.addEventListener("mousemove", (e) => showTip(node.dataset.tip, e));
-      node.addEventListener("mouseleave", () => { setActive(null); hideTip(); });
-      node.addEventListener("focus", () => {
-        setActive(ubi);
-        const r = node.getBoundingClientRect();
-        showTip(node.dataset.tip, { clientX: r.right, clientY: r.top });
-      });
-      node.addEventListener("blur", () => { setActive(null); hideTip(); });
-    });
-    wrap.querySelectorAll(".sev-pt").forEach((pt) => {
-      if (pt.dataset.bound) return;
-      pt.dataset.bound = "1";
-      pt.addEventListener("mousemove", (e) => showTip(pt.dataset.tip, e));
-      pt.addEventListener("mouseleave", hideTip);
-    });
+  /* Helper: attach mouse tooltip inside a relative container */
+  function positionTip(tip, wrap, evt) {
+    const rect = wrap.getBoundingClientRect();
+    const x = evt.clientX - rect.left + 12;
+    const y = evt.clientY - rect.top - 12;
+    tip.style.left = Math.min(Math.max(8, x), Math.max(8, rect.width - 255)) + "px";
+    tip.style.top = Math.max(8, y) + "px";
   }
 
-  function renderSpecCap1() {
-    document.getElementById("spec-cap1").innerHTML = `
-      <div class="spec-grid">
-        <div class="spec-item"><strong>Epidemiólogo</strong>En Selva hiperendémica (Yurimaguas, Iquitos) la edad promedio del dengue grave es 19–24 años porque los adultos ya tuvieron infecciones previas. En Chimbote, Ate o Chiclayo supera los 56–66 años.</div>
-        <div class="spec-item"><strong>Infectólogo</strong>En Lima Metropolitana, 67.1 % de los casos con signos de alarma (A97.1) y 79.5 % de los graves (A97.2) ocurren fuera de 6–20 años. Proteger a adultos mayores exige triaje temprano e hidratación clínica.</div>
-        <div class="spec-item"><strong>Decisor</strong>Un solo rango nacional simplifica la comunicación, pero oculta realidades opuestas. Además, al 20 dic. en REUNIS el 100 % de las dosis vigentes correspondía a 10–20 años (aún sin registros 6–9).</div>
-      </div>`;
-  }
+  /* =========================================================================
+     0. HERO CARD (3 pestañas: Los graves | Las dos dosis | El brote)
+     ========================================================================= */
+  function renderHeroCard(D) {
+    const host = document.getElementById("hero-card");
+    let tab = "graves";
 
-  /* ---- Render Capítulo 2: Tres objetivos en Lima + mini-simulador + serotipos ---- */
-  function calcSim() {
-    const fDem = 0.219; // fracción 6–20 años en Lima
-    const ve = state.simSero === "DENV3" ? 0.148 : 0.675; // seropos. 20% × 74% o 1d DENV-1/2 (Ranzani)
-    const redCohort = state.simCov * ve;
-    const redLima = redCohort * fDem;
-    return { ve, redCohort, redLima };
-  }
+    const nat = D.reunis_live.national;
+    const lima = D.lima_outcomes;
+    const daily = D.reunis_live.daily_total || [];
+    const s4 = D.stacked_4groups;
 
-  function renderCap2() {
-    const lo = data.lima_outcomes;
-    const s = calcSim();
-    document.getElementById("ch2-content").innerHTML = `
-      <div class="big-stats">
-        <div class="big-stat">
-          <span class="big-stat-label">1. Frenar nuevos contagios</span>
-          <span class="big-stat-num is-red">Rt ${lo.incidencia.rt_se48.toFixed(2)}</span>
-          <span class="big-stat-verdict">La vacuna no corta el brote este verano</span>
-          <p>En Lima 43 apenas hay <strong>${lo.incidencia.cob_d1_lima43_pct}%</strong> con 1 dosis y <strong>${lo.incidencia.cob_d2_lima43_pct}%</strong> con 2 dosis; además 84–88 % transmite sin síntomas.</p>
-        </div>
-        <div class="big-stat">
-          <span class="big-stat-label">2. Evitar hospitalizaciones</span>
-          <span class="big-stat-num is-amber">${lo.hospitalizacion.a972_outside_6_20_pct}%</span>
-          <span class="big-stat-verdict">De los graves ocurren fuera de 6–20 años</span>
-          <p>En Lima, <strong>${lo.hospitalizacion.a971_outside_6_20_pct}%</strong> de casos con signos de alarma y <strong>${lo.hospitalizacion.a972_outside_6_20_pct}%</strong> de graves están fuera del grupo vacunado.</p>
-        </div>
-        <div class="big-stat">
-          <span class="big-stat-label">3. Evitar muertes en 60+</span>
-          <span class="big-stat-num is-teal">${lo.letalidad.a972_60plus_pct ?? 29.7}%</span>
-          <span class="big-stat-verdict">Del dengue grave se concentra en 60+</span>
-          <p>Salvar vidas en adultos mayores hoy depende de <strong>UVICLIN, triaje rápido e hidratación</strong>, no de la campaña escolar.</p>
-        </div>
-      </div>
+    function draw() {
+      const tabsHtml = `
+        <div class="pill-tabs" role="tablist" aria-label="Resumen ejecutivo">
+          <button type="button" class="pill-tab ${tab === "graves" ? "active" : ""}" data-ht="graves">Los graves</button>
+          <button type="button" class="pill-tab ${tab === "dosis" ? "active" : ""}" data-ht="dosis">Las dos dosis</button>
+          <button type="button" class="pill-tab ${tab === "brote" ? "active" : ""}" data-ht="brote">El brote en Lima</button>
+        </div>`;
 
-      <div class="sim-box">
-        <div class="sim-head">
-          <h3>¿Cuánto alivia vacunar hoy a los hospitales de Lima este verano?</h3>
-          <a href="./" style="font-size:12px;font-weight:700">Abrir simulador completo en el Mapa →</a>
-        </div>
-        <div class="sim-controls">
-          <div class="sim-slider-wrap">
-            <div style="display:flex;justify-content:space-between">
-              <label for="sim-cov">Cobertura efectiva nueva (6–20 años)</label>
-              <strong id="sim-cov-val">${state.simCov}%</strong>
-            </div>
-            <input id="sim-cov" type="range" min="5" max="25" step="1" value="${state.simCov}" />
-          </div>
-          <div class="tab-bar">
-            <button type="button" class="tab-btn ${state.simSero === "DENV3" ? "active" : ""}" data-sim-sero="DENV3">Predominio DENV-3</button>
-            <button type="button" class="tab-btn ${state.simSero === "DENV12" ? "active" : ""}" data-sim-sero="DENV12">Predominio DENV-1/2</button>
-          </div>
-          <div class="sim-result">
-            <span>Reducción total hosp. Lima</span>
-            <strong id="sim-lima-out">−${s.redLima.toFixed(2)}%</strong>
-          </div>
-        </div>
-        <p class="sim-note" id="sim-explain">
-          Con <strong>${state.simCov}%</strong> de cobertura en 6–20 años (21.9 % de la población de Lima) y eficacia efectiva de <strong>${(s.ve * 100).toFixed(1)}%</strong>, el alivio dentro de la cohorte sería <strong>−${s.redCohort.toFixed(1)}%</strong> — lo que equivale a <strong>−${s.redLima.toFixed(2)}%</strong> sobre el total de hospitalizaciones de Lima.
-        </p>
-      </div>
-    `;
-
-    const slider = document.getElementById("sim-cov");
-    slider.addEventListener("input", (e) => {
-      state.simCov = Number(e.target.value);
-      const ns = calcSim();
-      document.getElementById("sim-cov-val").textContent = `${state.simCov}%`;
-      document.getElementById("sim-lima-out").textContent = `−${ns.redLima.toFixed(2)}%`;
-      document.getElementById("sim-explain").innerHTML = `Con <strong>${state.simCov}%</strong> de cobertura en 6–20 años (21.9 % de la población de Lima) y eficacia efectiva de <strong>${(ns.ve * 100).toFixed(1)}%</strong>, el alivio dentro de la cohorte sería <strong>−${ns.redCohort.toFixed(1)}%</strong> — lo que equivale a <strong>−${ns.redLima.toFixed(2)}%</strong> sobre el total de hospitalizaciones de Lima.`;
-    });
-    document.querySelectorAll("[data-sim-sero]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.simSero = btn.dataset.simSero;
-        renderCap2();
-      });
-    });
-
-    renderSpecCap2();
-  }
-
-  function renderSpecCap2() {
-    const m = data.tak003_matrix.tides_54m;
-    const isH = state.serMetric === "hosp";
-    const fmt = (v, ns) => (v === null || v === undefined ? "No evaluado" : `${v.toFixed(1)}%${ns ? " (NS)" : ""}`);
-    document.getElementById("spec-cap2").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <strong style="font-size:13px">Eficacia de TAK-003 por serotipo y seroestatus (DEN-301 / TIDES 54 meses)</strong>
-        <div class="tab-bar">
-          <button type="button" class="tab-btn ${isH ? "active" : ""}" data-ser-m="hosp">Hospitalización</button>
-          <button type="button" class="tab-btn ${!isH ? "active" : ""}" data-ser-m="vcd">Caso sintomático</button>
-        </div>
-      </div>
-      <div class="w-table-wrap" style="max-height:none">
-        <table class="w-table">
-          <thead><tr><th>Serotipo</th><th>Con infección previa (2d)</th><th>Sin infección previa (2d)</th><th>Solo 1.ª dosis (14–89d)</th></tr></thead>
-          <tbody>
-            ${Object.entries(m)
-              .map(([ser, v]) => {
-                const pv = isH ? v.pos_hosp : v.pos_vcd;
-                const nv = isH ? v.neg_hosp : v.neg_vcd;
-                const d1 = ser === "DENV-1" || ser === "DENV-2"
-                  ? isH ? data.tak003_matrix.dose_1.d1_d2_hosp : data.tak003_matrix.dose_1.d1_d2_vcd
-                  : ser === "DENV-3" ? 0 : null;
-                const warn = ser === "DENV-3" || ser === "DENV-4";
-                return `<tr>
-                  <td><strong>${ser}</strong></td>
-                  <td>${fmt(pv, false)}</td>
-                  <td style="color:${warn ? "var(--ed-lima)" : "inherit"};font-weight:${warn ? 700 : 500}">${fmt(nv, v.neg_ns)}</td>
-                  <td>${d1 === null ? "No evaluado" : `${d1.toFixed(1)}%${ser === "DENV-3" ? " (no demostrada)" : ""}`}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-      </div>
-      <div class="spec-grid">
-        <div class="spec-item"><strong>Epidemiólogo</strong>En DENV-3 sin infección previa el intervalo de confianza cruza cero (−87.9 % en hospitalización, no significativo). Conviene planificar con supuestos conservadores.</div>
-        <div class="spec-item"><strong>Infectólogo</strong>En San Juan de Lurigancho el DENV-3 representó 93–98 % de las muestras secuenciadas: una sola dosis no autoriza a bajar la guardia ni reemplaza el control clínico.</div>
-        <div class="spec-item"><strong>Decisor</strong>La precalificación OMS (mayo 2024) respalda la vacuna como herramienta multianual, siempre acompañada de información transparente por serotipo y vigilancia INS.</div>
-      </div>
-    `;
-    document.querySelectorAll("[data-ser-m]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.serMetric = btn.dataset.serM;
-        renderSpecCap2();
-      });
-    });
-  }
-
-  /* ---- Render Capítulo 3: De 88 distritos a todo Lima ---- */
-  function renderCap3() {
-    const cr = data.criteria_replica;
-    const rowsHtml = state.distTab === "lima43"
-      ? cr.lima_summary.rows
-          .map((r) => `<tr>
-            <td><strong>${esc(r.dist)}</strong></td>
-            <td>${r.yrs} / 6</td>
-            <td>${nf.format(r.c24_26)}</td>
-            <td>${r.p ? "Sí" : "No"}</td>
-            <td>${r.p80 ? "Sí" : "No"}</td>
-            <td><span class="st-badge ${r.r88 ? "st-in" : "st-out"}">${r.r88 ? "En REUNIS" : "Excluido"}</span></td>
-          </tr>`)
-          .join("")
-      : (state.distTab === "excluded" ? cr.excluded_top : cr.reunis_only_top)
-          .map((r) => `<tr>
-            <td><strong>${esc(r.dist)}</strong> <span class="ev-muted">${esc(r.dep)}</span></td>
-            <td>${r.yrs} / 6</td>
-            <td>${nf.format(r.c24_26)}</td>
-            <td>${nf.format(r.c26)}</td>
-            <td colspan="2" class="col-left ev-muted">${esc(r.why)}</td>
-          </tr>`)
+      let body = "";
+      if (tab === "graves") {
+        const rows = [
+          { lbl: "Selva hiperend.", p620: s4.SELVA_HIPER.grav.pcts[1], p60: s4.SELVA_HIPER.grav.pcts[3] },
+          { lbl: "Piura", p620: s4.PIURA.grav.pcts[1], p60: s4.PIURA.grav.pcts[3] },
+          { lbl: "Lima Periferia", p620: s4.LIMA_PERIFERIA.grav.pcts[1], p60: s4.LIMA_PERIFERIA.grav.pcts[3] },
+          { lbl: "Lamb./LL/Áncash", p620: s4.LAMB_LL_ANC.grav.pcts[1], p60: s4.LAMB_LL_ANC.grav.pcts[3] },
+        ];
+        const svgRows = rows
+          .map((r, i) => {
+            const y = 24 + i * 32;
+            const w620 = (r.p620 / 100) * 246;
+            const w60 = (r.p60 / 100) * 246;
+            const wRest = Math.max(0, 246 - w620 - w60);
+            return `
+              <text x="114" y="${y + 13}" text-anchor="end" font-size="11.5" font-weight="600" fill="#1C1917">${r.lbl}</text>
+              <rect x="122" y="${y}" width="${w620.toFixed(1)}" height="18" rx="3" fill="#0F766E" />
+              <rect x="${(122 + w620 + 1).toFixed(1)}" y="${y}" width="${Math.max(0, wRest - 2).toFixed(1)}" height="18" rx="2" fill="#E7E2DE" />
+              <rect x="${(122 + 246 - w60).toFixed(1)}" y="${y}" width="${w60.toFixed(1)}" height="18" rx="3" fill="#C81E37" />
+              <text x="${(122 + w620 / 2).toFixed(1)}" y="${y + 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${Math.round(r.p620)}%</text>
+              <text x="${(122 + 246 - w60 / 2).toFixed(1)}" y="${y + 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${Math.round(r.p60)}%</text>
+            `;
+          })
           .join("");
 
-    document.getElementById("ch3-content").innerHTML = `
-      <div class="big-stats">
-        <div class="big-stat">
-          <span class="big-stat-label">Coincidencia con la regla replicada</span>
-          <span class="big-stat-num is-blue">48 de 88</span>
-          <p>La réplica del criterio de persistencia y carga deja <strong>26 distritos excluidos</strong> que sí cumplían y <strong>40 incluidos</strong> que no aparecían en la regla.</p>
+        body = `
+          <div class="hero-kpis">
+            <div class="hkpi">
+              <div class="hkpi-val c-crimson">8 de 10</div>
+              <div class="hkpi-lbl">casos de <strong>dengue grave</strong> en Costa y Lima están fuera de 6–20 años</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-val c-gold">3 a 4 de 10</div>
+              <div class="hkpi-lbl">son <strong>mayores de 60 años</strong> (grupo que hoy no recibe vacuna)</div>
+            </div>
+          </div>
+          <div class="hero-mini-wrap">
+            <svg viewBox="0 0 380 158" class="chart-svg" role="img" aria-label="Dengue grave: 6-20 años versus 60+ por región">
+              <text x="122" y="13" font-size="10.5" font-weight="700" fill="#0F766E">■ 6–20a</text>
+              <text x="196" y="13" font-size="10.5" font-weight="600" fill="#78716C">■ Otras</text>
+              <text x="368" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#C81E37">■ 60+ (sin vacuna)</text>
+              ${svgRows}
+            </svg>
+            <p class="hero-mini-caption">Fuente: CDC Perú 2020–2025 (2,504 casos graves A97.2). Solo en la Selva la franja 6–20 supera a 60+.</p>
+          </div>`;
+      } else if (tab === "dosis") {
+        // Real REUNIS daily cumulative curve (Aug 2026 - Dec 2026)
+        const baseD1 = daily.length ? daily[0][3] : 256988;
+        const baseD2 = daily.length ? daily[0][4] : 186687;
+        const pts1 = [];
+        const pts2 = [];
+        const maxV = Math.max(nat.vigente_d1, 260000);
+        const W = 364, H = 136, pl = 42, pr = 12, pt = 14, pb = 22;
+        const cw = W - pl - pr, ch = H - pt - pb;
+        daily.forEach((row, idx) => {
+          const x = pl + (idx / Math.max(1, daily.length - 1)) * cw;
+          const v1 = Math.max(0, row[3] - baseD1);
+          const v2 = Math.max(0, row[4] - baseD2);
+          pts1.push(`${x.toFixed(1)},${(pt + ch - (v1 / maxV) * ch).toFixed(1)}`);
+          pts2.push(`${x.toFixed(1)},${(pt + ch - (v2 / maxV) * ch).toFixed(1)}`);
+        });
+
+        body = `
+          <div class="hero-kpis">
+            <div class="hkpi">
+              <div class="hkpi-val c-cobalt">44 de 100</div>
+              <div class="hkpi-lbl">reciben <strong>1.ª dosis</strong> de la meta vigente (${fmtInt(nat.vigente_d1)})</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-val c-gold">5 de 100</div>
+              <div class="hkpi-lbl">completan la <strong>2.ª dosis</strong> vigente (${fmtInt(nat.vigente_d2)} · ~1 de cada 10 vacunados)</div>
+            </div>
+          </div>
+          <div class="hero-mini-wrap">
+            <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Curva diaria campaña vigente: 1ra dosis versus 2da dosis">
+              <line x1="${pl}" x2="${W - pr}" y1="${pt + ch}" y2="${pt + ch}" stroke="#E7E2DE" />
+              <line x1="${pl}" x2="${W - pr}" y1="${pt + ch / 2}" y2="${pt + ch / 2}" stroke="#E7E2DE" stroke-dasharray="3,3" />
+              <text x="${pl - 6}" y="${pt + 8}" text-anchor="end" font-size="10" fill="#78716C">250k</text>
+              <text x="${pl - 6}" y="${pt + ch / 2 + 3}" text-anchor="end" font-size="10" fill="#78716C">125k</text>
+              <text x="${pl - 6}" y="${pt + ch + 3}" text-anchor="end" font-size="10" fill="#78716C">0</text>
+              <polyline fill="none" stroke="#1D4ED8" stroke-width="2.6" points="${pts1.join(" ")}" />
+              <polyline fill="none" stroke="#B97510" stroke-width="2.6" points="${pts2.join(" ")}" />
+              <text x="${(pl + cw * 0.56).toFixed(1)}" y="${pt + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">1.ª dosis: 246k</text>
+              <text x="${W - pr - 2}" y="${pt + ch - 20}" text-anchor="end" font-size="10.5" font-weight="700" fill="#B97510">2.ª dosis: 29k</text>
+              <text x="${pl}" y="${H - 5}" font-size="10" fill="#78716C">Ago 2026</text>
+              <text x="${pl + cw / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#78716C">Oct 2026</text>
+              <text x="${W - pr}" y="${H - 5}" text-anchor="end" font-size="10" fill="#78716C">20 dic. 2026</text>
+            </svg>
+            <p class="hero-mini-caption">Dos caminos opuestos en REUNIS: ritmo actual de <strong>${fmtInt(nat.d1_ritmo_14d)} D1/día</strong> frente a <strong>${fmtInt(nat.d2_ritmo_14d)} D2/día</strong>.</p>
+          </div>`;
+      } else {
+        body = `
+          <div class="hero-kpis">
+            <div class="hkpi">
+              <div class="hkpi-val c-crimson">Rt ${Number(lima.incidencia.rt_se48).toFixed(2)}</div>
+              <div class="hkpi-lbl">en <strong>Lima Metro</strong> (SE 48): los casos se duplican cada ~1.8 semanas</div>
+            </div>
+            <div class="hkpi">
+              <div class="hkpi-val c-cobalt">${fmtPct(lima.incidencia.cob_d1_lima43_pct, 1)}</div>
+              <div class="hkpi-lbl">de jóvenes 6–20 en los <strong>43 distritos</strong> con 1.ª dosis (0.02% con 2.ª)</div>
+            </div>
+          </div>
+          <div class="hero-mini-wrap">
+            <svg viewBox="0 0 364 128" class="chart-svg" role="img" aria-label="Cobertura vacunal versus población susceptible en Lima">
+              <text x="0" y="14" font-size="11" font-weight="700" fill="#1C1917">¿Qué porción de Lima 43 queda protegida hoy frente al verano?</text>
+              <rect x="0" y="24" width="364" height="24" rx="6" fill="#EFEAE6" />
+              <rect x="0" y="24" width="9" height="24" rx="4" fill="#1D4ED8" />
+              <text x="16" y="40" font-size="11" font-weight="700" fill="#1D4ED8">1.6% con 1.ª dosis (en 6–20a) · 98.4% sin cobertura</text>
+
+              <text x="0" y="72" font-size="11" font-weight="700" fill="#1C1917">En SJL (epicentro de Lima): predominio de serotipo DENV-3</text>
+              <rect x="0" y="82" width="364" height="24" rx="6" fill="#FEE2E2" />
+              <rect x="0" y="82" width="346" height="24" rx="6" fill="#C81E37" />
+              <text x="10" y="98" font-size="10.8" font-weight="700" fill="#FFFFFF">93–98% DENV-3 · 1 dosis sin eficacia demostrada</text>
+            </svg>
+            <p class="hero-mini-caption">En brote activo, la vacuna no frena la ola actual (Petri 2024: 0% eficacia confirmada 1 dosis en DENV-3). Prioridad: control vectorial y atención clínica.</p>
+          </div>`;
+      }
+
+      host.innerHTML = tabsHtml + body;
+      host.querySelectorAll("[data-ht]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tab = btn.dataset.ht;
+          draw();
+        });
+      });
+    }
+    draw();
+  }
+
+  /* =========================================================================
+     1. EDAD — Curva en J P(Grave|notificado) + 4 grupos + Alarma+Grave (U)
+     ========================================================================= */
+  function renderEdadSection(D) {
+    const host = document.getElementById("sec-edad-body");
+    const pr = D.prob_grave_regions;
+    const BINS = pr.bins;
+    const G4 = ["< 6 años", "6–20 (vacuna)", "21–59 años", "60+ años"];
+
+    const REG_META = [
+      { key: "PERU", label: "Perú total", col: "#1C1917", w: 2.8, dash: "", on: true },
+      { key: "SELVA", label: "Selva hiperend.", col: "#0F766E", w: 2.3, dash: "", on: true },
+      { key: "PIURA", label: "Piura", col: "#D97706", w: 2.2, dash: "", on: true },
+      { key: "COSTA_NC", label: "Lamb./LL/Áncash", col: "#C81E37", w: 2.0, dash: "5,3", on: false },
+      { key: "LIMA", label: "Lima + Callao", col: "#1D4ED8", w: 2.2, dash: "", on: true },
+    ];
+
+    let view = "curve"; // curve | g4 | ag
+
+    host.innerHTML = `
+      <div class="chart-card">
+        <div>
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title" id="edad-ctitle">De cada 100 casos notificados, ¿cuántos hacen dengue grave?</h3>
+              <p class="chart-sub">Microdatos CDC Perú 2020–2025 (n = 719,963). Pasa el cursor o activa regiones.</p>
+            </div>
+            <div class="pill-tabs" id="edad-tabs">
+              <button type="button" class="pill-tab active" data-ev="curve">Curva en J (Grave)</button>
+              <button type="button" class="pill-tab" data-ev="g4">4 grupos</button>
+              <button type="button" class="pill-tab" data-ev="ag">Alarma + Grave (U)</button>
+            </div>
+          </div>
+          <div class="chip-row" id="edad-chips"></div>
+          <div class="chart-svg-wrap" id="edad-wrap">
+            <svg id="edad-svg" class="chart-svg" viewBox="0 0 680 285" role="img" aria-label="Probabilidad de dengue grave por edad"></svg>
+            <div id="edad-tip" class="chart-tip hidden"></div>
+          </div>
         </div>
-        <div class="big-stat">
-          <span class="big-stat-label">Distritos clave de Lima excluidos</span>
-          <span class="big-stat-num is-red">8 de 11</span>
-          <p>Entre ellos Comas, Puente Piedra, VMT, Independencia, Lurigancho, Cercado, Pachacámac y Chaclacayo antes de la apertura del 24/12.</p>
-        </div>
-        <div class="big-stat">
-          <span class="big-stat-label">El caso Yurimaguas (Loreto)</span>
-          <span class="big-stat-num is-teal">19.4a</span>
-          <p>Dengue grave más joven del Perú, <strong>13,365</strong> casos (2020–25) y <strong>6/6</strong> años persistentes — y quedó fuera de los 88 distritos de REUNIS.</p>
-        </div>
+        <div class="chart-foot" id="edad-foot"></div>
       </div>
 
-      <div class="tab-bar" role="tablist">
-        <button type="button" class="tab-btn ${state.distTab === "lima43" ? "active" : ""}" data-dtab="lima43">Lima: los 43 distritos</button>
-        <button type="button" class="tab-btn ${state.distTab === "excluded" ? "active" : ""}" data-dtab="excluded">Excluidos que sí cumplían (${cr.excluded_top.length})</button>
-        <button type="button" class="tab-btn ${state.distTab === "reunis_only" ? "active" : ""}" data-dtab="reunis_only">En REUNIS que no salían (${cr.reunis_only_top.length})</button>
-      </div>
+      <aside class="synth-card">
+        <div>
+          <p class="synth-kicker">Aquí está el descalce</p>
+          <div class="synth-big">11× <span>más riesgo</span></div>
+          <p class="synth-text">
+            En Perú, un paciente de <strong>80+ años</strong> tiene <strong>2.79%</strong> de probabilidad de hacer dengue grave
+            (<strong>1 de cada 36</strong> notificados). En la franja vacunada (<strong>6–20 años</strong>), el riesgo cae al mínimo de toda la vida:
+            <strong>0.25%</strong> (<strong>1 de cada 395</strong>).
+          </p>
+        </div>
 
-      <div class="w-table-wrap">
-        <table class="w-table">
-          <thead><tr>
-            <th>Distrito</th>
-            <th>Años (20–25)</th>
-            <th>Casos 2024–26</th>
-            <th>${state.distTab === "lima43" ? "Persistente" : "Casos 2026"}</th>
-            ${state.distTab === "lima43"
-              ? `<th>Carga alta</th><th>Estado</th>`
-              : `<th colspan="2" class="col-left">Observación</th>`}
-          </tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-      <p class="ev-muted">Comparativa construida replicando los umbrales públicos con microdatos CDC 2020–2026. Publicar la tabla oficial por UBIGEO permitiría auditar cada excepción.</p>
+        <div class="waffle-wrap">
+          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">Casos graves por cada 1,000 notificados (Perú)</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>6–20 años (vacuna)</span><strong>2.5 de cada 1,000</strong></div>
+              <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:9%;height:100%;background:#14B8A6;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>60+ años (promedio)</span><strong>10.1 de cada 1,000</strong></div>
+              <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:36%;height:100%;background:#F5B349;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>80+ años (Perú)</span><strong>27.9 de cada 1,000</strong></div>
+              <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:100%;height:100%;background:#EF4444;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="synth-callout">
+          <strong>¿Por qué no se vacuna a mayores de 60?</strong> El ensayo clínico TIDES (TAK-003) solo se probó en niños de <strong>4–16 años</strong> en zonas hiperendémicas. Sin datos de eficacia en 60+, proteger a los mayores hoy depende de <strong>triaje temprano, hidratación y UVICLIN</strong>.
+        </div>
+      </aside>
     `;
 
-    document.querySelectorAll("[data-dtab]").forEach((btn) => {
+    const svg = document.getElementById("edad-svg");
+    const tip = document.getElementById("edad-tip");
+    const wrap = document.getElementById("edad-wrap");
+    const foot = document.getElementById("edad-foot");
+    const chipsHost = document.getElementById("edad-chips");
+
+    function drawChips() {
+      chipsHost.innerHTML = REG_META.map(
+        (r, i) => `
+          <button type="button" class="chip ${r.on ? "" : "off"}" data-ri="${i}">
+            <span class="chip-dot" style="background:${r.col}"></span>${r.label}
+          </button>`
+      ).join("");
+      chipsHost.querySelectorAll("[data-ri]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const r = REG_META[+b.dataset.ri];
+          if (r.on && REG_META.filter((x) => x.on).length === 1) return;
+          r.on = !r.on;
+          drawChips();
+          drawChart();
+        });
+      });
+    }
+
+    function drawChart() {
+      const active = REG_META.filter((r) => r.on);
+      const W = 680, H = 285;
+      if (view === "g4") {
+        const pad = { l: 46, r: 14, t: 22, b: 34 };
+        const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+        const maxY = 1.5;
+        const yPos = (v) => pad.t + ch - (v / maxY) * ch;
+        let html = "";
+        for (const tv of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) {
+          const y = yPos(tv);
+          html += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E7E2DE" stroke-dasharray="${tv === 0 ? "" : "3,3"}" />`;
+          html += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#78716C">${tv.toFixed(1)}%</text>`;
+        }
+        const grpW = cw / 4;
+        const barW = Math.min(24, (grpW * 0.78) / active.length - 3);
+        const totW = active.length * (barW + 3) - 3;
+
+        G4.forEach((gl, gi) => {
+          const gx = pad.l + gi * grpW + grpW / 2;
+          if (gi === 1) html += `<rect x="${(pad.l + gi * grpW + 6).toFixed(1)}" y="${pad.t}" width="${(grpW - 12).toFixed(1)}" height="${ch}" fill="#0F766E" opacity="0.08" rx="6" />`;
+          if (gi === 3) html += `<rect x="${(pad.l + gi * grpW + 6).toFixed(1)}" y="${pad.t}" width="${(grpW - 12).toFixed(1)}" height="${ch}" fill="#C81E37" opacity="0.07" rx="6" />`;
+          html += `<text x="${gx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11.5" font-weight="${gi === 1 || gi === 3 ? "700" : "600"}" fill="${gi === 3 ? "#C81E37" : "#1C1917"}">${gl}</text>`;
+
+          active.forEach((r, ri) => {
+            const d4 = pr.by4[r.key][gi];
+            const val = d4.prob_grave;
+            const x = gx - totW / 2 + ri * (barW + 3);
+            const y = yPos(val);
+            const bh = Math.max(2, pad.t + ch - y);
+            html += `<rect data-gi="${gi}" data-rk="${r.key}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${r.col}" opacity="0.9" style="cursor:pointer" />`;
+            if (barW >= 16) {
+              html += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1C1917">${val.toFixed(2)}%</text>`;
+            }
+          });
+        });
+        svg.innerHTML = html;
+        svg.querySelectorAll("[data-gi]").forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const gi = +el.dataset.gi;
+            const r = REG_META.find((x) => x.key === el.dataset.rk);
+            const d4 = pr.by4[r.key][gi];
+            const base = pr.by4[r.key][1].prob_grave || 0.25;
+            tip.innerHTML = `<div style="font-weight:700">${r.label} · ${G4[gi]}</div>
+              <div style="color:#F5B349;font-weight:700;margin-top:2px;">${d4.prob_grave.toFixed(2)}% (1 en ${Math.round(d4.n / Math.max(1, d4.a972))})</div>
+              <div style="opacity:0.85">${fmtInt(d4.a972)} graves / ${fmtInt(d4.n)} notificados · ${(d4.prob_grave / base).toFixed(1)}× vs 6–20a</div>`;
+            tip.classList.remove("hidden");
+            positionTip(tip, wrap, e);
+          });
+          el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        });
+        foot.innerHTML = `<strong>Contraste inmunológico:</strong> en la <strong>Selva</strong>, 6–20a (0.43%) casi duplica el riesgo de Costa/Lima por segundas infecciones tempranas, mientras 60+ sube poco (0.79%). En <strong>Piura y Costa N-C</strong>, 60+ salta a <strong>1.28% (5× a 6.4× el riesgo de 6–20a)</strong>.`;
+        return;
+      }
+
+      const isAG = view === "ag";
+      const pad = { l: 46, r: 16, t: 26, b: 32 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+      const maxVal = Math.max(...active.flatMap((r) => (isAG ? pr.by5[r.key].prob_ag : pr.by5[r.key].prob_grave)));
+      const maxY = isAG ? 22 : maxVal > 3.2 ? 4.5 : 3.2;
+      const ticks = isAG ? [0, 5, 10, 15, 20] : maxY > 3.5 ? [0, 1, 2, 3, 4] : [0, 0.5, 1, 1.5, 2, 2.5, 3];
+      const xPos = (i) => pad.l + (i + 0.5) * (cw / BINS.length);
+      const yPos = (v) => pad.t + ch - (v / maxY) * ch;
+
+      let html = "";
+      const bx1 = pad.l + 1.0 * (cw / BINS.length);
+      const bw = 3.15 * (cw / BINS.length);
+      html += `<rect x="${bx1.toFixed(1)}" y="${pad.t}" width="${bw.toFixed(1)}" height="${ch}" fill="#0F766E" opacity="0.10" rx="4" />`;
+      html += `<text x="${(bx1 + bw / 2).toFixed(1)}" y="${pad.t - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">Vacuna (6–20a)</text>`;
+
+      const sx1 = pad.l + 12.0 * (cw / BINS.length);
+      const sw = 5.0 * (cw / BINS.length);
+      html += `<rect x="${sx1.toFixed(1)}" y="${pad.t}" width="${sw.toFixed(1)}" height="${ch}" fill="#C81E37" opacity="0.07" rx="4" />`;
+      html += `<text x="${(sx1 + sw / 2).toFixed(1)}" y="${pad.t - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#C81E37">60+ (sin vacuna)</text>`;
+
+      for (const tv of ticks) {
+        const y = yPos(tv);
+        html += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E7E2DE" stroke-dasharray="${tv === 0 ? "" : "3,3"}" />`;
+        html += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#78716C">${isAG ? tv + "%" : tv.toFixed(1) + "%"}</text>`;
+      }
+      BINS.forEach((b, i) => {
+        if (i % 2 === 0 || i === BINS.length - 1) {
+          html += `<text x="${xPos(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#78716C">${b}</text>`;
+        }
+      });
+
+      for (const r of active) {
+        const arr = isAG ? pr.by5[r.key].prob_ag : pr.by5[r.key].prob_grave;
+        const pts = arr.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(" ");
+        html += `<polyline fill="none" stroke="${r.col}" stroke-width="${r.w}" ${r.dash ? `stroke-dasharray="${r.dash}"` : ""} stroke-linejoin="round" stroke-linecap="round" points="${pts}" />`;
+        arr.forEach((v, i) => {
+          html += `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="${r.key === "PERU" ? 3 : 2.4}" fill="${r.col}" />`;
+        });
+      }
+
+      if (!isAG && REG_META[0].on) {
+        html += `<line x1="${xPos(7).toFixed(1)}" x2="${xPos(7).toFixed(1)}" y1="${(yPos(0.95) + 4).toFixed(1)}" y2="${(yPos(0.262) - 5).toFixed(1)}" stroke="#57534E" stroke-width="1" stroke-dasharray="2,2" />`;
+        html += `<text x="${xPos(7).toFixed(1)}" y="${yPos(0.95).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1C1917">Valle plano: ~0.25%</text>`;
+        html += `<text x="${(xPos(14) + 4).toFixed(1)}" y="${(yPos(2.79) + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#C81E37">Perú 80+: 2.79% (11×) →</text>`;
+      }
+
+      const colW = cw / BINS.length;
+      BINS.forEach((b, i) => {
+        html += `<rect data-bi="${i}" x="${(pad.l + i * colW).toFixed(1)}" y="${pad.t}" width="${colW.toFixed(1)}" height="${ch}" fill="transparent" style="cursor:crosshair" />`;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll("[data-bi]").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          const i = +el.dataset.bi;
+          const rows = active
+            .map((r) => {
+              const v = (isAG ? pr.by5[r.key].prob_ag : pr.by5[r.key].prob_grave)[i];
+              const oneIn = v > 0 ? Math.round(100 / v) : "—";
+              return `<div style="display:flex;justify-content:space-between;gap:12px;">
+                <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${r.col};margin-right:5px;"></span>${r.label}</span>
+                <strong>${v.toFixed(2)}% <span style="font-weight:400;opacity:0.75">(1/${oneIn})</span></strong>
+              </div>`;
+            })
+            .join("");
+          tip.innerHTML = `<div style="font-weight:700;color:#F5B349;margin-bottom:4px;">Edad ${BINS[i]} años · ${isAG ? "Alarma + Grave" : "Dengue Grave (A97.2)"}</div>${rows}`;
+          tip.classList.remove("hidden");
+          positionTip(tip, wrap, e);
+        });
+        el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+      });
+
+      foot.innerHTML = isAG
+        ? `<strong>Ojo con la diferencia entre signos de alarma (A97.1) y grave (A97.2):</strong> en <em>Alarma + Grave</em> aparece una <strong>curva en U</strong> (13–14% en escolares; 18–19% en Selva) por signos de alarma que se resuelven con hidratación oportuna. El dengue grave real (choque/hemorragia) sigue la <strong>curva en J</strong>.`
+        : `<strong>Curva en J:</strong> la franja vacunada (6–20a) tiene el riesgo más bajo de la vida (0.25%). En 80+ alcanza <strong>2.79% en Perú</strong>, <strong>3.08% en Piura</strong> y <strong>4.11% en Lamb./LL/Áncash (20×)</strong>.`;
+    }
+
+    document.getElementById("edad-tabs").querySelectorAll("[data-ev]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.distTab = btn.dataset.dtab;
-        renderCap3();
+        view = btn.dataset.ev;
+        document.getElementById("edad-tabs").querySelectorAll("[data-ev]").forEach((b) => b.classList.toggle("active", b === btn));
+        drawChart();
       });
     });
+
+    drawChips();
+    drawChart();
   }
 
-  /* ---- Render Capítulo 4: 2.ª dosis y stock ---- */
-  function renderCap4() {
-    const rl = data.reunis_live;
-    const nat = rl.national;
-    const rows = rl.daily_total;
-    const W = 980, H = 190, P = { t: 16, r: 16, b: 28, l: 46 };
-    const iW = W - P.l - P.r, iH = H - P.t - P.b;
-    const maxV = Math.max(100, ...rows.map((r) => r[1])) * 1.1;
-    const sw = iW / rows.length;
-    const yTicks = [0, 0.5, 1];
-    const sch = data.fiscal.lote_dic_doses / 2;
-    const pctLima = (sch / rl.lima_metro.pob_6_20_total_43) * 100;
-    const quiebre = nat.stock_quiebre_regiones || [];
+  /* =========================================================================
+     2. REGIONES — Barras apiladas 4 grupos + 39 distritos + 4 tarjetas
+     ========================================================================= */
+  function renderRegionesSection(D) {
+    const host = document.getElementById("sec-regiones-body");
+    const cardsHost = document.getElementById("sec-regiones-cards");
+    const s4 = D.stacked_4groups;
 
-    const bars = rows
-      .map((r, i) => {
-        const x = P.l + i * sw;
-        const h1 = (r[1] / maxV) * iH;
-        const h2 = (r[2] / maxV) * iH;
-        const tip = esc(`<strong>${r[0]}</strong><br>1.ª dosis: <b>${nf.format(r[1])}</b><br>2.ª dosis: <b>${nf.format(r[2])}</b>`);
-        return `<g class="sev-pt" data-tip="${tip}">
-          <rect x="${x.toFixed(1)}" y="${(P.t + iH - h1).toFixed(1)}" width="${Math.max(1.5, sw - 0.8).toFixed(1)}" height="${h1.toFixed(1)}" fill="var(--ed-blue)" fill-opacity="0.58"/>
-          <rect x="${x.toFixed(1)}" y="${(P.t + iH - h2).toFixed(1)}" width="${Math.max(1.5, sw - 0.8).toFixed(1)}" height="${h2.toFixed(1)}" fill="var(--ed-selva)" fill-opacity="0.92"/>
-        </g>`;
-      })
-      .join("");
+    const ROWS = [
+      { key: "SELVA_HIPER", label: "Selva hiperendémica", bold: false },
+      { key: "TUMBES", label: "Tumbes", bold: false },
+      { key: "PIURA", label: "Piura", bold: false },
+      { key: "PERU", label: "Perú (Total nacional)", bold: true },
+      { key: "LAMB_LL_ANC", label: "Lamb. · La Lib. · Áncash", bold: false },
+      { key: "LIMA_PERIFERIA", label: "Lima Periferia", bold: false },
+      { key: "ICA_LIMA_PROV", label: "Ica + Lima Provincias", bold: false },
+      { key: "LIMA_MODERNA", label: "Lima Moderna (12 dist.)", bold: false },
+    ];
+    const SEGS = [
+      { lbl: "< 6 años", col: "#8B5CF6" },
+      { lbl: "6–20 (vacuna)", col: "#0F766E" },
+      { lbl: "21–59 años", col: "#3B82F6" },
+      { lbl: "60+ años", col: "#C81E37" },
+    ];
 
-    document.getElementById("ch4-content").innerHTML = `
-      <div class="big-stats">
-        <div class="big-stat">
-          <span class="big-stat-label">Ritmo últimos 14 días (1.ª vs 2.ª)</span>
-          <span class="big-stat-num is-blue">8.7 : 1</span>
-          <p><strong>${nf.format(Math.round(nat.d1_ritmo_14d))}</strong> primeras dosis/día frente a solo <strong>${nf.format(Math.round(nat.d2_ritmo_14d))}</strong> segundas dosis/día.</p>
+    let mode = "grav"; // grav | all | sev | dist
+
+    host.innerHTML = `
+      <div class="chart-card">
+        <div>
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title" id="reg-ctitle">Distribución por edad: ¿qué parte cae dentro de 6–20 años?</h3>
+              <p class="chart-sub">Barras 100% con 4 grupos de política pública (CDC Perú 2020–2025, n = 719,962).</p>
+            </div>
+            <div class="pill-tabs" id="reg-tabs">
+              <button type="button" class="pill-tab active" data-rm="grav">Dengue Grave</button>
+              <button type="button" class="pill-tab" data-rm="all">Todos (720k)</button>
+              <button type="button" class="pill-tab" data-rm="sev">Alarma + Grave</button>
+              <button type="button" class="pill-tab" data-rm="dist">39 distritos</button>
+            </div>
+          </div>
+          <div class="chip-row" id="reg-leg">
+            ${SEGS.map((s) => `<span class="chip" style="cursor:default;"><span class="chip-dot" style="background:${s.col}"></span>${s.lbl}</span>`).join("")}
+          </div>
+          <div class="chart-svg-wrap" id="reg-wrap">
+            <svg id="reg-svg" class="chart-svg" viewBox="0 0 680 296" role="img" aria-label="Distribución por grupos de edad según región"></svg>
+            <div id="reg-tip" class="chart-tip hidden"></div>
+          </div>
         </div>
-        <div class="big-stat">
-          <span class="big-stat-label">Segundas dosis vencidas</span>
-          <span class="big-stat-num is-red">${nf.format(nat.brecha_d2_neta)}</span>
-          <p>En el piloto previo, la deserción entre 1.ª y 2.ª dosis fue <strong>${rl.pilot_dropout_pct}%</strong> a nivel nacional (<strong>${rl.loreto_dropout_pct}%</strong> en Loreto).</p>
-        </div>
-        <div class="big-stat">
-          <span class="big-stat-label">Población 6–20a con 2 dosis en Lima 43</span>
-          <span class="big-stat-num is-amber">0.02%</span>
-          <p>Apenas <strong>${nf.format(rl.lima_metro.vigente_d2)}</strong> segundas dosis vigentes al ${esc(data.meta.reunis_cut.split("·")[0].trim())}.</p>
-        </div>
+        <div class="chart-foot" id="reg-foot"></div>
       </div>
 
-      <div class="reunis-chart-box">
-        <div class="reunis-chart-head">
-          <span>Dosis diarias aplicadas en el país (REUNIS · 138 días: 05 ago. – 20 dic. 2026)</span>
-          <span class="r2-legend">
-            <span><i style="background:var(--ed-blue)"></i>1.ª dosis</span>
-            <span><i style="background:var(--ed-selva)"></i>2.ª dosis (a los 90 días)</span>
-          </span>
-        </div>
-        <svg class="reunis-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
-          ${yTicks.map((f) => `<line x1="${P.l}" y1="${(P.t + iH - f * iH).toFixed(1)}" x2="${W - P.r}" y2="${(P.t + iH - f * iH).toFixed(1)}" stroke="var(--ed-grid)"/><text x="${P.l - 7}" y="${(P.t + iH - f * iH + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${nf.format(Math.round(maxV * f))}</text>`).join("")}
-          ${bars}
-          <text x="${P.l}" y="${H - 7}" font-size="10.5" fill="var(--muted)">05 ago. 2026</text>
-          <text x="${(P.l + iW / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10.5" fill="var(--muted)">10 oct. 2026</text>
-          <text x="${W - P.r}" y="${H - 7}" text-anchor="end" font-size="10.5" fill="var(--muted)">20 dic. 2026</text>
-        </svg>
-      </div>
-
-      <div>
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-bottom:5px">
-          <span>Lote de diciembre (<strong>${nf.format(data.fiscal.lote_dic_doses)}</strong> dosis = <strong>${nf.format(sch)}</strong> esquemas completos) frente a <strong>2.07 M</strong> jóvenes de 6–20a solo en Lima</span>
-          <strong style="color:var(--ed-costa)">${pctLima.toFixed(1)}% máximo teórico</strong>
-        </div>
-        <div class="dilution-bar-track"><div class="dilution-bar-fill" style="width:${pctLima.toFixed(1)}%"></div></div>
-      </div>
-
-      <div>
-        <p style="margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--ed-lima)">5 regiones con riesgo de quiebre de stock antes del 15 de enero de 2027</p>
-        <div class="alert-grid">
-          ${quiebre.map((r) => `<div class="alert-card"><strong>${esc(r.region_minsa)}</strong><span>${esc(r.primer_faltante.slice(5).split("-").reverse().join("/"))}</span><small>1.er faltante estimado</small></div>`).join("")}
-        </div>
-      </div>
+      <aside class="synth-card" id="reg-synth"></aside>
     `;
 
-    document.querySelectorAll("#ch4-content .sev-pt").forEach((pt) => {
-      pt.addEventListener("mousemove", (e) => showTip(pt.dataset.tip, e));
-      pt.addEventListener("mouseleave", hideTip);
-    });
-  }
+    const svg = document.getElementById("reg-svg");
+    const tip = document.getElementById("reg-tip");
+    const wrap = document.getElementById("reg-wrap");
+    const foot = document.getElementById("reg-foot");
+    const synth = document.getElementById("reg-synth");
+    const leg = document.getElementById("reg-leg");
 
-  /* ---- Render Capítulo 5: 5 reformas prácticas ---- */
-  function renderCap5() {
-    const f = data.fiscal;
-    const reforms = [
+    function updateSynth() {
+      if (mode === "grav") {
+        synth.innerHTML = `
+          <div>
+            <p class="synth-kicker">En Dengue Grave (A97.2)</p>
+            <div class="synth-big">8 de 10 <span>fuera</span></div>
+            <p class="synth-text">
+              En <strong>Piura (81%)</strong>, <strong>Lima Periferia (80%)</strong> y <strong>Costa Norte-Centro (85%)</strong>,
+              8 de cada 10 casos graves están fuera de la franja vacunada (6–20 años). En <strong>Selva</strong>, casi la mitad (50%) tiene 20 años o menos.
+            </p>
+          </div>
+          ${buildWaffle([
+            { count: 19, color: "#14B8A6", label: "6–20a (19%)" },
+            { count: 48, color: "#60A5FA", label: "<6 y 21–59 (48%)" },
+            { count: 33, color: "#EF4444", label: "60+ (33% · Piura)" },
+          ])}
+          <div class="synth-callout">
+            <strong>Criterio OMS (mayo 2024):</strong> recomienda TAK-003 en <strong>zonas de alta transmisión histórica</strong> (seroprevalencia ≥60% a los 9 años), donde la epidemia se parece a la barra de <strong>Selva</strong>, no a Lima Moderna.
+          </div>`;
+      } else if (mode === "all") {
+        synth.innerHTML = `
+          <div>
+            <p class="synth-kicker">En todos los casos (720k)</p>
+            <div class="synth-big">39.6% <span>vs</span> 17.9%</div>
+            <p class="synth-text">
+              La participación de <strong>6–20 años</strong> cae a menos de la mitad al pasar de la <strong>Selva hiperendémica (39.6%)</strong>
+              a <strong>Lima Moderna (17.9%)</strong>. En Piura es 29.6% y en Lima Periferia 26.7%.
+            </p>
+          </div>
+          ${buildWaffle([
+            { count: 18, color: "#14B8A6", label: "6–20a Lima Mod. (18%)" },
+            { count: 66, color: "#60A5FA", label: "<6 y 21–59 (66%)" },
+            { count: 16, color: "#EF4444", label: "60+ (16%)" },
+          ])}
+          <div class="synth-callout">
+            <strong>Por qué cambia la edad:</strong> mientras más alta es la transmisión histórica, más temprano ocurre la primera infección y más joven es el promedio de los casos.
+          </div>`;
+      } else if (mode === "sev") {
+        synth.innerHTML = `
+          <div>
+            <p class="synth-kicker">En Alarma + Grave (81k)</p>
+            <div class="synth-big">43% <span>vs</span> 25%</div>
+            <p class="synth-text">
+              En la <strong>Selva</strong>, <strong>42.8%</strong> de los casos con alarma o graves ocurre en <strong>6–20 años</strong> (51.8% menores de 20).
+              En <strong>Costa Norte-Centro</strong> y <strong>Lima Moderna</strong> baja a <strong>29.5%</strong> y <strong>25.4%</strong>.
+            </p>
+          </div>
+          ${buildWaffle([
+            { count: 43, color: "#14B8A6", label: "6–20a Selva (43%)" },
+            { count: 51, color: "#60A5FA", label: "<6 y 21–59 (51%)" },
+            { count: 6, color: "#EF4444", label: "60+ Selva (6%)" },
+          ])}
+          <div class="synth-callout">
+            <strong>Conclusión operativa:</strong> la Selva hiperendémica es el escenario exacto para el cual se diseñó TAK-003. En Lima y la Costa el peso recae en adultos.
+          </div>`;
+      } else {
+        synth.innerHTML = `
+          <div>
+            <p class="synth-kicker">39 distritos comparados</p>
+            <div class="synth-big">25 a 40 <span>años</span></div>
+            <p class="synth-text">
+              Esa es la brecha en la edad promedio del dengue grave entre la <strong>Selva</strong>
+              (Yurimaguas <strong>19.4a</strong>, Punchana <strong>21.1a</strong>, Iquitos <strong>24.1a</strong>) y la
+              <strong>Costa y Lima</strong> (Piura <strong>49.6a</strong>, Chiclayo <strong>56.1a</strong>, Ate <strong>60.1a</strong>, Chimbote <strong>66.5a</strong>).
+            </p>
+          </div>
+          <div class="synth-callout">
+            <strong>Dentro de Lima hay 13 años de brecha:</strong> SJL / Pte. Piedra / Pachacámac tienen mediana de <strong>29–30 años</strong>; Surco / Miraflores / San Isidro llegan a <strong>39–42 años</strong>. Ningún distrito limeño se parece a Iquitos.
+          </div>`;
+      }
+    }
+
+    function draw() {
+      updateSynth();
+      if (mode === "dist") {
+        leg.innerHTML = `
+          <span class="chip" style="cursor:default;"><span class="chip-dot" style="background:#0F766E"></span>Selva hiperendémica</span>
+          <span class="chip" style="cursor:default;"><span class="chip-dot" style="background:#D97706"></span>Costa Norte</span>
+          <span class="chip" style="cursor:default;"><span class="chip-dot" style="background:#1D4ED8"></span>Lima Periferia</span>
+          <span class="chip" style="cursor:default;"><span class="chip-dot" style="background:#C81E37"></span>Lima Moderna</span>`;
+        const profs = (D.age_profiles || []).filter((p) => p.mean_grav && p.n_grav >= 3);
+        const W = 680, H = 296, pad = { l: 50, r: 24, t: 22, b: 36 };
+        const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+        const xPos = (v) => pad.l + ((v - 12) / (46 - 12)) * cw;
+        const yPos = (v) => pad.t + ch - ((v - 14) / (72 - 14)) * ch;
+        const colOf = (g) => (g === "Selva" ? "#0F766E" : g === "Costa Norte" ? "#D97706" : g === "Lima Moderna" ? "#C81E37" : "#1D4ED8");
+
+        let html = "";
+        for (const yv of [20, 30, 40, 50, 60, 70]) {
+          const y = yPos(yv);
+          html += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E7E2DE" stroke-dasharray="3,3" />`;
+          html += `<text x="${pad.l - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#78716C">${yv}a</text>`;
+        }
+        for (const xv of [15, 20, 25, 30, 35, 40, 45]) {
+          const x = xPos(xv);
+          html += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pad.t}" y2="${pad.t + ch}" stroke="#F1ECE9" />`;
+          html += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10.5" fill="#78716C">${xv}a</text>`;
+        }
+        html += `<text x="${pad.l + cw / 2}" y="${H - 1}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#57534E">Mediana de edad de todos los casos →</text>`;
+        html += `<text x="12" y="${pad.t + ch / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#57534E" transform="rotate(-90 12 ${pad.t + ch / 2})">Edad promedio Dengue Grave →</text>`;
+
+        const labelSet = new Set(["Yurimaguas", "Iquitos", "Punchana", "Piura", "SJL", "San Juan de Lurigancho", "Comas", "Ate", "Chiclayo", "Chimbote", "Santiago de Surco", "Miraflores"]);
+        profs.forEach((p, idx) => {
+          const cx = xPos(p.med_all), cy = yPos(p.mean_grav);
+          const col = colOf(p.group);
+          const r = Math.min(9, Math.max(4.5, Math.sqrt(p.n_grav) * 1.1));
+          html += `<circle data-pi="${idx}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" opacity="0.86" stroke="#FFFFFF" stroke-width="1.2" style="cursor:pointer" />`;
+          if (labelSet.has(p.name)) {
+            const dx = p.name === "Chimbote" || p.name === "Miraflores" || p.name === "Comas" ? -8 : 8;
+            const dy = p.name === "Piura" ? -7 : p.name === "Comas" ? 11 : 3.5;
+            const anch = dx < 0 ? "end" : "start";
+            html += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${anch}" font-size="10" font-weight="700" fill="#1C1917">${esc(p.name)}</text>`;
+          }
+        });
+        svg.innerHTML = html;
+        svg.querySelectorAll("[data-pi]").forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const p = profs[+el.dataset.pi];
+            tip.innerHTML = `<div style="font-weight:700;color:#F5B349">${esc(p.name)} (${esc(p.group)})</div>
+              <div>Mediana todos: <strong>${p.med_all}a</strong> · Grave prom.: <strong>${p.mean_grav}a</strong></div>
+              <div style="opacity:0.85">Alarma/Grave ≤20a: <strong>${p.pct_u20_sev}%</strong> · ${p.reunis ? "En REUNIS 88" : "Fuera de REUNIS 88"}</div>`;
+            tip.classList.remove("hidden");
+            positionTip(tip, wrap, e);
+          });
+          el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+        });
+        foot.innerHTML = `<strong>Cada círculo es un distrito (tamaño = casos graves).</strong> Abajo a la izquierda: Selva hiperendémica (epidemia joven). Arriba a la derecha: Costa y Lima (epidemia adulta).`;
+        return;
+      }
+
+      leg.innerHTML = SEGS.map((s) => `<span class="chip" style="cursor:default;"><span class="chip-dot" style="background:${s.col}"></span>${s.lbl}</span>`).join("");
+
+      const W = 680, H = 296;
+      const pad = { l: 162, r: 72, t: 22, b: 22 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+      const rowH = ch / ROWS.length;
+
+      let html = "";
+      html += `<text x="${pad.l}" y="13" font-size="11" font-weight="700" fill="#78716C">Distribución 100% por grupo de edad</text>`;
+      html += `<text x="${W - 4}" y="13" text-anchor="end" font-size="11" font-weight="700" fill="#78716C">Fuera 6–20</text>`;
+      for (const pct of [0, 25, 50, 75, 100]) {
+        const x = pad.l + (pct / 100) * cw;
+        html += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pad.t}" y2="${pad.t + ch}" stroke="#E7E2DE" stroke-dasharray="${pct === 0 || pct === 100 ? "" : "2,3"}" />`;
+        html += `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="#78716C">${pct}%</text>`;
+      }
+
+      ROWS.forEach((row, idx) => {
+        const d = s4[row.key][mode];
+        const y = pad.t + idx * rowH + 4;
+        const bh = Math.min(21, rowH - 8);
+        const cy = y + bh / 2;
+
+        if (row.bold) {
+          html += `<rect x="0" y="${(pad.t + idx * rowH).toFixed(1)}" width="${W}" height="${rowH.toFixed(1)}" fill="#F5EBE8" rx="4" />`;
+        }
+        html += `<text x="${pad.l - 8}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="${row.bold ? "800" : "600"}" fill="#1C1917">${row.label}</text>`;
+
+        let cx = pad.l;
+        const sumP = d.pcts.reduce((a, b) => a + b, 0) || 100;
+        d.pcts.forEach((val, si) => {
+          const bw = (val / sumP) * cw;
+          if (bw > 0.3) {
+            html += `<rect x="${cx.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0.5, bw - 0.8).toFixed(1)}" height="${bh}" rx="2" fill="${SEGS[si].col}" opacity="${si === 1 || si === 3 ? "0.94" : "0.78"}" />`;
+            if (bw >= 30) {
+              html += `<text x="${(cx + bw / 2).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">${val.toFixed(0)}%</text>`;
+            }
+          }
+          cx += bw;
+        });
+
+        const outPct = (100 - d.pcts[1]).toFixed(0);
+        html += `<text x="${W - 4}" y="${(cy + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="${outPct >= 75 ? "#C81E37" : "#1C1917"}">${outPct}%</text>`;
+        html += `<rect data-ri="${idx}" x="0" y="${(pad.t + idx * rowH).toFixed(1)}" width="${W}" height="${rowH.toFixed(1)}" fill="transparent" style="cursor:pointer" />`;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll("[data-ri]").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          const row = ROWS[+el.dataset.ri];
+          const d = s4[row.key][mode];
+          tip.innerHTML = `<div style="font-weight:700;color:#F5B349;margin-bottom:4px;">${row.label} (n = ${fmtInt(d.n)})</div>` +
+            d.pcts.map((v, i) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span>${SEGS[i].lbl}</span><strong>${v.toFixed(1)}%</strong></div>`).join("") +
+            `<div style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.18);">Fuera de 6–20a: <strong>${(100 - d.pcts[1]).toFixed(1)}%</strong></div>`;
+          tip.classList.remove("hidden");
+          positionTip(tip, wrap, e);
+        });
+        el.addEventListener("mouseleave", () => tip.classList.add("hidden"));
+      });
+
+      foot.innerHTML = mode === "grav"
+        ? `<strong>En Dengue Grave (A97.2):</strong> el bloque rojo (60+) domina en <strong>Piura (32.6%)</strong>, <strong>Lima (29–35%)</strong>, <strong>Lamb./LL/Áncash (40.1%)</strong> e <strong>Ica (46.5%)</strong> — frente a solo 10.6% en la Selva.`
+        : `<strong>Todos los casos / Alarma+Grave:</strong> el peso de la franja 6–20 cae consistentemente desde la Selva hiperendémica hacia la Costa y Lima Moderna.`;
+    }
+
+    document.getElementById("reg-tabs").querySelectorAll("[data-rm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.rm;
+        document.getElementById("reg-tabs").querySelectorAll("[data-rm]").forEach((b) => b.classList.toggle("active", b === btn));
+        draw();
+      });
+    });
+
+    // 4 Regional editorial cards (Selva featured in dark burgundy, like Hierro)
+    const regCards = [
       {
-        n: 1, h: "0–90 días",
-        t: "Conectar los datos de salud",
-        p: "Enlazar NOTIWEB, HISMINSA, SUSALUD, SINADEF y NETLAB mediante llave cifrada (DNI seudonimizado) cumpliendo la Ley N.° 29733.",
-        m: "Permite medir efectividad vacunal real y tiempos de atención en 60+.",
+        feat: true,
+        tag: "Sí cumple criterio OMS",
+        title: "Selva hiperendémica",
+        med: "21 años",
+        p620: 35.9,
+        p60: 10.6,
+        note: "Loreto, Ucayali y San Martín: adultos con inmunidad acumulada; casi la mitad del dengue grave ocurre en menores de 20 años.",
       },
       {
-        n: 2, h: "0–30 días",
-        t: "Usar el Padrón General de Hogares (PGH)",
-        p: "Cruzar el padrón de MIDIS con el seguimiento de 2.ª dosis vencidas y visitas domiciliarias a hogares con adultos mayores de 60 años.",
-        m: "Reduce la deserción (27.4 %) y focaliza brigadas donde hay más riesgo.",
+        feat: false,
+        tag: "Epidemia mixta → adulta",
+        title: "Piura",
+        med: "41 años",
+        p620: 18.7,
+        p60: 32.6,
+        note: "Aunque recibió el piloto, hoy 8 de cada 10 graves en Piura están fuera de 6–20a y 1 de cada 3 es adulto mayor (riesgo 5.1×).",
       },
       {
-        n: 3, h: "30–90 días",
-        t: "Red semanal del zancudo con municipios",
-        p: "Combinar trampas centinela (Gravitraps y ovitrampas) con convenios DIRIS–gobierno local y estudios breves de seroprevalencia.",
-        m: "Anticipa brotes 2 a 4 semanas antes de que aparezcan los casos.",
+        feat: false,
+        tag: "Alta vulnerabilidad 60+",
+        title: "Lamb. · La Lib. · Áncash",
+        med: "50 años",
+        p620: 14.7,
+        p60: 40.1,
+        note: "4 de cada 10 casos graves son mayores de 60 años; en 80+ el riesgo de dengue grave sube a 4.1% (20× más que 6–20a).",
       },
       {
-        n: 4, h: "30–90 días",
-        t: "Evaluar costo-efectividad real",
-        p: `Comparar los <strong>S/ ${(f.rm1034_soles / 1e6).toFixed(1)} M</strong> en biológico (S/ ${f.soles_per_schedule.toFixed(2)}/esquema) frente a UVICLIN 60+, larvicidas y repelentes espaciales (~${f.astete_2025_spatial_repellent_ve}% eficacia en Iquitos, Astete 2025).`,
-        m: "Cada sol público priorizado por hospitalización evitada.",
-      },
-      {
-        n: 5, h: "0–30 días",
-        t: "Publicar informes técnicos y cronogramas",
-        p: "Difundir la tabla reproducible por UBIGEO, las entregas físicas reales del lote de 1.15 M y el stock semanal por establecimiento.",
-        m: "Más confianza ciudadana y cero colas inútiles por falta de dosis.",
+        feat: false,
+        tag: "Dos Limas · 13a brecha",
+        title: "Lima Metropolitana",
+        med: "45–51 años",
+        p620: 20.2,
+        p60: 29.7,
+        note: "SJL/Pte. Piedra (med. 29–30a) vs. Miraflores/San Isidro (39–42a). Ningún distrito limeño se parece a Iquitos.",
       },
     ];
-    document.getElementById("ch5-content").innerHTML = `
-      <div class="reforms-grid">
-        ${reforms.map((r) => `
-          <article class="reform-card">
-            <div class="reform-top">
-              <span class="reform-num">${r.n}</span>
-              <span class="reform-horizon">${r.h}</span>
+    cardsHost.innerHTML = regCards
+      .map(
+        (c) => `
+        <article class="reg-card ${c.feat ? "featured" : ""}">
+          <span class="reg-card-tag">${c.tag}</span>
+          <h3 class="reg-card-title">${c.title}</h3>
+          <div class="reg-stat-row"><span>Mediana grave</span><strong>${c.med}</strong></div>
+          <div class="reg-stat-row"><span>Grave en 6–20a</span><strong>${c.p620.toFixed(0)}%</strong></div>
+          <div class="reg-stat-row"><span>Grave en 60+</span><strong style="color:${c.feat ? "#F5B349" : "#C81E37"}">${c.p60.toFixed(0)}%</strong></div>
+          <div class="reg-mini-bar-bg" aria-hidden="true">
+            <div style="width:${c.p620}%;background:#14B8A6;"></div>
+            <div style="width:${Math.max(0, 100 - c.p620 - c.p60)}%;background:transparent;"></div>
+            <div style="width:${c.p60}%;background:#EF4444;"></div>
+          </div>
+          <p class="reg-card-note">${c.note}</p>
+        </article>`
+      )
+      .join("");
+
+    draw();
+  }
+
+  /* =========================================================================
+     3. CRITERIOS — Réplica CDC vs REUNIS 88 + Yurimaguas + 43 distritos Lima
+     ========================================================================= */
+  function renderCriteriosSection(D) {
+    const host = document.getElementById("sec-criterios-body");
+    const rep = D.criteria_replica;
+    const sq = rep.summary_q1;
+    const ls = rep.lima_summary;
+    let tab = "match"; // match | excl | lima
+
+    host.innerHTML = `
+      <div class="chart-card">
+        <div>
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Regla publicada por el MINSA vs. 88 distritos en REUNIS</h3>
+              <p class="chart-sub">Réplica empírica con microdatos 2020–2026 (persistencia ≥4/6 años sobre Q1 + Pareto 80%).</p>
             </div>
-            <h3>${r.t}</h3>
-            <p>${r.p}</p>
-            <p class="reform-meta">${r.m}</p>
-          </article>
-        `).join("")}
-      </div>`;
-  }
-
-  /* ---- Pie técnico (3 acordeones colapsados) ---- */
-  function renderTechDrawers() {
-    document.getElementById("ev-changelog").innerHTML = `<div class="ev-timeline">` +
-      data.changelog.slice().reverse()
-        .map((c) => `<div class="ev-tl-item"><span class="ev-tl-date">${esc(c.date)}</span><span class="ev-tl-tag">${esc(c.tag)}</span><span>${esc(c.text)}</span></div>`)
-        .join("") + `</div>`;
-
-    const tr = data.transparency;
-    document.getElementById("ev-transparency-body").innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <span style="font-size:12.5px;color:var(--ink-2)"><strong>4 expedientes verificados</strong> aún no publicados en gob.pe (plazo legal de entrega: 10 días hábiles, TUO Ley N.° 27806):</span>
-        <button type="button" class="ev-btn-primary" id="ev-copy-foia">Copiar solicitud en 1 clic</button>
+            <div class="pill-tabs" id="crit-tabs">
+              <button type="button" class="pill-tab active" data-ct="match">48 de 88 coinciden</button>
+              <button type="button" class="pill-tab" data-ct="excl">26 excluidos</button>
+              <button type="button" class="pill-tab" data-ct="lima">43 de Lima</button>
+            </div>
+          </div>
+          <div id="crit-stage"></div>
+        </div>
+        <div class="chart-foot" id="crit-foot"></div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${tr.expedientes.map((e) => `<span class="ed-tag">${esc(e)}</span>`).join("")}</div>
-      <textarea id="ev-foia-text" class="ev-textarea" readonly>${esc(tr.short_text)}</textarea>
-      <p class="ev-muted">Referencia interna: <code>${esc(tr.doc_path)}</code></p>`;
 
-    document.getElementById("ev-copy-foia").addEventListener("click", () => {
-      const txt = document.getElementById("ev-foia-text")?.value || "";
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      toast("Texto de solicitud (Ley N.° 27806) copiado al portapapeles.");
+      <aside class="synth-card">
+        <div>
+          <p class="synth-kicker">La ironía de la selección</p>
+          <div class="synth-big">Yurimaguas <span>fuera</span></div>
+          <p class="synth-text">
+            Con <strong>13,365 casos (2020–2025)</strong>, <strong>2,891 en 2026</strong>, persistencia <strong>6 de 6 años</strong>
+            y la <strong>edad promedio de dengue grave más joven del país (19.4 años)</strong>, Yurimaguas es el caso de libro donde sí aplica la vacuna OMS.
+            Quedó excluido de los 88 de REUNIS — mientras el 24/12 se abren puntos en Miraflores y San Isidro.
+          </p>
+        </div>
+        ${buildWaffle([
+          { count: 55, color: "#14B8A6", label: "48 coinciden (55%)" },
+          { count: 45, color: "#F5B349", label: "40 en REUNIS sin pasar regla (45%)" },
+        ])}
+        <div class="synth-callout">
+          <strong>Giro del 22 de diciembre:</strong> sin norma modificatoria publicada ni informe técnico abierto, el MINSA anunció ampliar a los <strong>43 distritos de Lima/Callao</strong> y entre <strong>407 y 497 distritos</strong> con un lote de 350,000 dosis.
+        </div>
+      </aside>
+    `;
+
+    const stage = document.getElementById("crit-stage");
+    const foot = document.getElementById("crit-foot");
+
+    function draw() {
+      if (tab === "match") {
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 250" class="chart-svg" role="img" aria-label="Comparación entre 74 distritos que cumplen la regla CDC y 88 en REUNIS">
+            <text x="0" y="18" font-size="12" font-weight="700" fill="#1C1917">1. Distritos que cumplen la regla CDC (≥4/6 años + Pareto 80%): 74 distritos</text>
+            <rect x="0" y="28" width="400" height="34" rx="6" fill="#0F766E" />
+            <rect x="404" y="28" width="236" height="34" rx="6" fill="#C81E37" />
+            <text x="200" y="49" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 sí entraron a REUNIS</text>
+            <text x="522" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">26 excluidos (Yurimaguas, 8 Lima)</text>
+
+            <text x="0" y="96" font-size="12" font-weight="700" fill="#1C1917">2. Distritos realmente vacunados en REUNIS: 88 distritos</text>
+            <rect x="0" y="106" width="348" height="34" rx="6" fill="#0F766E" />
+            <rect x="352" y="106" width="288" height="34" rx="6" fill="#D97706" />
+            <text x="174" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">48 cumplen la regla (54.5%)</text>
+            <text x="496" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">40 no pasan la regla (ej. SJM 2/6, Trujillo 3/6)</text>
+
+            <text x="0" y="174" font-size="12" font-weight="700" fill="#1C1917">3. En Lima Metropolitana (43 distritos): de 4 priorizados a los 43 sin restricción (24/12)</text>
+            <rect x="0" y="184" width="46" height="30" rx="5" fill="#0F766E" />
+            <rect x="50" y="184" width="118" height="30" rx="5" fill="#C81E37" />
+            <rect x="172" y="184" width="22" height="30" rx="5" fill="#D97706" />
+            <rect x="198" y="184" width="442" height="30" rx="5" fill="#E7E2DE" />
+            <text x="23" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">3</text>
+            <text x="109" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">8 excluidos</text>
+            <text x="183" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">1</text>
+            <text x="419" y="203" text-anchor="middle" font-size="11" font-weight="700" fill="#57534E">31 sin persistencia histórica (abiertos desde el 24/12)</text>
+            <text x="0" y="234" font-size="11" fill="#57534E">■ 3 entraron cumpliendo (SJL, Ate, VMT/Comas fuera) · ■ 1 entró sin cumplir (SJM 2/6 años) · F1 nacional = ${sq.f1_pct}%</text>
+          </svg>`;
+        foot.innerHTML = `<strong>Transparencia pendiente:</strong> incluso probando 4 variantes matemáticas de «primer quintil» y «mediana», ninguna reproduce exactamente los 88 distritos porque el expediente del CDC no es público.`;
+      } else if (tab === "excl") {
+        const rows = (rep.excluded_top || []).slice(0, 14);
+        stage.innerHTML = `
+          <div class="ed-table-wrap">
+            <table class="ed-table">
+              <thead><tr><th>Distrito</th><th>Depto.</th><th class="num">Años ≥Q1</th><th class="num">Casos 24–26</th><th class="num">2026</th></tr></thead>
+              <tbody>
+                ${rows
+                  .map(
+                    (r) => `<tr class="${r.dist === "YURIMAGUAS" ? "hl-row" : ""}">
+                      <td>${esc(r.dist)} ${r.dist === "YURIMAGUAS" ? '<span class="badge badge-red">19.4a grave</span>' : r.lima ? '<span class="badge badge-blue">Lima</span>' : ""}</td>
+                      <td>${esc(r.dep)}</td>
+                      <td class="num">${r.yrs}/6</td>
+                      <td class="num">${fmtInt(r.c24_26)}</td>
+                      <td class="num">${fmtInt(r.c26)}</td>
+                    </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`;
+        foot.innerHTML = `<strong>26 distritos calificaron y quedaron fuera de REUNIS 88:</strong> incluye <strong>Yurimaguas</strong> (Loreto) y <strong>8 de los 11 distritos de Lima</strong> que sí pasaban la regla (Comas, Puente Piedra, VMT, Independencia, Lurigancho, Lima, Pachacámac, Chaclacayo).`;
+      } else {
+        const rows = (ls.rows || []).slice(0, 16);
+        stage.innerHTML = `
+          <div class="ed-table-wrap">
+            <table class="ed-table">
+              <thead><tr><th>Distrito (Lima Metro)</th><th class="num">Años ≥Q1</th><th class="num">Casos 24–26</th><th class="num">2026</th><th>Estado previo al 24/12</th></tr></thead>
+              <tbody>
+                ${rows
+                  .map((r) => {
+                    const st = r.r88 && r.p80
+                      ? '<span class="badge badge-teal">Cumplió y entró</span>'
+                      : r.r88
+                      ? '<span class="badge badge-gold">Entró sin regla</span>'
+                      : r.p80
+                      ? '<span class="badge badge-red">Cumplió · Excluido</span>'
+                      : '<span class="badge badge-gray">Sin persistencia</span>';
+                    return `<tr><td>${esc(r.dist)}</td><td class="num">${r.yrs}/6</td><td class="num">${fmtInt(r.c24_26)}</td><td class="num">${fmtInt(r.c26)}</td><td>${st}</td></tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`;
+        foot.innerHTML = `<strong>De un extremo al otro:</strong> primero quedaron fuera 8 distritos limeños con alta carga histórica; luego se anunció abrir los 43 distritos sin restricción de DNI — arriesgando diluir el lote de 350,000 dosis.`;
+      }
+    }
+
+    document.getElementById("crit-tabs").querySelectorAll("[data-ct]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tab = btn.dataset.ct;
+        document.getElementById("crit-tabs").querySelectorAll("[data-ct]").forEach((b) => b.classList.toggle("active", b === btn));
+        draw();
+      });
     });
-
-    document.getElementById("ev-refs-body").innerHTML = `
-      <p class="ev-muted">Base analítica: microdatos agregados CDC Perú 2020–2025 (n = ${nf.format(data.meta.severity_total_n)} registros), tablero público REUNIS (${esc(data.meta.reunis_cut)}) y réplica empírica de umbrales distritales. Todas las referencias son fuentes primarias verificables:</p>
-      <ul class="ev-refs">${data.references.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)}</a></li>`).join("")}</ul>`;
+    draw();
   }
 
-  function bindTopActions() {
-    document.getElementById("ev-theme-btn").addEventListener("click", (e) => {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
-      const next = cur === "light" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      e.target.textContent = next === "light" ? "Oscuro" : "Claro";
+  /* =========================================================================
+     4. DOS DOSIS — Avance diario + Regiones/stock + Eficacia TIDES serotipos
+     ========================================================================= */
+  function renderDosisSection(D) {
+    const host = document.getElementById("sec-dosis-body");
+    const nat = D.reunis_live.national;
+    const daily = D.reunis_live.daily_total || [];
+    const regs = D.reunis_live.regions_top || [];
+    const quiebreSet = new Set((nat.stock_quiebre_regiones || []).map((x) => x.region_minsa));
+    const tides = D.tak003_matrix.tides_54m;
+    let tab = "daily"; // daily | reg | sero
+
+    host.innerHTML = `
+      <div class="chart-card">
+        <div>
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Avance real de vacunación y cuello de botella de la 2.ª dosis</h3>
+              <p class="chart-sub">Tablero REUNIS (corte 20 dic. 2026) y eficacia TIDES a 54 meses (Tricou et al. 2024).</p>
+            </div>
+            <div class="pill-tabs" id="dos-tabs">
+              <button type="button" class="pill-tab active" data-dt="daily">Avance diario</button>
+              <button type="button" class="pill-tab" data-dt="reg">Regiones y stock</button>
+              <button type="button" class="pill-tab" data-dt="sero">Por serotipo</button>
+            </div>
+          </div>
+          <div id="dos-stage"></div>
+        </div>
+        <div class="chart-foot" id="dos-foot"></div>
+      </div>
+
+      <aside class="synth-card">
+        <div>
+          <p class="synth-kicker">Campaña vigente · De cada 100 de la meta</p>
+          <div class="synth-big">44 D1 <span>·</span> 5 D2</div>
+          <p class="synth-text">
+            Hoy se aplican <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo
+            <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>. En el piloto previo (2024–2026),
+            <strong>27 de cada 100</strong> abandonaron antes de la segunda dosis (<strong>38 de cada 100</strong> en Loreto).
+          </p>
+        </div>
+        ${buildWaffle([
+          { count: 5, color: "#F5B349", label: "2.ª dosis completa (5%)" },
+          { count: 39, color: "#60A5FA", label: "Solo 1.ª dosis (39%)" },
+          { count: 56, color: "rgba(255,255,255,0.18)", label: "Sin iniciar meta (56%)" },
+        ])}
+        <div class="synth-callout">
+          <strong>Presupuesto y stock:</strong> RM 1034 autorizó <strong>S/ 69.5 millones</strong> por 1.16 M dosis (S/ 120 el esquema completo solo biológico). Brecha neta de 2.ª dosis hoy: <strong>${fmtInt(nat.brecha_d2_neta)} personas</strong>; 5 regiones proyectan quiebre antes del 15/01/2027.
+        </div>
+      </aside>
+    `;
+
+    const stage = document.getElementById("dos-stage");
+    const foot = document.getElementById("dos-foot");
+
+    function draw() {
+      if (tab === "daily") {
+        const baseD1 = daily.length ? daily[0][3] : 256988;
+        const baseD2 = daily.length ? daily[0][4] : 186687;
+        const W = 640, H = 250, pl = 52, pr = 22, pt = 20, pb = 28;
+        const cw = W - pl - pr, ch = H - pt - pb;
+        const maxV = 260000;
+        const pts1 = [], pts2 = [];
+        daily.forEach((row, idx) => {
+          const x = pl + (idx / Math.max(1, daily.length - 1)) * cw;
+          const v1 = Math.max(0, row[3] - baseD1);
+          const v2 = Math.max(0, row[4] - baseD2);
+          pts1.push(`${x.toFixed(1)},${(pt + ch - (v1 / maxV) * ch).toFixed(1)}`);
+          pts2.push(`${x.toFixed(1)},${(pt + ch - (v2 / maxV) * ch).toFixed(1)}`);
+        });
+
+        let grid = "";
+        for (const tv of [0, 65000, 130000, 195000, 260000]) {
+          const y = pt + ch - (tv / maxV) * ch;
+          grid += `<line x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E7E2DE" stroke-dasharray="${tv === 0 ? "" : "3,3"}" />`;
+          grid += `<text x="${pl - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#78716C">${Math.round(tv / 1000)}k</text>`;
+        }
+        stage.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Evolución diaria de 1ra y 2da dosis campaña 2026">
+            ${grid}
+            <polyline fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linejoin="round" points="${pts1.join(" ")}" />
+            <polyline fill="none" stroke="#B97510" stroke-width="3" stroke-linejoin="round" points="${pts2.join(" ")}" />
+            <text x="${W - pr - 4}" y="${pt + 22}" text-anchor="end" font-size="12" font-weight="800" fill="#1D4ED8">1.ª dosis vigente: ${fmtInt(nat.vigente_d1)} (43.8%)</text>
+            <text x="${W - pr - 4}" y="${pt + ch - 26}" text-anchor="end" font-size="12" font-weight="800" fill="#B97510">2.ª dosis vigente: ${fmtInt(nat.vigente_d2)} (5.1%)</text>
+            <text x="${pl}" y="${H - 6}" font-size="11" fill="#78716C">05 ago. 2026</text>
+            <text x="${pl + cw * 0.5}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#78716C">15 oct. 2026</text>
+            <text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="#78716C">20 dic. 2026</text>
+          </svg>`;
+        foot.innerHTML = `<strong>Riesgo de dilución:</strong> cada primera dosis aplicada hoy genera una obligación de segunda dosis a los 90 días. Sin reserva bloqueada, ampliar a 407–497 distritos multiplica esquemas incompletos.`;
+      } else if (tab === "reg") {
+        const rows = regs.slice(0, 8);
+        stage.innerHTML = `
+          <div class="ed-table-wrap">
+            <table class="ed-table">
+              <thead><tr><th>Región</th><th class="num">Meta</th><th class="num">1.ª dosis</th><th class="num">2.ª dosis</th><th>Alerta stock</th></tr></thead>
+              <tbody>
+                ${rows
+                  .map((r) => {
+                    const risk = quiebreSet.has(r.reg)
+                      ? '<span class="badge badge-red">Quiebre &lt;15/01</span>'
+                      : '<span class="badge badge-gray">En seguimiento</span>';
+                    return `<tr class="${quiebreSet.has(r.reg) ? "hl-row" : ""}">
+                      <td>${esc(r.reg)}</td>
+                      <td class="num">${fmtInt(r.meta)}</td>
+                      <td class="num"><strong>${r.pct_d1.toFixed(1)}%</strong></td>
+                      <td class="num">${r.pct_d2.toFixed(1)}%</td>
+                      <td>${risk}</td>
+                    </tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`;
+        foot.innerHTML = `<strong>5 regiones con alerta de stock antes del 15/01/2027:</strong> Cusco, Ica, La Libertad, Lima Metropolitana y Huánuco. Lima Metro acumula solo 18.2% D1 y 0.2% D2 en sus 4 distritos previos.`;
+      } else {
+        const seros = ["DENV-1", "DENV-2", "DENV-3", "DENV-4"];
+        stage.innerHTML = `
+          <div class="ed-table-wrap">
+            <table class="ed-table">
+              <thead><tr><th>Serotipo</th><th class="num">Seropositivo (caso)</th><th class="num">Seropositivo (hosp.)</th><th class="num">Seronegativo (caso)</th><th class="num">Seronegativo (hosp.)</th></tr></thead>
+              <tbody>
+                ${seros
+                  .map((s) => {
+                    const v = tides[s];
+                    const negV = v.neg_ns ? `<span class="badge badge-red">Sin eficacia (${v.neg_vcd}%)</span>` : `${v.neg_vcd}%`;
+                    const negH = v.neg_hosp == null ? "—" : v.neg_ns ? `<span class="badge badge-red">Sin eficacia</span>` : `${v.neg_hosp}%`;
+                    return `<tr class="${s === "DENV-3" ? "hl-row" : ""}">
+                      <td><strong>${s}</strong> ${s === "DENV-3" ? '<span class="badge badge-gold">Predomina SJL</span>' : ""}</td>
+                      <td class="num">${v.pos_vcd}%</td>
+                      <td class="num"><strong>${v.pos_hosp != null ? v.pos_hosp + "%" : "—"}</strong></td>
+                      <td class="num">${negV}</td>
+                      <td class="num">${negH}</td>
+                    </tr>`;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`;
+        foot.innerHTML = `<strong>Por qué importa el serotipo y el seroestatus (Tricou 2024 / Petri 2024):</strong> TAK-003 es muy eficaz en DENV-2 y en seropositivos, pero <strong>no demostró eficacia en seronegativos frente a DENV-3</strong> ni con 1 sola dosis frente a DENV-3.`;
+      }
+    }
+
+    document.getElementById("dos-tabs").querySelectorAll("[data-dt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tab = btn.dataset.dt;
+        document.getElementById("dos-tabs").querySelectorAll("[data-dt]").forEach((b) => b.classList.toggle("active", b === btn));
+        draw();
+      });
     });
-    document.getElementById("ev-print-btn").addEventListener("click", () => window.print());
+    draw();
   }
 
-  async function init() {
-    const res = await fetch("data/policy_eval_2026.json?v=20261222b");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    data = await res.json();
+  /* =========================================================================
+     5. EL ESTADO — 4 tarjetas de diagnóstico operativo (Lente Gris)
+     ========================================================================= */
+  function renderEstadoSection() {
+    const host = document.getElementById("sec-estado-cards");
+    const cards = [
+      {
+        border: "b-blue",
+        num: "0%",
+        title: "Silos de datos sin cruce nominal",
+        desc: "NOTIWEB (casos), HISMINSA (vacunas), SUSALUD (hospitalizados), NetLab (serotipos) y SINADEF (fallecidos) no conversan por persona.",
+        fix: "Solución: enlace nominal anonimizado por DNI-hash para medir efectividad real y ubicar rezagados de 2.ª dosis.",
+      },
+      {
+        border: "b-gold",
+        num: "PGH",
+        title: "Padrón de hogares sin usar",
+        desc: "El Perú tiene un padrón nominal casa por casa (MIDIS) que ya usó para pagar bonos, pero las metas de dengue siguen siendo cuotas distritales.",
+        fix: "Solución: cruzar el padrón de hogares con zonas calientes para proteger y hacer seguimiento a adultos mayores de 60+.",
+      },
+      {
+        border: "b-crimson",
+        num: "2–4 sem",
+        title: "Vigilancia del zancudo a ciegas",
+        desc: "Sin red semanal de trampas de adultos (Gravitrap/ovitrampas) con municipios ni pruebas de resistencia, se fumiga tarde detrás de los casos.",
+        fix: "Solución: vigilancia entomológica semanal con gobiernos locales y control espacial de 3 ciclos donde realmente sube el vector.",
+      },
+      {
+        border: "b-purple",
+        num: "0",
+        title: "Sin seroprevalencia ni expedientes públicos",
+        desc: "Se amplía la vacuna sin encuesta basal (requisito OMS mayo 2024) y sin publicar los 4 expedientes técnicos citados en las normas.",
+        fix: "Solución: seroprevalencia rápida en sueros residuales (INS) y publicación abierta de los criterios técnicos del CDC.",
+      },
+    ];
+    host.innerHTML = cards
+      .map(
+        (c) => `
+        <article class="diag-card ${c.border}">
+          <div class="diag-num">${c.num}</div>
+          <h3 class="diag-title">${c.title}</h3>
+          <p class="diag-desc">${c.desc}</p>
+          <div class="diag-fix">${c.fix}</div>
+        </article>`
+      )
+      .join("");
+  }
 
-    document.getElementById("hero-data-tag").textContent =
-      `CDC Perú 2020–2025 (n = ${nf.format(data.meta.severity_total_n)}) · REUNIS 20 dic. 2026`;
+  /* =========================================================================
+     6. QUÉ HACER — 3 decisiones de sistema + Panel interactivo por rol
+     ========================================================================= */
+  function renderQueHacerSection() {
+    document.getElementById("sec-hacer-system").innerHTML = `
+      <article class="sys-card">
+        <span class="sys-num">Decisión 01</span>
+        <h3 class="sys-title">Resguardar la 2.ª dosis y priorizar zonas hiperendémicas</h3>
+        <p class="sys-body">Reservar stock para completar los esquemas a 90 días y corregir exclusiones evidentes como Yurimaguas antes de diluir dosis en distritos de baja transmisión histórica.</p>
+      </article>
+      <article class="sys-card">
+        <span class="sys-num">Decisión 02</span>
+        <h3 class="sys-title">Blindar a los mayores de 60 años en la Costa y Lima</h3>
+        <p class="sys-body">Donde 30–47% del dengue grave ocurre en mayores sin vacuna, la prioridad inmediata es triaje diferenciado, hidratación temprana (UVICLIN) y seguimiento nominal con padrón de hogares.</p>
+      </article>
+      <article class="sys-card">
+        <span class="sys-num">Decisión 03</span>
+        <h3 class="sys-title">Anticipar el brote con zancudos y datos abiertos</h3>
+        <p class="sys-body">Activar vigilancia semanal de adultos con municipios (anticipa brotes 2–4 semanas), cruzar HIS + NOTI + NetLab y publicar los expedientes técnicos del CDC.</p>
+      </article>
+    `;
 
-    renderHeroStar();
-    renderSpecCap1();
-    renderCap2();
-    renderCap3();
-    renderCap4();
-    renderCap5();
-    renderTechDrawers();
-    bindTopActions();
+    const ROLES = {
+      familia: {
+        label: "Soy familia",
+        cards: [
+          { k: "Cuidado en casa", t: "Vigila a los mayores de 60 años", p: "Si un adulto mayor tiene fiebre, dolor detrás de los ojos o decaimiento, no esperes complicaciones: la hidratación temprana y la consulta oportuna salvan vidas." },
+          { k: "Signos de alarma", t: "Acude de inmediato si aparecen", p: "Dolor abdominal intenso y continuo, vómitos persistentes, sangrado de encías/nariz, somnolencia o irritabilidad son señales de alerta para ir a urgencias hoy mismo." },
+          { k: "Si te vacunaste", t: "No pierdas la 2.ª dosis a los 3 meses", p: "La protección duradera de TAK-003 exige las dos dosis. Mientras tanto, elimina agua estancada en casa: la vacuna no reemplaza el control de criaderos." },
+        ],
+      },
+      salud: {
+        label: "Soy personal de salud",
+        cards: [
+          { k: "Triaje clínico", t: "Prioriza 60+, gestantes y comórbidos", p: "En Costa y Lima el riesgo de dengue grave es 4× a 20× mayor en adultos mayores. Protocoliza hidratación y seguimiento a las 24–48 h antes del periodo crítico." },
+          { k: "Registro nominal", t: "Anota distrito real y fecha exacta", p: "Registrar residencia verificada, fecha de D1 y signos clínicos permite cerrar la brecha de segunda dosis y evaluar efectividad real en el terreno." },
+          { k: "Comunicación honesta", t: "Explica qué sí y qué no hace la vacuna", p: "Aclara a las familias que 1 dosis no frena el brote en curso, que la 2.ª dosis es indispensable a los 90 días y que el control de criaderos sigue siendo vital." },
+        ],
+      },
+      gestion: {
+        label: "Gestiono un servicio",
+        cards: [
+          { k: "Logística", t: "Bloquea reserva de stock para 2.ª dosis", p: "Evita que el ritmo de primeras dosis quiebre el almacén antes de enero: planifica entregas con trazabilidad por cohorte de 90 días." },
+          { k: "Control vectorial", t: "Pasa de fumigar tarde a vigilar semanal", p: "Articula con el municipio una red centinela de ovitrampas/Gravitrap y aplica 3 ciclos completos de control espacial (cada 3–5 días) solo en polígonos críticos." },
+          { k: "Focalización", t: "Cruza focos activos con padrón local", p: "Usa el mapa de focos en expansión junto al padrón de hogares vulnerables para dirigir visitas domiciliarias y UVICLIN donde el brote acelera." },
+        ],
+      },
+      investigo: {
+        label: "Investigo / fiscalizo",
+        cards: [
+          { k: "Transparencia", t: "Pide los 4 expedientes vía Ley 27806", p: "Abajo en Fuentes tienes el texto exacto (1,129 caracteres) listo para pegar en la mesa de partes virtual del MINSA con los códigos de expediente oficiales." },
+          { k: "Datos abiertos", t: "Audita y replica cada número", p: "Todo el código, la réplica CDC vs. REUNIS (CSV/JSON) y los microdatos procesados están abiertos en el repositorio para verificación independiente." },
+          { k: "Evidencia local", t: "Exige seroprevalencia y serotipos", p: "Impulsa estudios rápidos de seroprevalencia en sueros residuales y publicación semanal de serotipos INS para guiar la estrategia 2027 con evidencia local." },
+        ],
+      },
+    };
 
-    // Si alguien llega con #tuerca-R3 o #tuerca-G4, abre su acordeón automáticamente
-    const h = location.hash;
-    if (h === "#tuerca-R3") {
-      document.querySelector("#cap-lima .ed-details")?.setAttribute("open", "");
-    } else if (h === "#tuerca-G4") {
-      document.getElementById("acc-transparencia")?.setAttribute("open", "");
+    const pillsHost = document.getElementById("role-pills");
+    const cardsHost = document.getElementById("role-cards");
+    let activeRole = "familia";
+
+    function drawRoles() {
+      pillsHost.innerHTML = Object.entries(ROLES)
+        .map(
+          ([k, r]) =>
+            `<button type="button" class="role-pill ${k === activeRole ? "active" : ""}" data-role="${k}" role="tab" aria-selected="${k === activeRole}">${r.label}</button>`
+        )
+        .join("");
+      cardsHost.innerHTML = ROLES[activeRole].cards
+        .map(
+          (c) => `
+          <article class="role-card">
+            <div class="role-card-kicker">${c.k}</div>
+            <h4>${c.t}</h4>
+            <p>${c.p}</p>
+          </article>`
+        )
+        .join("");
+      pillsHost.querySelectorAll("[data-role]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeRole = btn.dataset.role;
+          drawRoles();
+        });
+      });
+    }
+    drawRoles();
+  }
+
+  /* =========================================================================
+     7. FUENTES — Acordeones colapsados (Método + Ley 27806 + 13 referencias)
+     ========================================================================= */
+  function renderFuentesSection(D) {
+    const host = document.getElementById("fuentes-accordions");
+    const logs = (D.changelog || [])
+      .map((c) => `<li><span class="log-date">${esc(c.date)}</span><span class="badge badge-gray">${esc(c.tag)}</span><span>${esc(c.text)}</span></li>`)
+      .join("");
+    const refs = (D.references || [])
+      .map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.label)}</a></li>`)
+      .join("");
+    const reqText = D.transparency?.short_text || "";
+
+    host.innerHTML = `
+      <details class="acc">
+        <summary>¿Qué significa cada dato y bitácora de decisiones (dic. 2026)?</summary>
+        <div class="acc-body">
+          <p><strong>Nota metodológica:</strong> las probabilidades por edad usan como denominador los <strong>casos notificados</strong> al CDC (2020–2025, n = 719,962). Como 75–90% de las infecciones son asintomáticas, el riesgo por infección real es mucho menor, pero el salto relativo de <strong>4× a 20×</strong> en mayores de 60–80 años es consistente con la mortalidad observada.</p>
+          <ul class="log-list">${logs}</ul>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>Solicitud de acceso a la información pública (Ley N.° 27806) — copiar en 1 clic</summary>
+        <div class="acc-body">
+          <p>Texto listo (1,129 caracteres) para presentar en el Portal de Transparencia del MINSA pidiendo los 4 expedientes citados en las resoluciones y el listado técnico de distritos:</p>
+          <div class="copy-box" id="ley-copy-text">${esc(reqText)}</div>
+          <button type="button" class="btn-outline" id="ley-copy-btn">Copiar texto de solicitud</button>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>Referencias científicas y resoluciones ministeriales (${(D.references || []).length} fuentes)</summary>
+        <div class="acc-body">
+          <ol class="ref-list">${refs}</ol>
+        </div>
+      </details>
+    `;
+
+    const copyBtn = document.getElementById("ley-copy-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(reqText);
+          copyBtn.textContent = "✓ Copiado al portapapeles";
+          setTimeout(() => (copyBtn.textContent = "Copiar texto de solicitud"), 2200);
+        } catch {
+          copyBtn.textContent = "Selecciona y copia el cuadro de arriba";
+        }
+      });
     }
   }
 
-  init().catch((err) => {
-    console.error("[Evaluacion]", err);
-    document.getElementById("hero-star-chart").innerHTML = `<div class="ev-loading">No se pudo cargar el archivo de datos: ${esc(err.message)}</div>`;
-  });
+  /* =========================================================================
+     Sticky Nav Scroll-Spy
+     ========================================================================= */
+  function initScrollSpy() {
+    const links = Array.from(document.querySelectorAll(".snav-link"));
+    const sections = links
+      .map((a) => document.getElementById(a.dataset.sec))
+      .filter(Boolean);
+    if (!("IntersectionObserver" in window) || !sections.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            links.forEach((l) => l.classList.toggle("active", l.dataset.sec === e.target.id));
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -65% 0px", threshold: 0.01 }
+    );
+    sections.forEach((s) => io.observe(s));
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (window.scrollY < 260) {
+          links.forEach((l) => l.classList.toggle("active", l.dataset.sec === "edad"));
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  /* =========================================================================
+     Bootstrap
+     ========================================================================= */
+  async function init() {
+    try {
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223a", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const D = await resp.json();
+
+      const cutEl = document.getElementById("footer-cut");
+      if (cutEl && D.meta) {
+        cutEl.textContent = `Corte DGE ${D.meta.dge_cut} · REUNIS ${D.meta.reunis_cut} · Act. ${D.meta.updated_at}`;
+      }
+
+      renderHeroCard(D);
+      renderEdadSection(D);
+      renderRegionesSection(D);
+      renderCriteriosSection(D);
+      renderDosisSection(D);
+      renderEstadoSection();
+      renderQueHacerSection();
+      renderFuentesSection(D);
+      initScrollSpy();
+    } catch (err) {
+      const hc = document.getElementById("hero-card");
+      if (hc) hc.innerHTML = `<div class="hero-card-loading">No se pudo cargar data/policy_eval_2026.json (${esc(err.message)}).</div>`;
+      console.error("[evaluacion]", err);
+    }
+  }
+
+  init();
 })();

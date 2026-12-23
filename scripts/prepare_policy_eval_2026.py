@@ -31,6 +31,12 @@ SEVERITY_PATH = Path(
 AGE_PROFILES_PATH = Path(
     r"C:\Users\lucho\.gemini\antigravity\brain\85a12777-a382-46d7-a8c0-bd4316d60ebd\scratch\age_profiles_districts_cdc.json"
 )
+STACKED_4G_PATH = Path(
+    r"C:\Users\lucho\.gemini\antigravity\brain\85a12777-a382-46d7-a8c0-bd4316d60ebd\scratch\stacked_4groups_cdc.json"
+)
+PROB_REGIONS_PATH = Path(
+    r"C:\Users\lucho\.gemini\antigravity\brain\85a12777-a382-46d7-a8c0-bd4316d60ebd\scratch\prob_grave_by_age_regions.json"
+)
 REPLICA_PATH = PROJECT_ROOT / "docs" / "replica_criterios_vacunacion_cdc_2026.json"
 VAX_PATH = PROJECT_ROOT / "web" / "data" / "vaccines_2026.json"
 EPI_PATH = PROJECT_ROOT / "web" / "data" / "epi_forecast_2026.json"
@@ -74,9 +80,29 @@ def _compact_dist_row(r: dict[str, Any]) -> dict[str, Any]:
 def main() -> int:
     sev = json.loads(SEVERITY_PATH.read_text(encoding="utf-8"))
     age_prof = json.loads(AGE_PROFILES_PATH.read_text(encoding="utf-8"))
+    stacked_4g = json.loads(STACKED_4G_PATH.read_text(encoding="utf-8"))
+    prob_reg = json.loads(PROB_REGIONS_PATH.read_text(encoding="utf-8"))
     rep = json.loads(REPLICA_PATH.read_text(encoding="utf-8"))
     vax = json.loads(VAX_PATH.read_text(encoding="utf-8"))
     epi = json.loads(EPI_PATH.read_text(encoding="utf-8"))
+
+    # Compact regional vaccination progress (top 8 by meta_d1)
+    reg_vax_rows = []
+    for rname, rv in vax.get("regions", {}).items():
+        if rv.get("meta_d1", 0) > 0:
+            reg_vax_rows.append({
+                "reg": rname,
+                "meta": rv["meta_d1"],
+                "d1": rv["vigente_d1"],
+                "d2": rv["vigente_d2"],
+                "pct_d1": rv["cob_meta_d1_pct"],
+                "pct_d2": rv["cob_meta_d2_pct"],
+                "hd1": rv["historico_d1"],
+                "hd2": rv["historico_d2"],
+                "gap": rv["brecha_d2_neta"],
+                "dists": rv["distritos_priorizados"],
+            })
+    reg_vax_rows.sort(key=lambda x: -x["meta"])
 
     epi_scopes = epi.get("scopes", {})
     peru_rt = epi_scopes.get("PERU", {}).get("rt_current")
@@ -152,8 +178,8 @@ def main() -> int:
 
     payload: dict[str, Any] = {
         "meta": {
-            "version": "1.0.0",
-            "updated_at": "2026-12-22",
+            "version": "2.0.0",
+            "updated_at": "2026-12-23",
             "dge_cut": "SE 49 · 12/12/2026",
             "reunis_cut": "20/12/2026 · act. MINSA 21/12/2026",
             "default_focus": "R2",
@@ -195,6 +221,8 @@ def main() -> int:
             },
         },
         "severity_by_age": sev,
+        "prob_grave_regions": prob_reg,
+        "stacked_4groups": stacked_4g,
         "age_profiles": age_prof,
         "criteria_replica": {
             "variants": [
@@ -295,6 +323,7 @@ def main() -> int:
             "loreto_dropout_pct": loreto_drop_pct,
             "lima_metro": {k: v for k, v in vax["lima_metro"].items() if k != "distritos_43"},
             "daily_total": vax["daily_total"],
+            "regions_top": reg_vax_rows[:10],
             "top_unvaccinated": vax["top_unvaccinated_outbreaks"][:15],
         },
         "fiscal": {
