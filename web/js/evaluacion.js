@@ -904,6 +904,158 @@
   }
 
   /* =========================================================================
+     3B. HISTORIA — Línea de tiempo de decisiones y balance de dosis
+     ========================================================================= */
+  function renderHistoriaSection(D) {
+    const host = document.getElementById("sec-historia-body");
+    if (!host) return;
+    const events = D.vaccine_timeline || [];
+    const ledger = D.dose_ledger || [];
+    const toneColor = {
+      teal: "#0F766E",
+      blue: "#1D4ED8",
+      gold: "#B97510",
+      crimson: "#C81E37",
+      gray: "#78716C",
+    };
+
+    let tab = "tl"; // tl | doses
+    let filter = "all";
+
+    host.innerHTML = `
+      <div class="chart-card">
+        <div>
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Decisiones normativas (2024–2027) y balance de dosis</h3>
+              <p class="chart-sub">Expedientes oficiales MINSA, RM 764-2024 a RM 1059-2026, DS 021 y REUNIS (act. 23 dic. 2026).</p>
+            </div>
+            <div class="pill-tabs" id="hist-tabs">
+              <button type="button" class="pill-tab active" data-hst="tl">Línea de tiempo</button>
+              <button type="button" class="pill-tab" data-hst="doses">Dosis y compras</button>
+            </div>
+          </div>
+
+          <div class="tl-staircase">
+            <div class="tl-stair"><span>Edad objetivo</span><strong>10–16a → 10–20a → <em style="font-style:normal;color:#0F766E">6–20a</em></strong></div>
+            <div class="tl-stair"><span>Territorio</span><strong>16 → 88 → <em style="font-style:normal;color:#C81E37">43 Lima + 497*</em></strong></div>
+          </div>
+
+          <div class="chip-row" id="hist-chips">
+            <button type="button" class="chip" data-hf="all">Todo (${events.length})</button>
+            <button type="button" class="chip off" data-hf="norma">Normas y edad</button>
+            <button type="button" class="chip off" data-hf="compra">Compras y dosis</button>
+            <button type="button" class="chip off" data-hf="expansion">Territorio</button>
+          </div>
+
+          <div id="hist-stage"></div>
+        </div>
+        <div class="chart-foot" id="hist-foot"></div>
+      </div>
+
+      <aside class="synth-card">
+        <div>
+          <p class="synth-kicker">Verano 2026–2027 vs. llegadas</p>
+          <div class="synth-big">350k <span>hoy</span> · 2.5 M <span>may 27</span></div>
+          <p class="synth-text">
+            La temporada crítica del verano se juega con el stock remanente (<strong>~170k–200k</strong>) más el envío parcial de
+            <strong>350,000 dosis</strong> reportado el 22 de diciembre (parte de las <strong>1,157,760</strong> autorizadas por RM 1034).
+            El 4.to lote anunciado (<strong>2.5 millones · S/ 162 M</strong>) llegaría recién en <strong>mayo–julio 2027</strong>.
+          </p>
+        </div>
+
+        <div class="waffle-wrap">
+          <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:8px;">La escalera sin evaluación intermedia</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span>Piloto nov. 2024 (RM 764)</span><strong>16 dist. · 445k dosis</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Campaña 2026 (NTS 243)</span><strong>88 dist. · 1.16 M RM 1034</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Anuncio 21–22 dic. 2026</span><strong style="color:#F5B349">43 Lima + 497 dist.*</strong></div>
+            <div style="display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid rgba(255,255,255,0.14);"><span>Evaluación publicada del piloto</span><strong style="color:#FCA5A5">0 informes abiertos</strong></div>
+          </div>
+        </div>
+
+        <div class="synth-callout">
+          <strong>Regla anti-doble conteo:</strong> distinguir siempre <em>anunciado</em>, <em>autorizado con RM</em>, <em>recibido en almacén</em> y <em>aplicado en personas</em>. No sumar «1.4 M» ni «400k DS 021» con RM 1034 (1.16 M) sin actas abiertas.
+        </div>
+      </aside>
+    `;
+
+    const stage = document.getElementById("hist-stage");
+    const foot = document.getElementById("hist-foot");
+    const chips = document.getElementById("hist-chips");
+
+    function draw() {
+      chips.style.display = tab === "tl" ? "flex" : "none";
+      if (tab === "tl") {
+        const list = filter === "all" ? events : events.filter((e) => (e.cats || []).includes(filter));
+        stage.innerHTML = `<div class="tl-scroll"><ol class="tl-list">` +
+          list
+            .map((e) => {
+              const col = toneColor[e.tone] || "#1D4ED8";
+              const tags = [
+                e.age && e.age !== "—" ? `<span class="tl-tag">Edad: <strong>${esc(e.age)}</strong></span>` : "",
+                e.terr && e.terr !== "—" ? `<span class="tl-tag">Ámbito: <strong>${esc(e.terr)}</strong></span>` : "",
+                e.doses && e.doses !== "—" ? `<span class="tl-tag">Dosis: <strong>${esc(e.doses)}</strong></span>` : "",
+              ].join("");
+              return `<li class="tl-item">
+                <span class="tl-dot" style="background:${col}"></span>
+                <div class="tl-meta">
+                  <div><span class="tl-date">${esc(e.date)}</span> · <span class="tl-norm" style="color:${col}">${esc(e.norm)}</span></div>
+                  <span class="badge badge-gray">${esc(e.status)}</span>
+                </div>
+                <div class="tl-title">${esc(e.title)}</div>
+                <p class="tl-desc">${esc(e.desc)}</p>
+                ${tags ? `<div class="tl-tags">${tags}</div>` : ""}
+              </li>`;
+            })
+            .join("") +
+          `</ol></div>`;
+        foot.innerHTML = `<strong>*Al 23 dic. 2026:</strong> la apertura a los 43 distritos de Lima/Callao (24/12) y 497 distritos (ene. 2027) fue anunciada en notas oficiales (Presidencia 1491017 / MINSA 1491294), aún sin nueva Resolución Ministerial modificatoria.`;
+      } else {
+        const maxV = 2500000;
+        let html = `<div class="tl-scroll">`;
+        ledger.forEach((grp) => {
+          html += `<div class="dose-grp-title">${esc(grp.group)}</div>`;
+          (grp.items || []).forEach((it) => {
+            const w = Math.max(2.5, (it.value / maxV) * 100);
+            const col = toneColor[it.tone] || "#1D4ED8";
+            html += `<div class="dose-row">
+              <div class="dose-row-top">
+                <strong>${esc(it.label)}</strong>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge badge-gray">${esc(it.badge)}</span>
+                  <span class="dose-row-val" style="color:${col}">${fmtInt(it.value)}</span>
+                </div>
+              </div>
+              <div class="dose-bar-bg"><div class="dose-bar-fill" style="width:${w.toFixed(1)}%;background:${col}"></div></div>
+              <div class="dose-row-sub">${esc(it.sub)}</div>
+            </div>`;
+          });
+        });
+        html += `<div class="dose-warn"><strong>Cuidado con el doble conteo:</strong> el «3.er lote de 1.4 M» citado el 21/12 y las 400,000 dosis previstas en el Plan del DS 021 deben conciliarse con las <strong>1,157,760 dosis</strong> de RM 1034 antes de sumarse como compras independientes.</div></div>`;
+        stage.innerHTML = html;
+        foot.innerHTML = `<strong>Separación estricta:</strong> el balance distingue dosis efectivamente aplicadas en personas (REUNIS), compras con resolución presupuestal y lotes anunciados aún sin contrato ni entrega física verificada.`;
+      }
+    }
+
+    document.getElementById("hist-tabs").querySelectorAll("[data-hst]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tab = btn.dataset.hst;
+        document.getElementById("hist-tabs").querySelectorAll("[data-hst]").forEach((b) => b.classList.toggle("active", b === btn));
+        draw();
+      });
+    });
+    chips.querySelectorAll("[data-hf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filter = btn.dataset.hf;
+        chips.querySelectorAll("[data-hf]").forEach((b) => b.classList.toggle("off", b !== btn));
+        draw();
+      });
+    });
+    draw();
+  }
+
+  /* =========================================================================
      4. DOS DOSIS — Avance diario + Regiones/stock + Eficacia TIDES serotipos
      ========================================================================= */
   function renderDosisSection(D) {
@@ -1281,7 +1433,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223a", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223c", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 
@@ -1294,6 +1446,7 @@
       renderEdadSection(D);
       renderRegionesSection(D);
       renderCriteriosSection(D);
+      renderHistoriaSection(D);
       renderDosisSection(D);
       renderEstadoSection();
       renderQueHacerSection();

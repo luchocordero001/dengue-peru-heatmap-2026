@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/evaluacion.css?v=20261223b" />
+  <link rel="stylesheet" href="css/evaluacion.css?v=20261223c" />
 </head>
 <body>
   <!-- Barra superior limpia sobre borgoña -->
@@ -89,6 +89,7 @@
       <a href="#edad" class="snav-link active" data-sec="edad">Edad</a>
       <a href="#regiones" class="snav-link" data-sec="regiones">Regiones</a>
       <a href="#criterios" class="snav-link" data-sec="criterios">Criterios</a>
+      <a href="#historia" class="snav-link" data-sec="historia">Historia</a>
       <a href="#dos-dosis" class="snav-link" data-sec="dos-dosis">Dos dosis</a>
       <a href="#estado" class="snav-link" data-sec="estado">El Estado</a>
       <a href="#que-hacer" class="snav-link" data-sec="que-hacer">Qué hacer</a>
@@ -147,10 +148,24 @@
       </div>
     </section>
 
-    <!-- 4. DOS DOSIS (Blush suave · Lente Azul 2) -->
-    <section id="dos-dosis" class="sec sec-blush" aria-labelledby="h-dosis">
+    <!-- 4. HISTORIA (Blush suave · Línea de tiempo y dosis adquiridas) -->
+    <section id="historia" class="sec sec-blush" aria-labelledby="h-historia">
       <div class="container">
-        <p class="sec-kicker">04 · El esquema completo y el almacén</p>
+        <p class="sec-kicker">04 · Cronología de decisiones y compras</p>
+        <h2 id="h-historia" class="sec-h2">De 16 a 497 distritos en dos años: las decisiones fueron más rápido que las entregas.</h2>
+        <p class="sec-lead">
+          Entre 2024 y diciembre de 2026 la edad objetivo pasó de 10–16 a 6–20 años y el ámbito escaló de un piloto de 16 distritos
+          a los 43 distritos de Lima — sin evaluación pública del piloto y con el grueso de las nuevas dosis previsto para después del verano.
+        </p>
+
+        <div class="split-grid" id="sec-historia-body"></div>
+      </div>
+    </section>
+
+    <!-- 5. DOS DOSIS (Blanco · Lente Azul 2) -->
+    <section id="dos-dosis" class="sec sec-white" aria-labelledby="h-dosis">
+      <div class="container">
+        <p class="sec-kicker">05 · El esquema completo y el almacén</p>
         <h2 id="h-dosis" class="sec-h2">La primera dosis avanza. La segunda casi no llega — y el stock se diluye.</h2>
         <p class="sec-lead">
           La vacuna TAK-003 exige dos dosis separadas por tres meses. Abrir más puntos suma primeras dosis en titulares,
@@ -165,10 +180,10 @@
       </div>
     </section>
 
-    <!-- 5. EL ESTADO (Blanco · Lente Gris) -->
-    <section id="estado" class="sec sec-white" aria-labelledby="h-estado">
+    <!-- 6. EL ESTADO (Blush suave · Lente Gris) -->
+    <section id="estado" class="sec sec-blush" aria-labelledby="h-estado">
       <div class="container">
-        <p class="sec-kicker">05 · Cómo se organiza el Estado</p>
+        <p class="sec-kicker">06 · Cómo se organiza el Estado</p>
         <h2 id="h-estado" class="sec-h2">El Perú ya tiene datos y sistemas para hacerlo bien. Hoy no conversan entre sí.</h2>
         <p class="sec-lead">
           Implementar una vacuna en un país real bajo incertidumbre no fracasa solo por falta de dinero:
@@ -179,11 +194,11 @@
       </div>
     </section>
 
-    <!-- 6. QUÉ HACER (Bloque carmesí + Panel interactivo por rol) -->
+    <!-- 7. QUÉ HACER (Bloque carmesí + Panel interactivo por rol) -->
     <section id="que-hacer" class="sec-action" aria-labelledby="h-hacer">
       <div class="action-crimson">
         <div class="container">
-          <p class="hero-kicker">06 · Decisiones concretas</p>
+          <p class="hero-kicker">07 · Decisiones concretas</p>
           <h2 id="h-hacer" class="action-h2">
             El siguiente sol no debe diluirse en dosis sueltas.<br />
             <em class="gold-italic">Debe proteger donde está el riesgo.</em>
@@ -206,10 +221,10 @@
       </div>
     </section>
 
-    <!-- 7. FUENTES (Blanco · Humildad epistémica y transparencia) -->
+    <!-- 8. FUENTES (Blanco · Humildad epistémica y transparencia) -->
     <section id="fuentes" class="sec sec-white sec-fuentes" aria-labelledby="h-fuentes">
       <div class="container">
-        <p class="sec-kicker">07 · Método y transparencia</p>
+        <p class="sec-kicker">08 · Método y transparencia</p>
         <h2 id="h-fuentes" class="sec-h2">De dónde salen estos números</h2>
         <p class="sec-lead" id="fuentes-lead">
           De los microdatos abiertos del CDC/MINSA (2020–2025, n = 719,962 y corte SE 49 2026),
@@ -233,6 +248,6 @@
     </section>
   </main>
 
-  <script src="js/evaluacion.js?v=20261223b"></script>
+  <script src="js/evaluacion.js?v=20261223c"></script>
 </body>
 </html>
