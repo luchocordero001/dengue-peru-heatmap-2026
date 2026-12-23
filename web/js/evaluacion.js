@@ -56,59 +56,107 @@
     const lima = D.lima_outcomes;
     const daily = D.reunis_live.daily_total || [];
     const s4 = D.stacked_4groups;
+    const pr5 = D.prob_grave_regions?.by5 || {};
+
+    /* Helper: real 17-bin dengue-grave age silhouette SVG */
+    function miniCurveSvg(arr, strokeCol, fillCol, hiStart, hiEnd, hiLabel) {
+      const W = 176, H = 62, pl = 4, pr = 4, pt = 16, pb = 14;
+      const cw = W - pl - pr, ch = H - pt - pb;
+      const maxV = Math.max(...arr, 14);
+      const xAt = (i) => pl + (i / (arr.length - 1)) * cw;
+      const yAt = (v) => pt + ch - (v / maxV) * ch;
+      const pts = arr.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
+      const area = `M ${xAt(0).toFixed(1)},${(pt + ch).toFixed(1)} L ${pts.join(" L ")} L ${xAt(arr.length - 1).toFixed(1)},${(pt + ch).toFixed(1)} Z`;
+
+      // Highlighted age zone (indices hiStart..hiEnd)
+      const hx1 = xAt(hiStart), hx2 = xAt(hiEnd);
+      const hiPts = arr.slice(hiStart, hiEnd + 1).map((v, k) => `${xAt(hiStart + k).toFixed(1)},${yAt(v).toFixed(1)}`);
+      const hiArea = `M ${hx1.toFixed(1)},${(pt + ch).toFixed(1)} L ${hiPts.join(" L ")} L ${hx2.toFixed(1)},${(pt + ch).toFixed(1)} Z`;
+      const lx = Math.min(W - 34, Math.max(32, (hx1 + hx2) / 2));
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" aria-hidden="true">
+        <path d="${area}" fill="${fillCol}" opacity="0.14" />
+        <path d="${hiArea}" fill="${strokeCol}" opacity="0.42" />
+        <polyline fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" points="${pts.join(" ")}" />
+        <line x1="${pl}" x2="${W - pr}" y1="${pt + ch}" y2="${pt + ch}" stroke="#D6D0CC" stroke-width="1" />
+        <text x="${pl}" y="${H - 2}" font-size="8.5" fill="#78716C">0a</text>
+        <text x="${xAt(4).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="8.5" fill="#78716C">20a</text>
+        <text x="${xAt(12).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="8.5" fill="#78716C">60a</text>
+        <text x="${W - pr}" y="${H - 2}" text-anchor="end" font-size="8.5" fill="#78716C">80+</text>
+        <text x="${lx.toFixed(1)}" y="10" text-anchor="middle" font-size="8.8" font-weight="800" fill="${strokeCol}">${hiLabel}</text>
+      </svg>`;
+    }
 
     function draw() {
       const tabsHtml = `
         <div class="pill-tabs" role="tablist" aria-label="Resumen ejecutivo">
-          <button type="button" class="pill-tab ${tab === "graves" ? "active" : ""}" data-ht="graves">Los graves</button>
+          <button type="button" class="pill-tab ${tab === "graves" ? "active" : ""}" data-ht="graves">Las dos epidemias</button>
           <button type="button" class="pill-tab ${tab === "dosis" ? "active" : ""}" data-ht="dosis">Las dos dosis</button>
           <button type="button" class="pill-tab ${tab === "brote" ? "active" : ""}" data-ht="brote">El brote en Lima</button>
         </div>`;
 
       let body = "";
       if (tab === "graves") {
+        const selvaCurve = pr5.SELVA?.share_grave || [11,12.6,13.9,9.5,9.5,8.2,7.4,6.5,2.2,1.7,3.9,3,3,2.8,1.5,1.1,2.2];
+        // Combined Costa (Piura + Lamb/LL/Anc + Lima) weighted grave share curve
+        const cRegs = ["PIURA", "COSTA_NC", "LIMA"].filter((k) => pr5[k]?.g);
+        let costaCurve = [5,4,4,4,4,4,5,5,5,4,5,6,5,6,6,8,14];
+        if (cRegs.length) {
+          const totG = cRegs.reduce((acc, k) => acc + (pr5[k].g_total || 0), 0) || 1;
+          costaCurve = Array.from({ length: 17 }, (_, i) => {
+            const sumI = cRegs.reduce((acc, k) => acc + (pr5[k].g[i] || 0), 0);
+            return (100 * sumI) / totG;
+          });
+        }
+
         const rows = [
-          { lbl: "Selva hiperend.", p620: s4.SELVA_HIPER.grav.pcts[1], p60: s4.SELVA_HIPER.grav.pcts[3] },
+          { lbl: "Selva", p620: s4.SELVA_HIPER.grav.pcts[1], p60: s4.SELVA_HIPER.grav.pcts[3] },
           { lbl: "Piura", p620: s4.PIURA.grav.pcts[1], p60: s4.PIURA.grav.pcts[3] },
-          { lbl: "Lima Periferia", p620: s4.LIMA_PERIFERIA.grav.pcts[1], p60: s4.LIMA_PERIFERIA.grav.pcts[3] },
-          { lbl: "Lamb./LL/Áncash", p620: s4.LAMB_LL_ANC.grav.pcts[1], p60: s4.LAMB_LL_ANC.grav.pcts[3] },
+          { lbl: "Lima", p620: s4.LIMA_PERIFERIA.grav.pcts[1], p60: s4.LIMA_PERIFERIA.grav.pcts[3] },
+          { lbl: "Costa Norte", p620: s4.LAMB_LL_ANC.grav.pcts[1], p60: s4.LAMB_LL_ANC.grav.pcts[3] },
         ];
         const svgRows = rows
           .map((r, i) => {
-            const y = 24 + i * 32;
-            const w620 = (r.p620 / 100) * 246;
-            const w60 = (r.p60 / 100) * 246;
-            const wRest = Math.max(0, 246 - w620 - w60);
+            const y = 20 + i * 24;
+            const w620 = (r.p620 / 100) * 268;
+            const w60 = (r.p60 / 100) * 268;
+            const wRest = Math.max(0, 268 - w620 - w60);
             return `
-              <text x="114" y="${y + 13}" text-anchor="end" font-size="11.5" font-weight="600" fill="#1C1917">${r.lbl}</text>
-              <rect x="122" y="${y}" width="${w620.toFixed(1)}" height="18" rx="3" fill="#0F766E" />
-              <rect x="${(122 + w620 + 1).toFixed(1)}" y="${y}" width="${Math.max(0, wRest - 2).toFixed(1)}" height="18" rx="2" fill="#E7E2DE" />
-              <rect x="${(122 + 246 - w60).toFixed(1)}" y="${y}" width="${w60.toFixed(1)}" height="18" rx="3" fill="#C81E37" />
-              <text x="${(122 + w620 / 2).toFixed(1)}" y="${y + 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${Math.round(r.p620)}%</text>
-              <text x="${(122 + 246 - w60 / 2).toFixed(1)}" y="${y + 12.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${Math.round(r.p60)}%</text>
+              <text x="90" y="${y + 11.5}" text-anchor="end" font-size="11" font-weight="600" fill="#1C1917">${r.lbl}</text>
+              <rect x="98" y="${y}" width="${w620.toFixed(1)}" height="15" rx="3" fill="#0F766E" />
+              <rect x="${(98 + w620 + 1).toFixed(1)}" y="${y}" width="${Math.max(0, wRest - 2).toFixed(1)}" height="15" rx="2" fill="#E7E2DE" />
+              <rect x="${(98 + 268 - w60).toFixed(1)}" y="${y}" width="${w60.toFixed(1)}" height="15" rx="3" fill="#C81E37" />
+              <text x="${(98 + w620 / 2).toFixed(1)}" y="${y + 10.8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${Math.round(r.p620)}%</text>
+              <text x="${(98 + 268 - w60 / 2).toFixed(1)}" y="${y + 10.8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${Math.round(r.p60)}%</text>
             `;
           })
           .join("");
 
         body = `
-          <div class="hero-kpis">
-            <div class="hkpi">
-              <div class="hkpi-val c-teal">Solo 2 de 10</div>
-              <div class="hkpi-lbl">casos de <strong>dengue grave</strong> en Costa y Lima tienen <strong>6 a 20 años</strong> (grupo vacuna)</div>
+          <div class="epi-duo">
+            <div class="epi-box epi-selva">
+              <div class="epi-tag">Epidemia 1 · Selva</div>
+              <div class="epi-age">21 años</div>
+              <div class="epi-sub">edad típica en grave</div>
+              ${miniCurveSvg(selvaCurve, "#0F766E", "#14B8A6", 1, 4, "6–20a: 36%")}
+              <div class="epi-verdict"><strong>Epidemia joven:</strong> casi 4 de 10 graves tienen 6–20 años. Aquí sí encaja la vacuna.</div>
             </div>
-            <div class="hkpi">
-              <div class="hkpi-val c-crimson">3 a 4 de 10</div>
-              <div class="hkpi-lbl">tienen <strong>60 años o más</strong> (los más vulnerables, hoy sin vacuna)</div>
+            <div class="epi-box epi-costa">
+              <div class="epi-tag">Epidemia 2 · Costa y Lima</div>
+              <div class="epi-age">41–56 años</div>
+              <div class="epi-sub">edad típica en grave</div>
+              ${miniCurveSvg(costaCurve, "#C81E37", "#EF4444", 12, 16, "60+: 30–47%")}
+              <div class="epi-verdict"><strong>Epidemia adulta:</strong> solo <strong>2 de 10</strong> tienen 6–20; <strong>3 a 4 de 10</strong> son 60+ (sin vacuna).</div>
             </div>
           </div>
           <div class="hero-mini-wrap">
-            <svg viewBox="0 0 380 158" class="chart-svg" role="img" aria-label="Dengue grave: 6-20 años versus 60+ por región">
-              <text x="122" y="13" font-size="10.5" font-weight="700" fill="#0F766E">■ 6–20a</text>
-              <text x="196" y="13" font-size="10.5" font-weight="600" fill="#78716C">■ Otras</text>
-              <text x="368" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#C81E37">■ 60+ (sin vacuna)</text>
+            <svg viewBox="0 0 376 118" class="chart-svg" role="img" aria-label="Dengue grave: 6-20 años versus 60+ por región">
+              <text x="98" y="11" font-size="10" font-weight="700" fill="#0F766E">■ 6–20a (vacuna)</text>
+              <text x="206" y="11" font-size="10" font-weight="600" fill="#78716C">■ Otras</text>
+              <text x="366" y="11" text-anchor="end" font-size="10" font-weight="700" fill="#C81E37">■ 60+ (sin vacuna)</text>
               ${svgRows}
             </svg>
-            <p class="hero-mini-caption">Datos oficiales de 2,504 casos graves (2020–2025). Solo en la Selva la franja 6–20 supera a los mayores de 60.</p>
+            <p class="hero-mini-caption">Distribución real por edad de 2,504 casos de dengue grave en el Perú (2020–2025).</p>
           </div>`;
       } else if (tab === "dosis") {
         // Real REUNIS daily cumulative curve (Aug 2026 - Dec 2026)
@@ -904,12 +952,11 @@
   }
 
   /* =========================================================================
-     3B. HISTORIA — Línea de tiempo de decisiones y balance de dosis
+     4. HISTORIA — Línea de tiempo en 4 líneas paralelas + Balance de dosis
      ========================================================================= */
   function renderHistoriaSection(D) {
     const host = document.getElementById("sec-historia-body");
     if (!host) return;
-    const events = D.vaccine_timeline || [];
     const ledger = D.dose_ledger || [];
     const toneColor = {
       teal: "#0F766E",
@@ -919,33 +966,94 @@
       gray: "#78716C",
     };
 
+    /* 4 parallel tracks aligned on 4 time columns: 0=2024, 1=2025-Oct26, 2=Nov-Dic26, 3=2027 */
+    const TRACKS = [
+      {
+        id: "terr",
+        name: "Territorio",
+        sub: "Dónde se vacuna",
+        col: "#B91C1C",
+        nodes: [
+          { colIdx: 0, icon: "pin", l1: "16 distritos", l2: "Piloto 4 regiones", date: "Nov 2024 · RM 764", detail: "Arranca el piloto focalizado en 16 distritos de Tumbes, Piura, Loreto y Ucayali." },
+          { colIdx: 1, icon: "map", l1: "88 distritos", l2: "Incl. 4 de Lima", date: "Ago–Oct 2026 · NTS 243", detail: "Escala a 88 distritos priorizados (en Lima solo SJL, Ate, Carabayllo y SJM; Yurimaguas quedó fuera)." },
+          { colIdx: 2, icon: "city", l1: "43 de Lima", l2: "Sin nueva norma", date: "22–24 Dic 2026 · Anuncio", detail: "MINSA anuncia abrir los 43 distritos de Lima y Callao desde el 24/12 sin nueva Resolución Ministerial." },
+          { colIdx: 3, icon: "flag", l1: "497 distritos*", l2: "Anunciado ene. 27", date: "21 Dic 2026 · COEN", detail: "Anuncio presidencial de escalar a 497 distritos desde enero 2027 (>2.1 M personas), aún sin listado ni decreto." },
+        ],
+      },
+      {
+        id: "edad",
+        name: "Edad",
+        sub: "A quién se vacuna",
+        col: "#0F766E",
+        nodes: [
+          { colIdx: 0, icon: "kid", l1: "10–16 años", l2: "Piloto inicial", date: "Nov 2024 · RM 764", detail: "Población objetivo inicial alineada con el rango probado en el ensayo clínico (4–16 años)." },
+          { colIdx: 1, icon: "grad", l1: "10–20 años", l2: "Ampliación 2026", date: "Oct 2026 · RM 946", detail: "Se amplía hasta los 20 años e ingresan EsSalud y sanidades como puntos de vacunación." },
+          { colIdx: 2, icon: "kids", l1: "6–20 años", l2: "Norma vigente", date: "03 Dic 2026 · RM 1059", detail: "RM 1059 baja la edad mínima a 6 años en distritos priorizados (mantiene 2 dosis separadas por 3 meses)." },
+          { colIdx: 3, icon: "lock", l1: "60+ sigue fuera", l2: "Sin vacuna", dashed: true, date: "Sin cambio", detail: "Los mayores de 60 concentran 30–47% del dengue grave en Costa y Lima, pero no tienen vacuna aprobada." },
+        ],
+      },
+      {
+        id: "dosis",
+        name: "Dosis",
+        sub: "Compras y entregas",
+        col: "#9A5B13",
+        nodes: [
+          { colIdx: 0, icon: "box", l1: "445 mil dosis", l2: ">S/ 34 M (OPS)", date: "2024–2025 · Piloto", detail: "445,500 dosis aprobadas vía OPS (~444,780 recibidas en dos envíos) para 222,750 menores." },
+          { colIdx: 1.72, icon: "card", l1: "1.16 M aprob.", l2: "S/ 69.5 M", date: "20 Nov 2026 · RM 1034", detail: "Transferencia autorizada a la OPS por 1,157,760 dosis (S/ 60 por dosis; S/ 120 el esquema completo)." },
+          { colIdx: 2.32, icon: "truck", l1: "+350 mil", l2: "Entrega parcial", date: "22 Dic 2026 · CENARES", detail: "MINSA reporta ingreso de 350,000 dosis a almacén central (parte del lote de 1.16 M; ~808k aún pendientes)." },
+          { colIdx: 3, icon: "clock", l1: "2.5 M trámite", l2: "May–jul 2027", dashed: true, date: "21 Dic 2026 · En compra", detail: "4.to lote anunciado por S/ 162 M sin contrato abierto: llegaría después del pico de verano 2027." },
+        ],
+      },
+      {
+        id: "evid",
+        name: "Evidencia",
+        sub: "Qué se evaluó",
+        col: "#334155",
+        nodes: [
+          { colIdx: 0, icon: "lab", l1: "Guía OMS", l2: "Alta transmisión", date: "May 2024 · OMS", detail: "La OMS recomienda vacunar solo en zonas de alta transmisión histórica y advierte que no frena brotes activos." },
+          { colIdx: 1, icon: "warn", l1: "27% desertó", l2: "38% en Loreto", date: "2024–2026 · REUNIS", detail: "En el piloto, 27 de cada 100 vacunados no volvieron por la 2.ª dosis. No se publicó evaluación final." },
+          { colIdx: 2, icon: "lock", l1: "0 informes", l2: "Criterios cerrados", date: "Dic 2026 · Transparencia", detail: "Siguen sin publicarse los 4 expedientes técnicos del MINSA ni el informe del CDC que eligió los distritos." },
+        ],
+      },
+    ];
+
+    /* Minimalist monochrome icons above nodes (18x18 centered at x,y) */
+    function iconSvg(kind, x, y, col) {
+      const g = (inner) => `<g transform="translate(${(x - 9).toFixed(1)},${(y - 9).toFixed(1)})" fill="none" stroke="${col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`;
+      switch (kind) {
+        case "pin":   return g(`<path d="M9 16s5-4.7 5-8.5a5 5 0 0 0-10 0C4 11.3 9 16 9 16z" fill="${col}" fill-opacity="0.14"/><circle cx="9" cy="7.5" r="1.8" fill="${col}"/>`);
+        case "map":   return g(`<path d="M2 5l4.5-2 5 2 4.5-2v10l-4.5 2-5-2L2 15V5z"/><path d="M6.5 3v10M11.5 5v10"/>`);
+        case "city":  return g(`<rect x="2.5" y="7" width="5" height="9"/><rect x="7.5" y="3" width="8" height="13"/><path d="M10 6h1.5M10 9h1.5M10 12h1.5M13 6h1M13 9h1"/>`);
+        case "flag":  return g(`<path d="M4 16V3h10l-2 3.5L14 10H4"/>`);
+        case "kid":   return g(`<circle cx="9" cy="5.5" r="2.6"/><path d="M4.5 15.5c.4-3 2-4.5 4.5-4.5s4.1 1.5 4.5 4.5"/>`);
+        case "grad":  return g(`<path d="M2 7l7-3.5L16 7 9 10.5 2 7z"/><path d="M5 8.8v3.7c0 1.2 1.8 2.2 4 2.2s4-1 4-2.2V8.8"/>`);
+        case "kids":  return g(`<circle cx="6.2" cy="6" r="2.1"/><path d="M2.5 15c.3-2.4 1.6-3.6 3.7-3.6"/><circle cx="12" cy="5.5" r="2.4"/><path d="M7.5 15.5c.4-2.8 2-4.2 4.5-4.2s4 1.4 4.4 4.2"/>`);
+        case "box":   return g(`<path d="M3 6.5L9 3l6 3.5v7L9 17l-6-3.5v-7z"/><path d="M3 6.5L9 10l6-3.5M9 10v7"/>`);
+        case "card":  return g(`<rect x="2" y="4.5" width="14" height="9.5" rx="2"/><path d="M2 8h14M5 11.5h3"/>`);
+        case "truck": return g(`<rect x="2" y="5" width="9" height="7"/><path d="M11 7.5h3.2L16 10v2h-5"/><circle cx="5.2" cy="13.5" r="1.5"/><circle cx="13.2" cy="13.5" r="1.5"/>`);
+        case "clock": return g(`<circle cx="9" cy="9" r="6.5"/><path d="M9 5.5V9l2.5 1.5"/>`);
+        case "lab":   return g(`<path d="M7 3h4M8 3v4.5L3.8 14a1.3 1.3 0 0 0 1.1 2h8.2a1.3 1.3 0 0 0 1.1-2L10 7.5V3"/>`);
+        case "warn":  return g(`<path d="M9 3L2.2 15h13.6L9 3z"/><path d="M9 7.8v3.2M9 13.2h.01"/>`);
+        case "lock":  return g(`<rect x="4" y="8.5" width="10" height="7" rx="1.5" fill="${col}" fill-opacity="0.16"/><path d="M6.2 8.5V6a2.8 2.8 0 0 1 5.6 0v2.5"/>`);
+        default:      return g(`<circle cx="9" cy="9" r="4"/>`);
+      }
+    }
+
     let tab = "tl"; // tl | doses
-    let filter = "all";
+    let selKey = "evid:2"; // default highlight: 0 informes abiertos
 
     host.innerHTML = `
       <div class="chart-card">
         <div>
           <div class="chart-head">
             <div>
-              <h3 class="chart-title">Decisiones normativas (2024–2027) y balance de dosis</h3>
-              <p class="chart-sub">Expedientes oficiales MINSA, RM 764-2024 a RM 1059-2026, DS 021 y REUNIS (act. 23 dic. 2026).</p>
+              <h3 class="chart-title">Cuatro líneas en paralelo (2024–2027)</h3>
+              <p class="chart-sub">Territorio y edad aceleran; las entregas llegan después del verano y la evaluación sigue cerrada. Toca cualquier círculo.</p>
             </div>
             <div class="pill-tabs" id="hist-tabs">
-              <button type="button" class="pill-tab active" data-hst="tl">Línea de tiempo</button>
+              <button type="button" class="pill-tab active" data-hst="tl">Líneas paralelas</button>
               <button type="button" class="pill-tab" data-hst="doses">Dosis y compras</button>
             </div>
-          </div>
-
-          <div class="tl-staircase">
-            <div class="tl-stair"><span>Edad objetivo</span><strong>10–16a → 10–20a → <em style="font-style:normal;color:#0F766E">6–20a</em></strong></div>
-            <div class="tl-stair"><span>Territorio</span><strong>16 → 88 → <em style="font-style:normal;color:#C81E37">43 Lima + 497*</em></strong></div>
-          </div>
-
-          <div class="chip-row" id="hist-chips">
-            <button type="button" class="chip" data-hf="all">Todo (${events.length})</button>
-            <button type="button" class="chip off" data-hf="norma">Normas y edad</button>
-            <button type="button" class="chip off" data-hf="compra">Compras y dosis</button>
-            <button type="button" class="chip off" data-hf="expansion">Territorio</button>
           </div>
 
           <div id="hist-stage"></div>
@@ -956,7 +1064,7 @@
       <aside class="synth-card">
         <div>
           <p class="synth-kicker">Verano 2026–2027 vs. llegadas</p>
-          <div class="synth-big">350 mil <span>hoy</span> · 2.5 M <span>en mayo</span></div>
+          <div class="synth-big">350 mil <span>hoy</span><br />2.5&nbsp;M <span>en mayo</span></div>
           <p class="synth-text">
             El verano se enfrentará con las dosis en almacén (<strong>~170–200 mil</strong>) más el envío de
             <strong>350 mil dosis</strong> recibido el 22 de diciembre. El gran lote anunciado
@@ -982,35 +1090,85 @@
 
     const stage = document.getElementById("hist-stage");
     const foot = document.getElementById("hist-foot");
-    const chips = document.getElementById("hist-chips");
 
     function draw() {
-      chips.style.display = tab === "tl" ? "flex" : "none";
       if (tab === "tl") {
-        const list = filter === "all" ? events : events.filter((e) => (e.cats || []).includes(filter));
-        stage.innerHTML = `<div class="tl-scroll"><ol class="tl-list">` +
-          list
-            .map((e) => {
-              const col = toneColor[e.tone] || "#1D4ED8";
-              const tags = [
-                e.age && e.age !== "—" ? `<span class="tl-tag">Edad: <strong>${esc(e.age)}</strong></span>` : "",
-                e.terr && e.terr !== "—" ? `<span class="tl-tag">Ámbito: <strong>${esc(e.terr)}</strong></span>` : "",
-                e.doses && e.doses !== "—" ? `<span class="tl-tag">Dosis: <strong>${esc(e.doses)}</strong></span>` : "",
-              ].join("");
-              return `<li class="tl-item">
-                <span class="tl-dot" style="background:${col}"></span>
-                <div class="tl-meta">
-                  <div><span class="tl-date">${esc(e.date)}</span> · <span class="tl-norm" style="color:${col}">${esc(e.norm)}</span></div>
-                  <span class="badge badge-gray">${esc(e.status)}</span>
-                </div>
-                <div class="tl-title">${esc(e.title)}</div>
-                <p class="tl-desc">${esc(e.desc)}</p>
-                ${tags ? `<div class="tl-tags">${tags}</div>` : ""}
-              </li>`;
-            })
-            .join("") +
-          `</ol></div>`;
-        foot.innerHTML = `<strong>*Al 23 dic. 2026:</strong> la apertura a los 43 distritos de Lima/Callao (24/12) y 497 distritos (ene. 2027) fue anunciada en notas oficiales (Presidencia 1491017 / MINSA 1491294), aún sin nueva Resolución Ministerial modificatoria.`;
+        const W = 670, H = 352;
+        const leftLbl = 104, rightPad = 56, topPad = 24;
+        const xCols = [leftLbl + 44, leftLbl + 196, leftLbl + 356, W - rightPad];
+        const xAt = (ci) => {
+          const i0 = Math.floor(ci);
+          const f = ci - i0;
+          if (i0 >= xCols.length - 1) return xCols[xCols.length - 1];
+          return xCols[i0] + f * (xCols[i0 + 1] - xCols[i0]);
+        };
+        const colHdrs = ["2024", "2025 – Oct 26", "Nov – Dic 2026", "2027*"];
+        const rowH = 80;
+
+        let svg = `<div class="chart-svg-wrap"><svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="min-width:560px" role="img" aria-label="Línea de tiempo en cuatro líneas paralelas: territorio, edad, dosis y evidencia">`;
+
+        // Vertical time columns + headers
+        xCols.forEach((x, idx) => {
+          svg += `<line x1="${x}" x2="${x}" y1="${topPad}" y2="${H - 8}" stroke="#EDE7E4" stroke-dasharray="3,3" />`;
+          svg += `<text x="${x}" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="${idx === 2 ? "#9E142D" : "#78716C"}">${colHdrs[idx]}</text>`;
+        });
+
+        let activeNode = null;
+
+        TRACKS.forEach((tr, ti) => {
+          const y = topPad + 36 + ti * rowH;
+
+          // Left track label
+          svg += `<text x="6" y="${y - 2}" font-size="12" font-weight="800" fill="${tr.col}">${tr.name}</text>`;
+          svg += `<text x="6" y="${y + 12}" font-size="9.8" fill="#78716C">${tr.sub}</text>`;
+
+          // Track horizontal segments between nodes
+          const nodes = tr.nodes;
+          if (nodes.length) {
+            // Lead-in stub from left
+            svg += `<line x1="${leftLbl}" x2="${xAt(nodes[0].colIdx).toFixed(1)}" y1="${y}" y2="${y}" stroke="${tr.col}" stroke-width="4" stroke-linecap="round" />`;
+            for (let j = 0; j < nodes.length - 1; j++) {
+              const x1 = xAt(nodes[j].colIdx), x2 = xAt(nodes[j + 1].colIdx);
+              const isDash = !!nodes[j + 1].dashed;
+              svg += `<line x1="${x1.toFixed(1)}" x2="${x2.toFixed(1)}" y1="${y}" y2="${y}" stroke="${tr.col}" stroke-width="4" ${isDash ? 'stroke-dasharray="6,5" opacity="0.55"' : ""} />`;
+            }
+          }
+
+          // Nodes + icons above + 2-line caption below
+          nodes.forEach((n, ni) => {
+            const key = `${tr.id}:${ni}`;
+            const isSel = key === selKey;
+            if (isSel) activeNode = { tr, n };
+            const cx = xAt(n.colIdx);
+            const r = isSel ? 9.5 : 7.5;
+            svg += `<g data-nk="${key}" style="cursor:pointer">`;
+            svg += iconSvg(n.icon, cx, y - 22, n.dashed ? "#78716C" : tr.col);
+            if (isSel) {
+              svg += `<circle cx="${cx.toFixed(1)}" cy="${y}" r="13.5" fill="${tr.col}" opacity="0.16" />`;
+            }
+            svg += `<circle cx="${cx.toFixed(1)}" cy="${y}" r="${r}" fill="#FFFFFF" stroke="${tr.col}" stroke-width="${isSel ? 4.2 : 3.4}" ${n.dashed ? 'stroke-dasharray="3,2"' : ""} />`;
+            svg += `<text x="${cx.toFixed(1)}" y="${y + 21}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${n.dashed ? "#57534E" : "#1C1917"}">${esc(n.l1)}</text>`;
+            svg += `<text x="${cx.toFixed(1)}" y="${y + 33}" text-anchor="middle" font-size="9.4" fill="#78716C">${esc(n.l2)}</text>`;
+            svg += `<rect x="${(cx - 44).toFixed(1)}" y="${y - 34}" width="88" height="72" fill="transparent" />`;
+            svg += `</g>`;
+          });
+        });
+
+        svg += `</svg></div>`;
+        if (!activeNode) activeNode = { tr: TRACKS[3], n: TRACKS[3].nodes[2] };
+        const detHtml = `<div class="ptl-detail">
+          <strong style="color:${activeNode.tr.col}">${esc(activeNode.tr.name)} · ${esc(activeNode.n.date)}:</strong>
+          ${esc(activeNode.n.detail)}
+        </div>`;
+
+        stage.innerHTML = svg + detHtml;
+        stage.querySelectorAll("[data-nk]").forEach((g) => {
+          g.addEventListener("click", () => {
+            selKey = g.dataset.nk;
+            draw();
+          });
+        });
+        foot.innerHTML = `<strong>*Al 23 dic. 2026:</strong> la apertura a los 43 distritos de Lima (24/12) y 497 distritos (ene. 2027) fue anunciada en prensa oficial, aún sin nueva Resolución Ministerial.`;
       } else {
         const maxV = 2500000;
         let html = `<div class="tl-scroll">`;
@@ -1032,9 +1190,9 @@
             </div>`;
           });
         });
-        html += `<div class="dose-warn"><strong>Cuidado con el doble conteo:</strong> el «3.er lote de 1.4 M» citado el 21/12 y las 400,000 dosis previstas en el Plan del DS 021 deben conciliarse con las <strong>1,157,760 dosis</strong> de RM 1034 antes de sumarse como compras independientes.</div></div>`;
+        html += `<div class="dose-warn"><strong>Para no contar doble:</strong> el «3.er lote de 1.4 M» citado el 21/12 y las 400 mil dosis del Plan de Emergencia deben conciliarse con las <strong>1.16 M dosis</strong> ya aprobadas por RM 1034 antes de sumarse aparte.</div></div>`;
         stage.innerHTML = html;
-        foot.innerHTML = `<strong>Separación estricta:</strong> el balance distingue dosis efectivamente aplicadas en personas (REUNIS), compras con resolución presupuestal y lotes anunciados aún sin contrato ni entrega física verificada.`;
+        foot.innerHTML = `<strong>Separación clara:</strong> distingue dosis ya aplicadas en personas, compras con presupuesto aprobado y lotes anunciados sin contrato ni entrega física.`;
       }
     }
 
@@ -1042,13 +1200,6 @@
       btn.addEventListener("click", () => {
         tab = btn.dataset.hst;
         document.getElementById("hist-tabs").querySelectorAll("[data-hst]").forEach((b) => b.classList.toggle("active", b === btn));
-        draw();
-      });
-    });
-    chips.querySelectorAll("[data-hf]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        filter = btn.dataset.hf;
-        chips.querySelectorAll("[data-hf]").forEach((b) => b.classList.toggle("off", b !== btn));
         draw();
       });
     });
@@ -1703,7 +1854,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223f", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223g", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 

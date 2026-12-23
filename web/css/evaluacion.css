@@ -288,6 +288,63 @@ a { color: inherit; }
   line-height: 1.4;
 }
 
+/* Two-epidemics immediate visual contrast in Hero */
+.epi-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.epi-box {
+  border-radius: 12px;
+  padding: 11px 12px 10px;
+  border: 1px solid var(--line);
+  background: #FAF7F6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.epi-box.epi-selva {
+  border-top: 3px solid var(--teal);
+  background: #F4FBF9;
+}
+.epi-box.epi-costa {
+  border-top: 3px solid var(--crimson-bright);
+  background: #FDF5F6;
+}
+.epi-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.epi-selva .epi-tag { color: var(--teal); }
+.epi-costa .epi-tag { color: var(--crimson-bright); }
+.epi-age {
+  font-family: var(--serif);
+  font-size: 25px;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.epi-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: -2px;
+  margin-bottom: 2px;
+}
+.epi-verdict {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+.epi-verdict strong { color: var(--ink); }
+@media (max-width: 600px) {
+  .epi-duo { grid-template-columns: 1fr; }
+}
+
 /* ── Sticky Section Nav ──────────────────────────────────────────────────── */
 .sticky-nav {
   position: sticky;
@@ -892,6 +949,18 @@ a { color: inherit; }
 .sat-cmp-h { font-size: 12px; font-weight: 800; margin-bottom: 4px; }
 .sat-cmp-note { font-size: 11.5px; color: var(--ink-soft); margin-top: 6px; line-height: 1.42; }
 .diag-card.b-teal { border-top-color: var(--teal); }
+/* Parallel 4-track timeline inspector */
+.ptl-detail {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #FAF8F7;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.ptl-detail strong { color: var(--ink); }
 @media (max-width: 820px) {
   .sat-insp-grid, .sat-cmp2 { grid-template-columns: 1fr; }
 }
