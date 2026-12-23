@@ -178,7 +178,7 @@ def main() -> int:
 
     payload: dict[str, Any] = {
         "meta": {
-            "version": "2.1.0",
+            "version": "2.2.0",
             "updated_at": "2026-12-23",
             "dge_cut": "SE 49 · 12/12/2026",
             "reunis_cut": "20/12/2026 · act. MINSA 21/12/2026",
@@ -581,6 +581,8 @@ def main() -> int:
             {"id": "ema", "label": "EMA EPAR — Qdenga Product Information (Tabla 4)", "url": "https://www.ema.europa.eu/en/documents/product-information/qdenga-epar-product-information_en.pdf"},
             {"id": "imperial2025", "label": "Imperial College Model (2025) — Nature Medicine", "url": "https://doi.org/10.1038/s41591-025-03771-y"},
             {"id": "tenbosch2018", "label": "ten Bosch et al. (2018) — PLoS Pathogens", "url": "https://doi.org/10.1371/journal.ppat.1006965"},
+            {"id": "bhatt2013", "label": "Bhatt et al. (2013) — Global distribution & burden of dengue (390M vs 96M), Nature", "url": "https://doi.org/10.1038/nature12060"},
+            {"id": "nea_sg", "label": "NEA Singapore — Gravitrap Surveillance System & Gravitrap Aedes Index (GAI)", "url": "https://www.nea.gov.sg/corporate-functions/resources/research/env_public_health_research/gravitrap-aedes-aegypti-surveillance"},
             {"id": "astete2025", "label": "Astete et al. (2025) — Spatial repellent Iquitos, JID", "url": "https://doi.org/10.1093/infdis/jiae602"},
             {"id": "reunis", "label": "MINSA REUNIS — Vacunación Dengue (op=2&niv=9&tbl=6)", "url": "https://www.minsa.gob.pe/reunis/?op=2&niv=9&tbl=6"},
             {"id": "rm076", "label": "RM N.° 076-2026/MINSA (NTS 243)", "url": "https://www.gob.pe/institucion/minsa/normas-legales/7659019-076-2026-minsa"},

@@ -1208,41 +1208,311 @@
   }
 
   /* =========================================================================
-     5. EL ESTADO — 4 tarjetas de diagnóstico operativo (Lente Gris)
+     6. EL ESTADO — De la foto al video (Cadena 5 cajas + Malla + ROF) + 4 pilares
      ========================================================================= */
   function renderEstadoSection() {
-    const host = document.getElementById("sec-estado-cards");
+    const radarHost = document.getElementById("sec-estado-radar");
+    const cardsHost = document.getElementById("sec-estado-cards");
+
+    if (radarHost) {
+      const BOXES = [
+        {
+          wk: "Sem -5/-4", t: "Clima + Huevos", s: "Ovitrampas", hb: "TUERCA SUELTA", hs: "Puntual / ausente", sb: "MALLA FIJA", ss: "Semanal municipal",
+          what: "Detecta postura de huevos de Aedes y ventanas de calor/lluvia en cuadrícula urbana.",
+          hoy: "Sin red fija semanal; poner ovitrampas solo donde ya hubo brote llega tarde y deja ciegos a los barrios vecinos.",
+          sat: "Malla fija georreferenciada leída cada semana por personal municipal + DIRIS (bajo costo, cobertura continua).",
+        },
+        {
+          wk: "Sem -3/-2", t: "Zancudo adulto", s: "Gravitrap (Singapur)", hb: "CAJA VACÍA", hs: "No medimos adultos", sb: "GAI + SEROTIPO", ss: "Hembras que pican",
+          what: "Mide hembras adultas grávidas (las que realmente pican) y permite RT-PCR en pools para detectar serotipo antes de los casos.",
+          hoy: "Dependemos de índices larvarios bimensuales (IA/IB) que correlacionan mal con el brote real.",
+          sat: "Singapur (>70,000 Gravitraps): índice GAI semanal público. Donde el GAI es alto, el riesgo de brote es 3–4× mayor y se actúa antes.",
+        },
+        {
+          wk: "Sem -2/-1", t: "Infección oculta", s: "75–90% sin clínica", hb: "INVISIBLE", hs: "390M vs 96M (Bhatt)", sb: "ANTICIPADO", ss: "Cortado antes",
+          what: "El virus se propaga desde personas asintomáticas o presintomáticas (84–88% de la transmisión, ten Bosch 2018).",
+          hoy: "Sin radar vectorial previo, esta ola crece 2–3 ciclos completos sin aparecer en ningún tablero.",
+          sat: "El alza previa en ovitrampa + Gravitrap + clima dispara control de criaderos y 3 ciclos espaciales antes del salto clínico.",
+        },
+        {
+          wk: "Semana 0", t: "Caso notificado", s: "NOTIWEB (+1–2 sem)", hb: "AQUÍ ACTUAMOS", hs: "Solo ~1 de cada 30", sb: "NOWCASTING", ss: "Confirma y calibra",
+          what: "Punta del iceberg: casos que acuden al establecimiento y se registran en CDC con rezago de notificación.",
+          hoy: "Hoy el control reactivo arranca recién aquí — persiguiendo una foto de hace 3 a 5 semanas.",
+          sat: "Con corrección de rezago y Rt en tiempo casi real, NOTIWEB calibra la alerta en vez de ser un despertador tardío.",
+        },
+        {
+          wk: "Sem +1/+2", t: "Grave / Hospital", s: "A97.2 · Foco 60+", hb: "SATURACIÓN", hs: "Tarde para fumigar", sb: "ESCUDO LISTO", ss: "UVICLIN para 60+",
+          what: "Dengue grave y hospitalización (en Costa y Lima, 30–47% ocurre en mayores de 60 años sin vacuna).",
+          hoy: "Aquí ya no sirve fumigar ni poner 1.ª dosis; el sistema apaga incendios en emergencias saturadas.",
+          sat: "Con 3 semanas de aviso, se activa triaje diferenciado, hidratación (UVICLIN) y visitas a hogares 60+ (PGH/MIDIS).",
+        },
+      ];
+
+      let view = "chain", mode = "hoy", sel = 1;
+
+      radarHost.innerHTML = `
+        <div class="chart-card">
+          <div>
+            <div class="chart-head">
+              <div class="pill-tabs" id="sat-vtabs">
+                <button type="button" class="pill-tab active" data-sv="chain">1. Cadena (5 cajas)</button>
+                <button type="button" class="pill-tab" data-sv="grid">2. ¿Por qué focalizado falla?</button>
+                <button type="button" class="pill-tab" data-sv="arch">3. Tablero 3 capas + ROF</button>
+              </div>
+              <div class="pill-tabs" id="sat-mtabs">
+                <button type="button" class="pill-tab act-red" data-sm="hoy">Hoy en Perú</button>
+                <button type="button" class="pill-tab" data-sm="sat">Alerta Temprana</button>
+              </div>
+            </div>
+            <div id="sat-stage"></div>
+          </div>
+          <div id="sat-insp" class="sat-inspector"></div>
+        </div>
+
+        <aside class="synth-card">
+          <div>
+            <p class="synth-kicker">El reloj que nadie mira</p>
+            <div class="synth-big">3 a 5 <span>sem tarde</span></div>
+            <p class="synth-text">
+              Cuando la curva sube en <strong>NOTIWEB</strong> y salen las brigadas a fumigar, el zancudo adulto ya picó hace semanas y el brote saltó de manzana.
+              <strong>Seguir los casos es correr detrás de una foto vieja.</strong>
+            </p>
+          </div>
+
+          <div class="waffle-wrap">
+            <div style="font-size:11.5px;font-weight:700;color:#F5B349;margin-bottom:6px;">El iceberg de la transmisión (Bhatt 2013 · CDC)</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Infecciones reales (75–90% sin clínica)</span><strong>100%</strong></div>
+                <div style="height:7px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;"><div style="width:100%;height:100%;background:rgba(255,255,255,0.45);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Sintomáticos (96 M / 390 M global)</span><strong>~25%</strong></div>
+                <div style="height:7px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;"><div style="width:25%;height:100%;background:#F5B349;"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Notificados al CDC (+1–2 sem rezago)</span><strong>~3% (1/30)</strong></div>
+                <div style="height:7px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;"><div style="width:4%;height:100%;background:#EF4444;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="synth-callout">
+            <strong>Ventana legal ya abierta (nuevo ROF MINSA):</strong> no hace falta crear una ley ni otra agencia. La ley ya asigna al MINSA la rectoría en <strong>inteligencia sanitaria</strong>: el nuevo ROF puede convertirla en un <strong>Sistema de Alerta Temprana</strong> construido con municipios, DIRIS y academia.
+          </div>
+        </aside>
+      `;
+
+      const stage = document.getElementById("sat-stage");
+      const insp = document.getElementById("sat-insp");
+      const vTabs = document.getElementById("sat-vtabs");
+      const mTabs = document.getElementById("sat-mtabs");
+
+      function drawChain() {
+        const W = 680, H = 205, bw = 118, bh = 102, gap = 15, x0 = 12, y0 = 32;
+        const isHoy = mode === "hoy";
+        let s = `<div class="chart-svg-wrap"><svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="min-width:560px" role="img" aria-label="Cadena causal de 5 cajas desde ovitrampa hasta hospitalización">`;
+        s += `<line x1="12" x2="${W - 18}" y1="14" y2="14" stroke="#D6D0CC" stroke-width="1.4"/>`;
+        s += `<polygon points="${W - 18},10 ${W - 10},14 ${W - 18},18" fill="#78716C"/>`;
+        s += `<text x="12" y="10" font-size="9.5" font-weight="800" fill="#78716C">ANTICIPACIÓN (3–5 SEM ANTES)</text>`;
+        s += `<text x="${W - 12}" y="10" text-anchor="end" font-size="9.5" font-weight="800" fill="#C81E37">CONSECUENCIA CLÍNICA</text>`;
+
+        BOXES.forEach((b, i) => {
+          const x = x0 + i * (bw + gap);
+          const isSel = i === sel;
+          const col = isHoy ? (i === 2 ? "#B97510" : "#C81E37") : i < 2 ? "#0F766E" : "#1D4ED8";
+          if (i < 4) {
+            const ax1 = x + bw + 1, ax2 = x + bw + gap - 4, ay = y0 + bh / 2;
+            s += `<line x1="${ax1}" x2="${ax2}" y1="${ay}" y2="${ay}" stroke="${isHoy && i < 2 ? "#C81E37" : "#A8A29E"}" stroke-width="1.8" ${isHoy && i < 2 ? 'stroke-dasharray="3,3"' : ""}/>`;
+            s += `<polygon points="${ax2},${ay - 3.5} ${ax2 + 4.5},${ay} ${ax2},${ay + 3.5}" fill="${isHoy && i < 2 ? "#C81E37" : "#A8A29E"}"/>`;
+          }
+          const dash = isHoy && i < 3 ? 'stroke-dasharray="4,3"' : "";
+          s += `<g data-bi="${i}" style="cursor:pointer">
+            <rect x="${x}" y="${y0}" width="${bw}" height="${bh}" rx="9" fill="${isSel ? "#FFF9F5" : "#FFFFFF"}" stroke="${col}" stroke-width="${isSel ? 2.5 : 1.4}" ${dash}/>
+            <rect x="${x}" y="${y0}" width="${bw}" height="20" rx="9" fill="${col}" opacity="0.12"/>
+            <text x="${x + bw / 2}" y="${y0 + 13.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${col}">${b.wk}</text>
+            <text x="${x + bw / 2}" y="${y0 + 38}" text-anchor="middle" font-size="11.2" font-weight="800" fill="#1C1917">${b.t}</text>
+            <text x="${x + bw / 2}" y="${y0 + 52}" text-anchor="middle" font-size="9.6" fill="#78716C">${b.s}</text>
+            <rect x="${x + 8}" y="${y0 + 62}" width="${bw - 16}" height="17" rx="8" fill="${col}"/>
+            <text x="${x + bw / 2}" y="${y0 + 73.5}" text-anchor="middle" font-size="8.8" font-weight="800" fill="#FFFFFF">${isHoy ? b.hb : b.sb}</text>
+            <text x="${x + bw / 2}" y="${y0 + 93}" text-anchor="middle" font-size="8.8" fill="#57534E">${isHoy ? b.hs : b.ss}</text>
+          </g>`;
+        });
+
+        if (isHoy) {
+          const bx = x0 + 3 * (bw + gap) + bw / 2;
+          s += `<line x1="${bx}" x2="${bx}" y1="${y0 + bh + 4}" y2="${y0 + bh + 22}" stroke="#C81E37" stroke-width="2"/>`;
+          s += `<polygon points="${bx - 4.5},${y0 + bh + 8} ${bx},${y0 + bh + 2} ${bx + 4.5},${y0 + bh + 8}" fill="#C81E37"/>`;
+          s += `<rect x="180" y="${y0 + bh + 22}" width="440" height="36" rx="8" fill="#FEE2E2" stroke="#FCA5A5"/>`;
+          s += `<text x="400" y="${y0 + bh + 37}" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">Hoy el Estado reacciona RECIÉN aquí (3–5 semanas tarde)</text>`;
+          s += `<text x="400" y="${y0 + bh + 51}" text-anchor="middle" font-size="9.8" fill="#57534E">Cuando fumigas detrás del caso notificado, el brote ya se desplazó de manzana.</text>`;
+        } else {
+          const bx1 = x0 + bw / 2, bx2 = x0 + (bw + gap) + bw / 2;
+          s += `<line x1="${bx1}" x2="${bx1}" y1="${y0 + bh + 22}" y2="${y0 + bh + 4}" stroke="#0F766E" stroke-width="2"/>`;
+          s += `<line x1="${bx2}" x2="${bx2}" y1="${y0 + bh + 22}" y2="${y0 + bh + 4}" stroke="#0F766E" stroke-width="2"/>`;
+          s += `<polygon points="${bx2 - 4.5},${y0 + bh + 8} ${bx2},${y0 + bh + 2} ${bx2 + 4.5},${y0 + bh + 8}" fill="#0F766E"/>`;
+          s += `<rect x="12" y="${y0 + bh + 22}" width="470" height="36" rx="8" fill="#CCFBF1" stroke="#5EEAD4"/>`;
+          s += `<text x="247" y="${y0 + bh + 37}" text-anchor="middle" font-size="11" font-weight="800" fill="#115E59">Alerta Temprana actúa AQUÍ (3 semanas ANTES de hospitales)</text>`;
+          s += `<text x="247" y="${y0 + bh + 51}" text-anchor="middle" font-size="9.8" fill="#1C1917">Ovitrampa + Gravitrap (GAI) + Clima activan 3 ciclos y preparan UVICLIN para 60+.</text>`;
+        }
+        s += `</svg></div>`;
+        stage.innerHTML = s;
+        stage.querySelectorAll("[data-bi]").forEach((el) => el.addEventListener("click", () => { sel = +el.dataset.bi; drawChain(); }));
+
+        const b = BOXES[sel];
+        insp.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>Caja ${sel + 1} (${b.wk}): ${b.t} — ${b.s}</strong>
+            <span style="font-size:11px;color:#78716C">Haz clic en cualquier caja arriba</span>
+          </div>
+          <div class="sat-insp-grid">
+            <div class="sat-insp-box"><div class="sat-insp-lbl">Qué mide</div>${b.what}</div>
+            <div class="sat-insp-box b-red"><div class="sat-insp-lbl" style="color:#991B1B">Tuerca suelta hoy</div>${b.hoy}</div>
+            <div class="sat-insp-box b-teal"><div class="sat-insp-lbl" style="color:#115E59">Con Alerta Temprana</div>${b.sat}</div>
+          </div>`;
+      }
+
+      function drawGrid() {
+        const oldC = new Set(["1,1", "2,1", "1,2"]);
+        const newC = new Set(["4,1", "5,1", "4,2", "5,2"]);
+        function mapSvg(fixed) {
+          let out = "";
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 6; c++) {
+              const k = `${c},${r}`, x = 6 + c * 48, y = 22 + r * 34;
+              const o = oldC.has(k), n = newC.has(k);
+              let fill = "#FFFFFF", st = "#D6D0CC", txt = "", tcol = "#FFFFFF", dash = "";
+              if (!fixed) {
+                if (o) { fill = "#C81E37"; st = "#C81E37"; txt = "Caso"; }
+                else if (n) { fill = "#FEF3C7"; st = "#D97706"; txt = "CIEGO ?"; tcol = "#92400E"; dash = 'stroke-dasharray="3,2"'; }
+              } else {
+                if (o) { fill = "#A8A29E"; st = "#78716C"; txt = "Viejo"; }
+                else if (n) { fill = "#0F766E"; st = "#0F766E"; txt = "GAI ↑"; }
+              }
+              out += `<rect x="${x}" y="${y}" width="42" height="28" rx="5" fill="${fill}" stroke="${st}" stroke-width="${n ? 1.7 : 1}" ${dash}/>`;
+              if ((!fixed && o) || fixed) {
+                out += `<circle cx="${x + 35}" cy="${y + 7}" r="3" fill="${(o && !fixed) || (n && fixed) ? "#FFFFFF" : "#0F766E"}"/>`;
+              }
+              if (txt) out += `<text x="${x + 19}" y="${y + 18}" text-anchor="middle" font-size="8.8" font-weight="800" fill="${tcol}">${txt}</text>`;
+            }
+          }
+          return `<svg viewBox="0 0 300 164" class="chart-svg"><text x="6" y="13" font-size="9.5" fill="#78716C">${fixed ? "Trampas fijas (●) en toda la malla → ve el nuevo foco 3 sem antes" : "Trampas (●) solo donde ya hubo casos → el resto a ciegas"}</text>${out}</svg>`;
+        }
+        stage.innerHTML = `
+          <div class="sat-cmp2">
+            <div class="sat-cmp-box bad">
+              <div class="sat-cmp-h" style="color:#C81E37">✗ Ovitrampas «focalizadas» tras brote (NO camina)</div>
+              ${mapSvg(false)}
+              <div class="sat-cmp-note">Mide el pasado. Cuando el zancudo adulto crece 4 cuadras al costado, nadie lo detecta hasta que llegan pacientes al hospital.</div>
+            </div>
+            <div class="sat-cmp-box good">
+              <div class="sat-cmp-h" style="color:#0F766E">✓ Malla territorial fija tipo Singapur (SÍ funciona)</div>
+              ${mapSvg(true)}
+              <div class="sat-cmp-note"><strong>Singapur (&gt;70,000 Gravitraps):</strong> red permanente por manzana. GAI alto = 3–4× riesgo de brote → control antes del primer grave.</div>
+            </div>
+          </div>`;
+        insp.innerHTML = `<strong>Híbrido viable para Perú:</strong> <strong>malla fija semanal de ovitrampas</strong> operada por personal municipal (bajo costo, cobertura continua de manzanas) + <strong>Gravitraps / GAT centinela</strong> en polígonos críticos para medir hembras adultas y detectar serotipos en pools.`;
+      }
+
+      function drawArch() {
+        stage.innerHTML = `<div class="chart-svg-wrap"><svg viewBox="0 0 680 205" class="chart-svg" style="min-width:540px" role="img" aria-label="Arquitectura 3 capas hacia Inteligencia Sanitaria en el nuevo ROF MINSA">
+          <rect x="6" y="10" width="194" height="52" rx="9" fill="#FAF8F7" stroke="#0F766E" stroke-width="1.6"/>
+          <text x="16" y="29" font-size="11" font-weight="800" fill="#0F766E">1. Red vectorial fija</text>
+          <text x="16" y="44" font-size="9.8" fill="#57534E">Ovitrampas + Gravitrap + serotipo</text>
+          <text x="16" y="56" font-size="9" fill="#78716C">Municipios + DIRIS + INS</text>
+
+          <rect x="6" y="76" width="194" height="52" rx="9" fill="#FAF8F7" stroke="#B97510" stroke-width="1.6"/>
+          <text x="16" y="95" font-size="11" font-weight="800" fill="#B97510">2. Clima y FEN</text>
+          <text x="16" y="110" font-size="9.8" fill="#57534E">Temperatura, humedad y lluvia</text>
+          <text x="16" y="122" font-size="9" fill="#78716C">SENAMHI / Open-Meteo + Academia</text>
+
+          <rect x="6" y="142" width="194" height="52" rx="9" fill="#FAF8F7" stroke="#1D4ED8" stroke-width="1.6"/>
+          <text x="16" y="161" font-size="11" font-weight="800" fill="#1D4ED8">3. Casos en tiempo real</text>
+          <text x="16" y="176" font-size="9.8" fill="#57534E">NOTIWEB + corrección de rezago</text>
+          <text x="16" y="188" font-size="9" fill="#78716C">CDC + DIRIS + EsSalud</text>
+
+          <path d="M200 36 C228 36,228 102,252 102" fill="none" stroke="#0F766E" stroke-width="2"/>
+          <path d="M200 102 L252 102" fill="none" stroke="#B97510" stroke-width="2"/>
+          <path d="M200 168 C228 168,228 102,252 102" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+          <polygon points="250,97 258,102 250,107" fill="#4A0E1C"/>
+
+          <rect x="258" y="36" width="168" height="132" rx="12" fill="#4A0E1C"/>
+          <text x="342" y="59" text-anchor="middle" font-size="9.2" font-weight="800" fill="#F5B349">NUEVO ROF · MINSA</text>
+          <text x="342" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">Inteligencia</text>
+          <text x="342" y="101" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">Sanitaria (SAT)</text>
+          <text x="342" y="123" text-anchor="middle" font-size="10" fill="rgba(255,248,245,0.88)">Un solo tablero abierto:</text>
+          <text x="342" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="#F5B349">de la foto al video</text>
+          <text x="342" y="156" text-anchor="middle" font-size="9" fill="rgba(255,248,245,0.74)">CDC · DIRIS · Municipios · Academia</text>
+
+          <path d="M426 102 C452 102,452 36,476 36" fill="none" stroke="#4A0E1C" stroke-width="1.7"/>
+          <path d="M426 102 L476 102" fill="none" stroke="#4A0E1C" stroke-width="1.7"/>
+          <path d="M426 102 C452 102,452 168,476 168" fill="none" stroke="#4A0E1C" stroke-width="1.7"/>
+
+          <rect x="478" y="10" width="194" height="52" rx="9" fill="#FFFFFF" stroke="#E7E2DE"/>
+          <text x="488" y="29" font-size="11" font-weight="800" fill="#1C1917">Control vectorial oportuno</text>
+          <text x="488" y="44" font-size="9.8" fill="#57534E">Criaderos + 3 ciclos cada 3–5d</text>
+          <text x="488" y="56" font-size="9.8" fill="#57534E">solo donde sube el adulto</text>
+
+          <rect x="478" y="76" width="194" height="52" rx="9" fill="#FFFFFF" stroke="#E7E2DE"/>
+          <text x="488" y="95" font-size="11" font-weight="800" fill="#1C1917">Escudo clínico 60+</text>
+          <text x="488" y="110" font-size="9.8" fill="#57534E">Activar UVICLIN + visitas con</text>
+          <text x="488" y="122" font-size="9.8" fill="#57534E">padrón PGH/MIDIS antes del pico</text>
+
+          <rect x="478" y="142" width="194" height="52" rx="9" fill="#FFFFFF" stroke="#E7E2DE"/>
+          <text x="488" y="161" font-size="11" font-weight="800" fill="#1C1917">Vacuna bien focalizada</text>
+          <text x="488" y="176" font-size="9.8" fill="#57534E">Zonas hiperendémicas con serotipo</text>
+          <text x="488" y="188" font-size="9.8" fill="#57534E">y 2.ª dosis asegurada a 90 días</text>
+        </svg></div>`;
+        insp.innerHTML = `<strong>Rectoría que ya existe en la ley:</strong> el nuevo ROF del MINSA es la oportunidad concreta para transformar la inteligencia sanitaria en un <strong>Sistema de Alerta Temprana</strong> articulando DIRIS, municipios y academia.`;
+      }
+
+      function renderSat() {
+        vTabs.querySelectorAll("[data-sv]").forEach((b) => b.classList.toggle("active", b.dataset.sv === view));
+        mTabs.style.display = view === "chain" ? "inline-flex" : "none";
+        mTabs.querySelectorAll("[data-sm]").forEach((b) => {
+          b.className = "pill-tab" + (b.dataset.sm === mode ? (mode === "hoy" ? " act-red" : " act-teal") : "");
+        });
+        if (view === "chain") drawChain();
+        else if (view === "grid") drawGrid();
+        else drawArch();
+      }
+
+      vTabs.querySelectorAll("[data-sv]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.sv; renderSat(); }));
+      mTabs.querySelectorAll("[data-sm]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.sm; renderSat(); }));
+      renderSat();
+    }
+
     const cards = [
+      {
+        border: "b-teal",
+        num: "2–4 sem",
+        title: "Malla fija + Gravitrap (Singapur)",
+        desc: "Ovitrampas georreferenciadas semanales con municipios + Gravitraps centinela para hembras adultas (GAI) y serotipos en pools.",
+        fix: "Claves: cobertura en malla fija (no solo tras brote) + 3 ciclos espaciales donde realmente sube el adulto.",
+      },
+      {
+        border: "b-gold",
+        num: "ROF",
+        title: "Inteligencia Sanitaria en un tablero",
+        desc: "La ley ya asigna esta competencia al MINSA; el nuevo ROF puede volverla un Sistema de Alerta Temprana (vector + clima + casos).",
+        fix: "Claves: co-construido entre MINSA/CDC, equipos de vigilancia de las DIRIS, municipios y academia.",
+      },
       {
         border: "b-blue",
         num: "0%",
         title: "Silos de datos sin cruce nominal",
-        desc: "NOTIWEB (casos), HISMINSA (vacunas), SUSALUD (hospitalizados), NetLab (serotipos) y SINADEF (fallecidos) no conversan por persona.",
-        fix: "Solución: enlace nominal anonimizado por DNI-hash para medir efectividad real y ubicar rezagados de 2.ª dosis.",
-      },
-      {
-        border: "b-gold",
-        num: "PGH",
-        title: "Padrón de hogares sin usar",
-        desc: "El Perú tiene un padrón nominal casa por casa (MIDIS) que ya usó para pagar bonos, pero las metas de dengue siguen siendo cuotas distritales.",
-        fix: "Solución: cruzar el padrón de hogares con zonas calientes para proteger y hacer seguimiento a adultos mayores de 60+.",
+        desc: "NOTIWEB, HISMINSA, SUSALUD, NetLab y SINADEF hoy no conversan por persona — impidiendo medir efectividad real y rezagados de D2.",
+        fix: "Claves: enlace nominal anonimizado por DNI-hash + publicación abierta de los 4 expedientes del CDC.",
       },
       {
         border: "b-crimson",
-        num: "2–4 sem",
-        title: "Vigilancia del zancudo a ciegas",
-        desc: "Sin red semanal de trampas de adultos (Gravitrap/ovitrampas) con municipios ni pruebas de resistencia, se fumiga tarde detrás de los casos.",
-        fix: "Solución: vigilancia entomológica semanal con gobiernos locales y control espacial de 3 ciclos donde realmente sube el vector.",
-      },
-      {
-        border: "b-purple",
-        num: "0",
-        title: "Sin seroprevalencia ni expedientes públicos",
-        desc: "Se amplía la vacuna sin encuesta basal (requisito OMS mayo 2024) y sin publicar los 4 expedientes técnicos citados en las normas.",
-        fix: "Solución: seroprevalencia rápida en sueros residuales (INS) y publicación abierta de los criterios técnicos del CDC.",
+        num: "PGH",
+        title: "Padrón de hogares como escudo 60+",
+        desc: "El Perú tiene un padrón nominal casa por casa (MIDIS) ya usado para bonos, pero las metas siguen en cuotas distritales agregadas.",
+        fix: "Claves: cruzar el PGH con alertas tempranas para activar visitas, triaje y UVICLIN en adultos mayores.",
       },
     ];
-    host.innerHTML = cards
+    cardsHost.innerHTML = cards
       .map(
         (c) => `
         <article class="diag-card ${c.border}">
@@ -1433,7 +1703,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223c", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223d", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 
