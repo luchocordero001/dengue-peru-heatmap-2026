@@ -165,7 +165,7 @@ def main() -> int:
             }
         )
 
-    # Deserción piloto histórico (256,988 -> 186,687)
+    # Deserción / brecha agregada de 2.ª dosis con plazo >=90 días vencido (REUNIS 22/12/2026)
     hist_d1 = vax["national"]["historico_d1"]
     hist_d2 = vax["national"]["historico_d2"]
     dropout_pilot_pct = round((1.0 - hist_d2 / hist_d1) * 100.0, 1) if hist_d1 else 0.0
@@ -176,12 +176,43 @@ def main() -> int:
         else 37.8
     )
 
+    brecha_90d = {
+        "corte": vax["meta"]["corte_reunis"],
+        "nacional_esperadas": vax["national"].get("d2_esperadas_90d", 295790),
+        "nacional_aplicadas": vax["national"].get("d2_aplicadas_90d", 215944),
+        "nacional_brecha": vax["national"]["brecha_d2_neta"],
+        "nacional_pct": round(vax["national"].get("brecha_d2_90d_pct", 27.0), 1),
+        "loreto_pct": 31.7,
+        "iquitos_pct": 40.3,
+        "piura_pct": 26.7,
+        "tumbes_pct": 21.6,
+        "ucayali_pct": 14.8,
+        "caveat": "Brecha agregada REUNIS entre personas con 1.ª dosis hace >=90 días y 2.ª dosis aplicadas (sin cruce nominal por DNI).",
+    }
+    bdist_path = Path(r"G:\Mi unidad\01Proyectos\60Intercorp\03Dengue\output\02_Vacunas\cobertura_reunis\brecha_d2_distrital.csv")
+    if bdist_path.exists():
+        import csv as _csv
+        reg_acc = {}
+        with open(bdist_path, encoding="utf-8-sig") as _fh:
+            for _row in _csv.DictReader(_fh):
+                _reg = (_row.get("region_minsa") or "").strip().upper()
+                _e = float(_row.get("d2_esperadas") or 0)
+                _b = float(_row.get("brecha_neta") or 0)
+                reg_acc.setdefault(_reg, [0.0, 0.0])
+                reg_acc[_reg][0] += _e
+                reg_acc[_reg][1] += _b
+                if (_row.get("distrito") or "").strip().upper() == "IQUITOS" and _e > 0:
+                    brecha_90d["iquitos_pct"] = round(_b * 100.0 / _e, 1)
+        for _rk, _fk in [("LORETO", "loreto_pct"), ("PIURA", "piura_pct"), ("TUMBES", "tumbes_pct"), ("UCAYALI", "ucayali_pct")]:
+            if _rk in reg_acc and reg_acc[_rk][0] > 0:
+                brecha_90d[_fk] = round(reg_acc[_rk][1] * 100.0 / reg_acc[_rk][0], 1)
+
     payload: dict[str, Any] = {
         "meta": {
-            "version": "2.3.0",
+            "version": "2.4.0",
             "updated_at": "2026-12-23",
             "dge_cut": "SE 49 · 12/12/2026",
-            "reunis_cut": "20/12/2026 · act. MINSA 21/12/2026",
+            "reunis_cut": f"{vax['meta']['corte_reunis']} · act. MINSA {vax['meta']['actualizacion_minsa']} ({vax['meta']['distritos_priorizados']} dist.)",
             "default_focus": "R2",
             "status_legend": {
                 "mal_ajustada": "Mal ajustada",
@@ -321,6 +352,7 @@ def main() -> int:
             "national": vax["national"],
             "pilot_dropout_pct": dropout_pilot_pct,
             "loreto_dropout_pct": loreto_drop_pct,
+            "brecha_90d": brecha_90d,
             "lima_metro": {k: v for k, v in vax["lima_metro"].items() if k != "distritos_43"},
             "daily_total": vax["daily_total"],
             "regions_top": reg_vax_rows[:10],
@@ -447,21 +479,21 @@ def main() -> int:
         ],
         "dose_ledger": [
             {
-                "group": "EJECUTADO REAL EN PERSONAS (REUNIS 20/12/2026)",
+                "group": f"EJECUTADO REAL EN PERSONAS (REUNIS {vax['meta']['corte_reunis']})",
                 "items": [
                     {
                         "label": "Aplicadas acumuladas (2024–2026)",
                         "value": vax["national"]["acum_d1"] + vax["national"]["acum_d2"],
-                        "sub": f"{vax['national']['acum_d1']:,} D1 + {vax['national']['acum_d2']:,} D2 completas",
+                        "sub": f"{vax['national']['acum_d1']:,} 1.ª dosis + {vax['national']['acum_d2']:,} 2.ª dosis completas",
                         "tone": "teal",
                         "badge": "Verificado REUNIS",
                     },
                     {
-                        "label": "Solo campaña vigente (ago–dic 2026)",
+                        "label": f"Solo campaña vigente ({vax['meta']['distritos_priorizados']} dist.)",
                         "value": vax["national"]["vigente_d1"] + vax["national"]["vigente_d2"],
-                        "sub": f"{vax['national']['vigente_d1']:,} D1 + solo {vax['national']['vigente_d2']:,} D2 ({vax['national']['cob_meta_d2_pct']:.1f}% meta)",
+                        "sub": f"{vax['national']['vigente_d1']:,} 1.ª dosis + solo {vax['national']['vigente_d2']:,} 2.ª dosis ({vax['national']['cob_meta_d2_pct']:.1f}% de meta {vax['national']['meta_d1']:,})",
                         "tone": "blue",
-                        "badge": f"Brecha D2: {vax['national']['brecha_d2_neta']:,}",
+                        "badge": f"Brecha ≥90d: {vax['national']['brecha_d2_neta']:,} ({brecha_90d['nacional_pct']}%)",
                     },
                 ],
             },
@@ -543,6 +575,7 @@ def main() -> int:
             {"date": "2026-12-22", "tag": "Auditoría", "text": "Réplica empírica CDC vs REUNIS 88 (infografía Dra. Sofía Cuba): Q1 inferior da 74 Pareto (48 TP, 26 excluidos; Lima 11→3+SJM)."},
             {"date": "2026-12-22", "tag": "Comunicación", "text": "Análisis de infografía Dr. Leslie Soto y contraste de eficacia por serotipo/serostatus basal (TIDES 54m / Ranzani 2025)."},
             {"date": "2026-12-22", "tag": "Anuncio", "text": "Anuncio público de apertura desde 24/12 a 43 distritos de Lima/Callao y 407/497 distritos con lote de 350,000 dosis — sin norma modificatoria publicada."},
+            {"date": "2026-12-23", "tag": "REUNIS", "text": "Corte REUNIS 22/12 (act. 23/12): tablero sube de 88 a 134 distritos (incluye los 43 de Lima; meta sube a 1,314,225). Yurimaguas sigue excluido. Brecha agregada ≥90d: 27.0% nacional (79,846/295,790) y 31.7% en Loreto (40.3% en Iquitos)."},
         ],
         "transparency": {
             "short_text": (

@@ -418,7 +418,7 @@ def main() -> int:
     assert last_tot[4] == sum_acum_d2, f"acum_d2 mismatch: {last_tot[4]} != {sum_acum_d2}"
     assert sum_hist_d1 + sum_vig_d1 == sum_acum_d1
     assert sum_hist_d2 + sum_vig_d2 == sum_acum_d2
-    assert len(districts) == 88, f"Expected 88 districts, got {len(districts)}"
+    assert len(districts) >= 88, f"Expected >= 88 districts, got {len(districts)}"
 
     payload: dict[str, Any] = {
         "meta": {
@@ -453,6 +453,9 @@ def main() -> int:
             "cob_pob_d2_pct": _pct(sum_acum_d2, sum_pob),
             "brecha_d2_neta": int(brecha_json["brecha_neta"]),
             "brecha_d2_positiva": int(brecha_json["brecha_positiva"]),
+            "d2_esperadas_90d": int(brecha_json["d2_esperadas"]),
+            "d2_aplicadas_90d": int(brecha_json["d2_aplicadas"]),
+            "brecha_d2_90d_pct": _pct(int(brecha_json["brecha_neta"]), int(brecha_json["d2_esperadas"])),
             "d1_ritmo_14d": round(float(stock_json["ritmo_d1"]), 1),
             "d2_ritmo_14d": round(float(stock_json["ritmo_d2"]), 1),
             "stock_estimado": int(stock_json["estimado"]),

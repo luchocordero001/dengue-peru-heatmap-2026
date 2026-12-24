@@ -54,6 +54,7 @@
 
     const lima = D.lima_outcomes;
     const pr5 = D.prob_grave_regions?.by5 || {};
+    const b90 = D.reunis_live?.brecha_90d || { loreto_pct: 31.7, iquitos_pct: 40.3, nacional_pct: 27.0 };
 
     /* Real 17-bin dengue-grave age silhouette SVG */
     function miniCurveSvg(arr, strokeCol, fillCol, hiStart, hiEnd) {
@@ -160,15 +161,15 @@
               <div class="hkpi-lbl">efectividad en campo con <strong>2 dosis</strong> reportada por el <strong>INS</strong> en el piloto (39.6% con 1 dosis)</div>
             </div>
             <div class="hkpi">
-              <div class="hkpi-val c-gold">38 de 100</div>
-              <div class="hkpi-lbl">no volvieron por la <strong>2.ª dosis</strong> en Loreto durante el piloto (27 de 100 a nivel nacional)</div>
+              <div class="hkpi-val c-gold">${Math.round(b90.loreto_pct)} de 100</div>
+              <div class="hkpi-lbl">en <strong>Loreto</strong> con plazo ≥90 días vencido aún sin 2.ª dosis (${Math.round(b90.iquitos_pct)}% Iquitos · ${Math.round(b90.nacional_pct)}% país, REUNIS agregado)</div>
             </div>
           </div>
           <div class="hsub-note" style="border-left-color:#0F766E;">
             <strong>Dónde sí funciona la receta:</strong> en Loreto, Ucayali y San Martín el dengue circula hace décadas; casi <strong>4 de cada 10</strong> casos graves tienen 6–20 años, exactamente donde recomienda vacunar la OMS.
           </div>
           <div class="hsub-note" style="border-left-color:#C81E37;">
-            <strong>La contradicción:</strong> <strong>Yurimaguas</strong> tiene los casos graves más jóvenes del país (19 años en promedio) y brotes 6 años seguidos — pero quedó fuera de los 88 distritos iniciales mientras se abre toda Lima.
+            <strong>La contradicción:</strong> <strong>Yurimaguas</strong> tiene los casos graves más jóvenes del país (19 años en promedio) y brotes 6 años seguidos — pero sigue fuera incluso tras ampliarse REUNIS a 134 distritos (con los 43 de Lima).
           </div>`;
       } else {
         body = `
@@ -816,7 +817,7 @@
           { count: 45, color: "#F5B349", label: "40 entraron sin cumplir regla (45%)" },
         ])}
         <div class="synth-callout">
-          <strong>Giro del 22 de diciembre:</strong> sin nueva norma publicada ni informe técnico abierto, se anunció abrir los <strong>43 distritos de Lima/Callao</strong> y luego escalar hasta <strong>497 distritos</strong>.
+          <strong>Actualización 22–23 dic.:</strong> REUNIS ya subió de 88 a <strong>134 distritos</strong> incorporando los <strong>43 distritos de Lima/Callao</strong> (sin norma modificatoria publicada), mientras <strong>Yurimaguas sigue fuera</strong>.
         </div>
       </aside>
     `;
@@ -970,7 +971,7 @@
         col: "#334155",
         nodes: [
           { colIdx: 0, icon: "lab", l1: "Guía OMS", l2: "Alta transmisión", date: "May 2024 · OMS", detail: "La OMS recomienda vacunar solo en zonas de alta transmisión histórica y advierte que no frena brotes activos." },
-          { colIdx: 1, icon: "warn", l1: "27% desertó", l2: "38% en Loreto", date: "2024–2026 · REUNIS", detail: "En el piloto, 27 de cada 100 vacunados no volvieron por la 2.ª dosis. No se publicó evaluación final." },
+          { colIdx: 1, icon: "warn", l1: "27% sin 2.ª dosis", l2: "32% Loreto (≥90d)", date: "Corte 22 Dic 2026 · REUNIS", detail: "Brecha agregada de quienes ya cumplieron 90 días: 27.0% nacional (79,846/295,790) y 31.7% en Loreto (40.3% Iquitos) sin 2.ª dosis registrada. Sin cruce nominal por DNI." },
           { colIdx: 2, icon: "lock", l1: "0 informes", l2: "Criterios cerrados", date: "Dic 2026 · Transparencia", detail: "Siguen sin publicarse los 4 expedientes técnicos del MINSA ni el informe del CDC que eligió los distritos." },
         ],
       },
@@ -1171,10 +1172,13 @@
   function renderDosisSection(D) {
     const host = document.getElementById("sec-dosis-body");
     const nat = D.reunis_live.national;
+    const b90 = D.reunis_live.brecha_90d || { loreto_pct: 31.7, iquitos_pct: 40.3, nacional_pct: 27.0, nacional_esperadas: 295790, nacional_brecha: nat.brecha_d2_neta };
     const daily = D.reunis_live.daily_total || [];
     const regs = D.reunis_live.regions_top || [];
     const quiebreSet = new Set((nat.stock_quiebre_regiones || []).map((x) => x.region_minsa));
     const tides = D.tak003_matrix.tides_54m;
+    const pctD1 = Math.round(nat.cob_meta_d1_pct);
+    const pctD2 = Math.round(nat.cob_meta_d2_pct);
     let tab = "daily"; // daily | reg | sero
 
     host.innerHTML = `
@@ -1183,12 +1187,12 @@
           <div class="chart-head">
             <div>
               <h3 class="chart-title">Avance real de vacunación y cuello de botella de la 2.ª dosis</h3>
-              <p class="chart-sub">Tablero REUNIS (corte 20 dic. 2026) y eficacia TIDES a 54 meses (Tricou et al. 2024).</p>
+              <p class="chart-sub">Tablero REUNIS (corte ${esc(D.reunis_live.meta?.corte_reunis || "22 dic. 2026")}, ${D.reunis_live.meta?.distritos_priorizados || 134} distritos) y eficacia por variante.</p>
             </div>
             <div class="pill-tabs" id="dos-tabs">
               <button type="button" class="pill-tab active" data-dt="daily">Avance diario</button>
               <button type="button" class="pill-tab" data-dt="reg">Regiones y stock</button>
-              <button type="button" class="pill-tab" data-dt="sero">Por serotipo</button>
+              <button type="button" class="pill-tab" data-dt="sero">Por variante</button>
             </div>
           </div>
           <div id="dos-stage"></div>
@@ -1198,21 +1202,21 @@
 
       <aside class="synth-card">
         <div>
-          <p class="synth-kicker">Campaña vigente · De cada 100 de la meta</p>
-          <div class="synth-big">44 con 1.ª <span>·</span> 5 con 2.ª</div>
+          <p class="synth-kicker">Campaña vigente · De cada 100 de la meta (${fmtInt(nat.meta_d1)})</p>
+          <div class="synth-big">${pctD1} con 1.ª <span>·</span> ${pctD2} con 2.ª</div>
           <p class="synth-text">
             Hoy se ponen <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo
-            <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>. En el piloto anterior,
-            <strong>27 de cada 100</strong> no volvieron por la segunda dosis (<strong>38 de cada 100</strong> en Loreto).
+            <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>. Entre quienes ya cumplieron el plazo de 90 días,
+            <strong>${Math.round(b90.nacional_pct)} de cada 100</strong> en el país (y <strong>${Math.round(b90.loreto_pct)} de cada 100</strong> en Loreto; <strong>${Math.round(b90.iquitos_pct)}%</strong> en Iquitos) aún no registran 2.ª dosis.
           </p>
         </div>
         ${buildWaffle([
-          { count: 5, color: "#F5B349", label: "Esquema completo (5%)" },
-          { count: 39, color: "#60A5FA", label: "Solo 1.ª dosis (39%)" },
-          { count: 56, color: "rgba(255,255,255,0.18)", label: "Aún sin vacunar (56%)" },
+          { count: Math.max(1, pctD2), color: "#F5B349", label: `Esquema completo (${nat.cob_meta_d2_pct.toFixed(1)}%)` },
+          { count: Math.max(1, pctD1 - pctD2), color: "#60A5FA", label: `Solo 1.ª dosis (${(nat.cob_meta_d1_pct - nat.cob_meta_d2_pct).toFixed(1)}%)` },
+          { count: Math.max(0, 100 - pctD1), color: "rgba(255,255,255,0.18)", label: `Aún sin vacunar (${(100 - nat.cob_meta_d1_pct).toFixed(1)}%)` },
         ])}
         <div class="synth-callout">
-          <strong>Costo y stock:</strong> se aprobaron <strong>S/ 69.5 millones</strong> por 1.16 M dosis (S/ 120 por persona solo en vacuna). Hoy hay <strong>${fmtInt(nat.brecha_d2_neta)} personas</strong> esperando su 2.ª dosis y cinco regiones podrían quedarse sin stock antes del 15 de enero.
+          <strong>Dato agregado REUNIS (sin cruce por DNI):</strong> <strong>${fmtInt(b90.nacional_brecha)}</strong> de ${fmtInt(b90.nacional_esperadas)} personas con plazo ≥90d vencido figuran sin 2.ª dosis. Se aprobaron <strong>S/ 69.5 millones</strong> por 1.16 M dosis y 5 regiones proyectan quiebre de stock antes del 15/01/2027.
         </div>
       </aside>
     `;
@@ -1247,11 +1251,11 @@
             ${grid}
             <polyline fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linejoin="round" points="${pts1.join(" ")}" />
             <polyline fill="none" stroke="#B97510" stroke-width="3" stroke-linejoin="round" points="${pts2.join(" ")}" />
-            <text x="${W - pr - 4}" y="${pt + 22}" text-anchor="end" font-size="12" font-weight="800" fill="#1D4ED8">1.ª dosis vigente: ${fmtInt(nat.vigente_d1)} (43.8%)</text>
-            <text x="${W - pr - 4}" y="${pt + ch - 26}" text-anchor="end" font-size="12" font-weight="800" fill="#B97510">2.ª dosis vigente: ${fmtInt(nat.vigente_d2)} (5.1%)</text>
+            <text x="${W - pr - 4}" y="${pt + 22}" text-anchor="end" font-size="12" font-weight="800" fill="#1D4ED8">1.ª dosis vigente: ${fmtInt(nat.vigente_d1)} (${nat.cob_meta_d1_pct.toFixed(1)}%)</text>
+            <text x="${W - pr - 4}" y="${pt + ch - 26}" text-anchor="end" font-size="12" font-weight="800" fill="#B97510">2.ª dosis vigente: ${fmtInt(nat.vigente_d2)} (${nat.cob_meta_d2_pct.toFixed(1)}%)</text>
             <text x="${pl}" y="${H - 6}" font-size="11" fill="#78716C">05 ago. 2026</text>
             <text x="${pl + cw * 0.5}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#78716C">15 oct. 2026</text>
-            <text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="#78716C">20 dic. 2026</text>
+            <text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="#78716C">22 dic. 2026</text>
           </svg>`;
         foot.innerHTML = `<strong>Riesgo de dilución:</strong> cada primera dosis aplicada hoy genera una obligación de segunda dosis a los 90 días. Sin reserva bloqueada, ampliar a 407–497 distritos multiplica esquemas incompletos.`;
       } else if (tab === "reg") {
@@ -1813,7 +1817,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223i", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223j", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 
