@@ -296,7 +296,75 @@
           </div>
         </article>
       </div>
+
+      <details id="calculo-300k" class="calc-acc">
+        <summary>¿De dónde sale el «0 a 3 de cada 100 hospitalizaciones» con 300 mil dosis antes del 31 de diciembre?</summary>
+        <div class="calc-body">
+          <div class="calc-steps">
+            <div class="calc-step">
+              <div class="calc-step-k">Paso 1 · Cobertura máxima</div>
+              <div class="calc-step-v">12.8% (14.5% Lima)</div>
+              <p class="calc-step-p">300,000 dosis ÷ <strong>2,338,491</strong> jóvenes de 6–20 años en Lima Metro + Callao (50 distritos; 2,066,695 en Lima Metro). Lograrlo en 8 días exigiría <strong>37,500 dosis/día</strong> (25× el ritmo actual de 1,525/día).</p>
+            </div>
+            <div class="calc-step">
+              <div class="calc-step-k">Paso 2 · Peso en hospitalizaciones</div>
+              <div class="calc-step-v">32.4% en 6–20 años</div>
+              <p class="calc-step-p">Según el CDC (2020–2025), solo <strong>32.4%</strong> de los casos con signos de alarma o graves en Lima ocurre en 6–20 años (2,914 de 8,993) —y apenas <strong>20.5%</strong> del dengue grave.</p>
+            </div>
+            <div class="calc-step">
+              <div class="calc-step-k">Paso 3 · Efectividad de 1 dosis</div>
+              <div class="calc-step-v">0% a 67.5%</div>
+              <p class="calc-step-p">Depende de la variante que circula y demora ~14 días en proteger. Multiplicar Paso 1 × Paso 2 × Paso 3 fija el techo aritmético de reducción total este verano.</p>
+            </div>
+          </div>
+
+          <table class="calc-table" aria-label="Escenarios de reducción de hospitalizaciones con 300 mil primeras dosis">
+            <thead>
+              <tr>
+                <th>Escenario de efectividad (1 sola dosis)</th>
+                <th>Lima Metro + Callao (50 dist.)</th>
+                <th>Solo Lima Metro (43 dist.)</th>
+                <th>Dengue grave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Predominio de serotipo 3</strong> (93–98% en SJL · Petri 2024: 0% eficacia confirmada)</td>
+                <td><strong>~0.0%</strong> (0 de 100)</td>
+                <td><strong>~0.0%</strong></td>
+                <td>~0.0%</td>
+              </tr>
+              <tr>
+                <td><strong>Referencia piloto Perú INS</strong> (39.6% sintomático con 1 dosis en zona hiperendémica)</td>
+                <td><strong>−1.6%</strong> (~2 de 100)</td>
+                <td><strong>−1.9%</strong></td>
+                <td>−1.0%</td>
+              </tr>
+              <tr>
+                <td><strong>Tope optimista Brasil · DENV-1/2</strong> (Ranzani 2025: 67.5% hospitalización con 1 dosis)</td>
+                <td><strong>−2.8%</strong> (~3 de 100)</td>
+                <td><strong>−3.2%</strong></td>
+                <td>−1.8%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="calc-note">
+            <strong>Dos límites adicionales:</strong> gastar las 300 mil dosis en primeras aplicaciones deja <strong>cero reserva para la 2.ª dosis a 90 días</strong> y deja sin dosis al resto del país (incluidas regiones amazónicas donde el brote sí es juvenil). Además, en el Anexo N.° 2 de la <strong>RM 1034-2026/MINSA</strong> (pág. 5), los S/ 69,521,173 se clasificaron en categoría <em>9002</em>, producto <em>3999999. SIN PRODUCTO</em>.
+          </p>
+        </div>
+      </details>
     `;
+
+    const openLink = document.getElementById("open-calculo-link");
+    const calcAcc = document.getElementById("calculo-300k");
+    if (openLink && calcAcc) {
+      openLink.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        calcAcc.open = true;
+        calcAcc.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   /* =========================================================================
