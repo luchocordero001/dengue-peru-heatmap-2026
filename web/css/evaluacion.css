@@ -98,8 +98,8 @@ a { color: inherit; }
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 36px;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 32px;
   align-items: center;
 }
 .hero-kicker {
@@ -137,7 +137,40 @@ a { color: inherit; }
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
+}
+.hero-qstack {
+  border-left: 3px solid var(--gold);
+  padding: 2px 0 4px 16px;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 470px;
+}
+.hero-qhead {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.hero-qitem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero-qtext {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.24;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+.hero-qsub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 248, 245, 0.74);
 }
 .btn-gold {
   display: inline-flex;
@@ -288,21 +321,21 @@ a { color: inherit; }
   line-height: 1.4;
 }
 
-/* Two-epidemics immediate visual contrast in Hero */
+/* Hero right: 2 epidemic boxes + arrows + single vaccine box */
 .epi-duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin: 14px 0 10px;
+  margin: 12px 0 2px;
 }
 .epi-box {
   border-radius: 12px;
-  padding: 11px 12px 10px;
+  padding: 10px 12px 8px;
   border: 1px solid var(--line);
   background: #FAF7F6;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .epi-box.epi-selva {
   border-top: 3px solid var(--teal);
@@ -331,18 +364,117 @@ a { color: inherit; }
 .epi-sub {
   font-size: 11px;
   font-weight: 600;
-  color: var(--ink-muted);
-  margin-top: -2px;
-  margin-bottom: 2px;
+  color: var(--ink-soft);
+  margin-bottom: 3px;
 }
-.epi-verdict {
+.conn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 2px 0;
+}
+.conn-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 11px;
+  font-weight: 800;
+}
+.conn-ok { color: var(--teal); }
+.conn-no { color: var(--crimson-bright); }
+.vax-box {
+  border: 1.5px solid #D6CCC8;
+  border-radius: 12px;
+  background: #FAF8F7;
+  padding: 11px 13px 10px;
+}
+.vax-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.vax-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--burgundy);
+}
+.vax-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.vax-cols {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 9px;
+}
+.vax-metric {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+.vm-k {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.vm-v {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 2px 0 3px;
+}
+.vm-d {
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--ink-soft);
+}
+.vm-list {
+  margin: 3px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 11px;
   line-height: 1.35;
   color: var(--ink-soft);
 }
-.epi-verdict strong { color: var(--ink); }
+.vm-list strong { color: var(--ink); }
+.vax-d3 {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #7F1D1D;
+}
+.vax-d3 strong { color: #991B1B; }
+.hsub-note {
+  background: #FAF8F7;
+  border-left: 3px solid var(--burgundy);
+  border-radius: 0 9px 9px 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ink);
+  margin-top: 9px;
+}
 @media (max-width: 600px) {
-  .epi-duo { grid-template-columns: 1fr; }
+  .epi-duo, .conn-row, .vax-cols { grid-template-columns: 1fr; }
 }
 
 /* ── Sticky Section Nav ──────────────────────────────────────────────────── */

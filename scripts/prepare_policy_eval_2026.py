@@ -178,7 +178,7 @@ def main() -> int:
 
     payload: dict[str, Any] = {
         "meta": {
-            "version": "2.2.0",
+            "version": "2.3.0",
             "updated_at": "2026-12-23",
             "dge_cut": "SE 49 · 12/12/2026",
             "reunis_cut": "20/12/2026 · act. MINSA 21/12/2026",
@@ -576,7 +576,9 @@ def main() -> int:
         "references": [
             {"id": "oms2024", "label": "OMS — Position Paper Dengue Vaccines (mayo 2024)", "url": "https://www.who.int/teams/immunization-vaccines-and-biologicals/policies/position-papers/dengue"},
             {"id": "tricou2024", "label": "Tricou et al. (2024) — TIDES 4.5 años, Lancet Glob Health", "url": "https://doi.org/10.1016/S2214-109X(23)00522-3"},
-            {"id": "ranzani2025", "label": "Ranzani et al. (2025) — São Paulo 2024, Lancet Infect Dis", "url": "https://doi.org/10.1016/S1473-3099(25)00382-2"},
+            {"id": "ranzani2025", "label": "Ranzani et al. (2025/2026) — São Paulo 2024 (50.2%/61.7% casos, 67.5% hosp.), Lancet Infect Dis", "url": "https://doi.org/10.1016/S1473-3099(25)00382-2"},
+            {"id": "krug2026", "label": "Krug Mareto et al. (2026) — São Paulo 2 dosis (73.1% sintomático, 87.9% hosp.)", "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Krug+Mareto+TAK-003+dengue"},
+            {"id": "ins2026", "label": "INS Perú (dic. 2026) — XIX Congreso Científico INS: efectividad en campo piloto (39.6% 1 dosis, 70% 2 dosis)", "url": "https://www.gob.pe/ins"},
             {"id": "petri2024", "label": "Petri et al. (2024) — Early onset 1.ª dosis, Vaccine", "url": "https://doi.org/10.1016/j.vaccine.2024.126309"},
             {"id": "ema", "label": "EMA EPAR — Qdenga Product Information (Tabla 4)", "url": "https://www.ema.europa.eu/en/documents/product-information/qdenga-epar-product-information_en.pdf"},
             {"id": "imperial2025", "label": "Imperial College Model (2025) — Nature Medicine", "url": "https://doi.org/10.1038/s41591-025-03771-y"},

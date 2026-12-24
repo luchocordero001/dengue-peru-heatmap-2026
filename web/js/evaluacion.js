@@ -46,59 +46,52 @@
   }
 
   /* =========================================================================
-     0. HERO CARD (3 pestañas: Los graves | Las dos dosis | El brote)
+     0. HERO CARD (3 pestañas: Las dos epidemias | En la Selva | El brote en Lima)
      ========================================================================= */
   function renderHeroCard(D) {
     const host = document.getElementById("hero-card");
     let tab = "graves";
 
-    const nat = D.reunis_live.national;
     const lima = D.lima_outcomes;
-    const daily = D.reunis_live.daily_total || [];
-    const s4 = D.stacked_4groups;
     const pr5 = D.prob_grave_regions?.by5 || {};
 
-    /* Helper: real 17-bin dengue-grave age silhouette SVG */
-    function miniCurveSvg(arr, strokeCol, fillCol, hiStart, hiEnd, hiLabel) {
-      const W = 176, H = 62, pl = 4, pr = 4, pt = 16, pb = 14;
+    /* Real 17-bin dengue-grave age silhouette SVG */
+    function miniCurveSvg(arr, strokeCol, fillCol, hiStart, hiEnd) {
+      const W = 180, H = 54, pl = 4, pr = 4, pt = 6, pb = 14;
       const cw = W - pl - pr, ch = H - pt - pb;
-      const maxV = Math.max(...arr, 14);
+      const maxV = Math.max(...arr, 14.5);
       const xAt = (i) => pl + (i / (arr.length - 1)) * cw;
       const yAt = (v) => pt + ch - (v / maxV) * ch;
       const pts = arr.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
       const area = `M ${xAt(0).toFixed(1)},${(pt + ch).toFixed(1)} L ${pts.join(" L ")} L ${xAt(arr.length - 1).toFixed(1)},${(pt + ch).toFixed(1)} Z`;
 
-      // Highlighted age zone (indices hiStart..hiEnd)
       const hx1 = xAt(hiStart), hx2 = xAt(hiEnd);
       const hiPts = arr.slice(hiStart, hiEnd + 1).map((v, k) => `${xAt(hiStart + k).toFixed(1)},${yAt(v).toFixed(1)}`);
       const hiArea = `M ${hx1.toFixed(1)},${(pt + ch).toFixed(1)} L ${hiPts.join(" L ")} L ${hx2.toFixed(1)},${(pt + ch).toFixed(1)} Z`;
-      const lx = Math.min(W - 34, Math.max(32, (hx1 + hx2) / 2));
 
       return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" aria-hidden="true">
         <path d="${area}" fill="${fillCol}" opacity="0.14" />
-        <path d="${hiArea}" fill="${strokeCol}" opacity="0.42" />
+        <path d="${hiArea}" fill="${strokeCol}" opacity="0.40" />
         <polyline fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linejoin="round" points="${pts.join(" ")}" />
         <line x1="${pl}" x2="${W - pr}" y1="${pt + ch}" y2="${pt + ch}" stroke="#D6D0CC" stroke-width="1" />
         <text x="${pl}" y="${H - 2}" font-size="8.5" fill="#78716C">0a</text>
         <text x="${xAt(4).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="8.5" fill="#78716C">20a</text>
         <text x="${xAt(12).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="8.5" fill="#78716C">60a</text>
         <text x="${W - pr}" y="${H - 2}" text-anchor="end" font-size="8.5" fill="#78716C">80+</text>
-        <text x="${lx.toFixed(1)}" y="10" text-anchor="middle" font-size="8.8" font-weight="800" fill="${strokeCol}">${hiLabel}</text>
       </svg>`;
     }
 
     function draw() {
       const tabsHtml = `
-        <div class="pill-tabs" role="tablist" aria-label="Resumen ejecutivo">
+        <div class="pill-tabs" role="tablist" aria-label="Resumen visual">
           <button type="button" class="pill-tab ${tab === "graves" ? "active" : ""}" data-ht="graves">Las dos epidemias</button>
-          <button type="button" class="pill-tab ${tab === "dosis" ? "active" : ""}" data-ht="dosis">Las dos dosis</button>
+          <button type="button" class="pill-tab ${tab === "selva" ? "active" : ""}" data-ht="selva">En la Selva</button>
           <button type="button" class="pill-tab ${tab === "brote" ? "active" : ""}" data-ht="brote">El brote en Lima</button>
         </div>`;
 
       let body = "";
       if (tab === "graves") {
         const selvaCurve = pr5.SELVA?.share_grave || [11,12.6,13.9,9.5,9.5,8.2,7.4,6.5,2.2,1.7,3.9,3,3,2.8,1.5,1.1,2.2];
-        // Combined Costa (Piura + Lamb/LL/Anc + Lima) weighted grave share curve
         const cRegs = ["PIURA", "COSTA_NC", "LIMA"].filter((k) => pr5[k]?.g);
         let costaCurve = [5,4,4,4,4,4,5,5,5,4,5,6,5,6,6,8,14];
         if (cRegs.length) {
@@ -109,125 +102,91 @@
           });
         }
 
-        const rows = [
-          { lbl: "Selva", p620: s4.SELVA_HIPER.grav.pcts[1], p60: s4.SELVA_HIPER.grav.pcts[3] },
-          { lbl: "Piura", p620: s4.PIURA.grav.pcts[1], p60: s4.PIURA.grav.pcts[3] },
-          { lbl: "Lima", p620: s4.LIMA_PERIFERIA.grav.pcts[1], p60: s4.LIMA_PERIFERIA.grav.pcts[3] },
-          { lbl: "Costa Norte", p620: s4.LAMB_LL_ANC.grav.pcts[1], p60: s4.LAMB_LL_ANC.grav.pcts[3] },
-        ];
-        const svgRows = rows
-          .map((r, i) => {
-            const y = 20 + i * 24;
-            const w620 = (r.p620 / 100) * 268;
-            const w60 = (r.p60 / 100) * 268;
-            const wRest = Math.max(0, 268 - w620 - w60);
-            return `
-              <text x="90" y="${y + 11.5}" text-anchor="end" font-size="11" font-weight="600" fill="#1C1917">${r.lbl}</text>
-              <rect x="98" y="${y}" width="${w620.toFixed(1)}" height="15" rx="3" fill="#0F766E" />
-              <rect x="${(98 + w620 + 1).toFixed(1)}" y="${y}" width="${Math.max(0, wRest - 2).toFixed(1)}" height="15" rx="2" fill="#E7E2DE" />
-              <rect x="${(98 + 268 - w60).toFixed(1)}" y="${y}" width="${w60.toFixed(1)}" height="15" rx="3" fill="#C81E37" />
-              <text x="${(98 + w620 / 2).toFixed(1)}" y="${y + 10.8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${Math.round(r.p620)}%</text>
-              <text x="${(98 + 268 - w60 / 2).toFixed(1)}" y="${y + 10.8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">${Math.round(r.p60)}%</text>
-            `;
-          })
-          .join("");
-
         body = `
           <div class="epi-duo">
             <div class="epi-box epi-selva">
               <div class="epi-tag">Epidemia 1 · Selva</div>
               <div class="epi-age">21 años</div>
-              <div class="epi-sub">edad típica en grave</div>
-              ${miniCurveSvg(selvaCurve, "#0F766E", "#14B8A6", 1, 4, "6–20a: 36%")}
-              <div class="epi-verdict"><strong>Epidemia joven:</strong> casi 4 de 10 graves tienen 6–20 años. Aquí sí encaja la vacuna.</div>
+              <div class="epi-sub">Edad típica de pacientes graves</div>
+              ${miniCurveSvg(selvaCurve, "#0F766E", "#14B8A6", 1, 4)}
             </div>
             <div class="epi-box epi-costa">
               <div class="epi-tag">Epidemia 2 · Costa y Lima</div>
               <div class="epi-age">41–56 años</div>
-              <div class="epi-sub">edad típica en grave</div>
-              ${miniCurveSvg(costaCurve, "#C81E37", "#EF4444", 12, 16, "60+: 30–47%")}
-              <div class="epi-verdict"><strong>Epidemia adulta:</strong> solo <strong>2 de 10</strong> tienen 6–20; <strong>3 a 4 de 10</strong> son 60+ (sin vacuna).</div>
+              <div class="epi-sub">Edad típica de pacientes graves</div>
+              ${miniCurveSvg(costaCurve, "#C81E37", "#EF4444", 12, 16)}
             </div>
           </div>
-          <div class="hero-mini-wrap">
-            <svg viewBox="0 0 376 118" class="chart-svg" role="img" aria-label="Dengue grave: 6-20 años versus 60+ por región">
-              <text x="98" y="11" font-size="10" font-weight="700" fill="#0F766E">■ 6–20a (vacuna)</text>
-              <text x="206" y="11" font-size="10" font-weight="600" fill="#78716C">■ Otras</text>
-              <text x="366" y="11" text-anchor="end" font-size="10" font-weight="700" fill="#C81E37">■ 60+ (sin vacuna)</text>
-              ${svgRows}
-            </svg>
-            <p class="hero-mini-caption">Distribución real por edad de 2,504 casos de dengue grave en el Perú (2020–2025).</p>
-          </div>`;
-      } else if (tab === "dosis") {
-        // Real REUNIS daily cumulative curve (Aug 2026 - Dec 2026)
-        const baseD1 = daily.length ? daily[0][3] : 256988;
-        const baseD2 = daily.length ? daily[0][4] : 186687;
-        const pts1 = [];
-        const pts2 = [];
-        const maxV = Math.max(nat.vigente_d1, 260000);
-        const W = 364, H = 136, pl = 42, pr = 12, pt = 14, pb = 22;
-        const cw = W - pl - pr, ch = H - pt - pb;
-        daily.forEach((row, idx) => {
-          const x = pl + (idx / Math.max(1, daily.length - 1)) * cw;
-          const v1 = Math.max(0, row[3] - baseD1);
-          const v2 = Math.max(0, row[4] - baseD2);
-          pts1.push(`${x.toFixed(1)},${(pt + ch - (v1 / maxV) * ch).toFixed(1)}`);
-          pts2.push(`${x.toFixed(1)},${(pt + ch - (v2 / maxV) * ch).toFixed(1)}`);
-        });
 
+          <div class="conn-row">
+            <div class="conn-cell conn-ok">
+              <svg viewBox="0 0 18 22" style="width:14px;height:18px;flex-shrink:0"><path d="M9 20V4M4 9l5-5 5 5" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Aquí sí encaja la vacuna</span>
+            </div>
+            <div class="conn-cell conn-no">
+              <svg viewBox="0 0 18 22" style="width:14px;height:18px;flex-shrink:0"><path d="M9 20V4M4 9l5-5 5 5" fill="none" stroke="#C81E37" stroke-width="2.4" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Descalce de edad y virus</span>
+            </div>
+          </div>
+
+          <div class="vax-box">
+            <div class="vax-head">
+              <span class="vax-title">Una sola receta: Vacuna Qdenga (6 a 20 años)</span>
+              <span class="vax-badge">2 dosis · 3 meses</span>
+            </div>
+            <div class="vax-cols">
+              <div class="vax-metric">
+                <div class="vm-k">Eficacia en ensayo</div>
+                <div class="vm-v" style="color:#0F766E">84% <span style="font-family:var(--sans);font-size:11px;font-weight:600;color:#57534E">hosp.</span></div>
+                <div class="vm-d">Ensayo en niños de 4–16 años en zonas de alta transmisión (61% sintomático).</div>
+              </div>
+              <div class="vax-metric">
+                <div class="vm-k">Efectividad en campo</div>
+                <ul class="vm-list">
+                  <li><strong>Brasil (São Paulo):</strong> 68–88% hosp. y 50–73% casos (1–2 dosis).</li>
+                  <li><strong>Perú (INS, piloto 4 reg.):</strong> 39.6% (1 dosis) y <strong>70%</strong> (2 dosis) en casos.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="vax-d3">
+              <strong>El punto del serotipo 3 (DENV-3):</strong> en Lima (SJL) domina en 93–98%, donde la vacuna <strong>no demostró eficacia en quienes nunca tuvieron dengue</strong> ni con una sola dosis.
+            </div>
+          </div>`;
+      } else if (tab === "selva") {
         body = `
           <div class="hero-kpis">
             <div class="hkpi">
-              <div class="hkpi-val c-cobalt">44 de 100</div>
-              <div class="hkpi-lbl">de la meta ya recibieron la <strong>1.ª dosis</strong> (${fmtInt(nat.vigente_d1)})</div>
+              <div class="hkpi-val c-teal">70%</div>
+              <div class="hkpi-lbl">efectividad en campo con <strong>2 dosis</strong> reportada por el <strong>INS</strong> en el piloto (39.6% con 1 dosis)</div>
             </div>
             <div class="hkpi">
-              <div class="hkpi-val c-gold">5 de 100</div>
-              <div class="hkpi-lbl">completaron la <strong>2.ª dosis</strong> (${fmtInt(nat.vigente_d2)} · 1 de cada 10 vacunados)</div>
+              <div class="hkpi-val c-gold">38 de 100</div>
+              <div class="hkpi-lbl">no volvieron por la <strong>2.ª dosis</strong> en Loreto durante el piloto (27 de 100 a nivel nacional)</div>
             </div>
           </div>
-          <div class="hero-mini-wrap">
-            <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Curva diaria campaña vigente: 1ra dosis versus 2da dosis">
-              <line x1="${pl}" x2="${W - pr}" y1="${pt + ch}" y2="${pt + ch}" stroke="#E7E2DE" />
-              <line x1="${pl}" x2="${W - pr}" y1="${pt + ch / 2}" y2="${pt + ch / 2}" stroke="#E7E2DE" stroke-dasharray="3,3" />
-              <text x="${pl - 6}" y="${pt + 8}" text-anchor="end" font-size="10" fill="#78716C">250k</text>
-              <text x="${pl - 6}" y="${pt + ch / 2 + 3}" text-anchor="end" font-size="10" fill="#78716C">125k</text>
-              <text x="${pl - 6}" y="${pt + ch + 3}" text-anchor="end" font-size="10" fill="#78716C">0</text>
-              <polyline fill="none" stroke="#1D4ED8" stroke-width="2.6" points="${pts1.join(" ")}" />
-              <polyline fill="none" stroke="#B97510" stroke-width="2.6" points="${pts2.join(" ")}" />
-              <text x="${(pl + cw * 0.56).toFixed(1)}" y="${pt + 16}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">1.ª dosis: 246k</text>
-              <text x="${W - pr - 2}" y="${pt + ch - 20}" text-anchor="end" font-size="10.5" font-weight="700" fill="#B97510">2.ª dosis: 29k</text>
-              <text x="${pl}" y="${H - 5}" font-size="10" fill="#78716C">Ago 2026</text>
-              <text x="${pl + cw / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#78716C">Oct 2026</text>
-              <text x="${W - pr}" y="${H - 5}" text-anchor="end" font-size="10" fill="#78716C">20 dic. 2026</text>
-            </svg>
-            <p class="hero-mini-caption">Ritmo actual: <strong>${fmtInt(nat.d1_ritmo_14d)} primeras dosis al día</strong> frente a solo <strong>${fmtInt(nat.d2_ritmo_14d)} segundas dosis</strong>.</p>
+          <div class="hsub-note" style="border-left-color:#0F766E;">
+            <strong>Dónde sí funciona la receta:</strong> en Loreto, Ucayali y San Martín el dengue circula hace décadas; casi <strong>4 de cada 10</strong> casos graves tienen 6–20 años, exactamente donde recomienda vacunar la OMS.
+          </div>
+          <div class="hsub-note" style="border-left-color:#C81E37;">
+            <strong>La contradicción:</strong> <strong>Yurimaguas</strong> tiene los casos graves más jóvenes del país (19 años en promedio) y brotes 6 años seguidos — pero quedó fuera de los 88 distritos iniciales mientras se abre toda Lima.
           </div>`;
       } else {
         body = `
           <div class="hero-kpis">
             <div class="hkpi">
-              <div class="hkpi-val c-crimson">~2 semanas</div>
-              <div class="hkpi-lbl">es lo que hoy tarda el brote de <strong>Lima</strong> en duplicarse (Rt ${Number(lima.incidencia.rt_se48).toFixed(1)})</div>
+              <div class="hkpi-val c-crimson">Solo 2 de 10</div>
+              <div class="hkpi-lbl">casos graves en <strong>Lima</strong> tienen 6–20 años · <strong>3 de 10</strong> son mayores de 60 (sin vacuna)</div>
             </div>
             <div class="hkpi">
               <div class="hkpi-val c-cobalt">${fmtPct(lima.incidencia.cob_d1_lima43_pct, 1)}</div>
-              <div class="hkpi-lbl">de jóvenes (6–20) en <strong>Lima</strong> tiene 1.ª dosis (casi 0% tiene la 2.ª)</div>
+              <div class="hkpi-lbl">de jóvenes (6–20) en los 43 distritos tiene 1.ª dosis (el brote se duplica cada ~2 sem)</div>
             </div>
           </div>
-          <div class="hero-mini-wrap">
-            <svg viewBox="0 0 364 128" class="chart-svg" role="img" aria-label="Cobertura vacunal versus población susceptible en Lima">
-              <text x="0" y="14" font-size="11" font-weight="700" fill="#1C1917">Jóvenes de 6–20 en Lima con alguna dosis hoy</text>
-              <rect x="0" y="24" width="364" height="24" rx="6" fill="#EFEAE6" />
-              <rect x="0" y="24" width="9" height="24" rx="4" fill="#1D4ED8" />
-              <text x="16" y="40" font-size="11" font-weight="700" fill="#1D4ED8">1.6% con 1.ª dosis · 98.4% sin vacuna</text>
-
-              <text x="0" y="72" font-size="11" font-weight="700" fill="#1C1917">En SJL circula casi solo una variante (DENV-3)</text>
-              <rect x="0" y="82" width="364" height="24" rx="6" fill="#FEE2E2" />
-              <rect x="0" y="82" width="346" height="24" rx="6" fill="#C81E37" />
-              <text x="10" y="98" font-size="10.8" font-weight="700" fill="#FFFFFF">93–98% DENV-3 · 1 sola dosis no demostró protección</text>
-            </svg>
-            <p class="hero-mini-caption">En brote activo, la vacuna no frena la ola actual. Lo urgente hoy es controlar zancudos y reforzar la atención clínica.</p>
+          <div class="hsub-note" style="border-left-color:#C81E37;">
+            <strong>Por qué no frena este verano:</strong> con 1.6% cubierto, predominio de serotipo 3 (93–98% en SJL) y dos dosis separadas por 3 meses, el impacto sobre hospitalizaciones en Lima este verano es mínimo.
+          </div>
+          <div class="hsub-note" style="border-left-color:#B97510;">
+            <strong>La pregunta al MEF:</strong> abrir los 43 distritos sin reservar stock para 2.ª dosis diluye vacunas que urgen en zonas hiperendémicas y distrae foco de proteger clínicamente a los mayores de 60.
           </div>`;
       }
 
@@ -1854,7 +1813,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223g", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261223i", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 
