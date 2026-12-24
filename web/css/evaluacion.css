@@ -291,6 +291,32 @@ a { color: inherit; }
 }
 
 /* ── Sección 01 · Resultado y las dos apuestas estratégicas ────────────────── */
+.sec-lead-2 {
+  margin-top: -12px;
+  color: var(--ink);
+}
+.mef-diagram-card {
+  background: var(--white);
+  border: 1px solid var(--blush-border);
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-card);
+}
+.mef-diagram-title {
+  margin: 0 0 18px;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mef-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .res-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

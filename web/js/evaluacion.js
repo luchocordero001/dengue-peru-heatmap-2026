@@ -209,6 +209,94 @@
     const host = document.getElementById("sec-resultado-body");
     if (!host) return;
     host.innerHTML = `
+      <figure class="mef-diagram-card" aria-label="Comparación entre MEF tradicional que asigna insumos y MEF estratégico que empieza por el resultado">
+        <h3 class="mef-diagram-title">Al asignar el presupuesto, primero el resultado</h3>
+        <svg class="mef-diagram-svg" viewBox="0 0 1040 370" role="img" aria-label="MEF tradicional: Insumo a Producto a Resultado con signo de interrogación, empieza por el dinero. MEF estratégico: empieza por el resultado de reducir a la mitad las muertes hacia Producto y hacia Insumo UVICLIN.">
+          <defs>
+            <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#6B7280" />
+            </marker>
+            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1,1.5 L8.5,5 L1,8.5 Z" fill="#1D4ED8" />
+            </marker>
+            <marker id="arr-red-left" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M9,1.5 L1.5,5 L9,8.5 Z" fill="#B91C1C" />
+            </marker>
+          </defs>
+
+          <!-- Separador central -->
+          <line x1="520" y1="8" x2="520" y2="356" stroke="#E5E0DC" stroke-width="1.5" />
+
+          <!-- LADO IZQUIERDO: MEF TRADICIONAL -->
+          <text x="252" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="800" fill="#1C1917">MEF tradicional</text>
+          <text x="252" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="500" fill="#57534E">Asigna presupuesto</text>
+
+          <!-- Encabezados izquierda -->
+          <text x="86" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#57534E">Insumo</text>
+          <text x="252" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#1D4ED8">Producto</text>
+          <text x="418" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#B91C1C">Resultado</text>
+
+          <!-- Cajas izquierda -->
+          <rect x="20" y="120" width="132" height="128" rx="22" fill="#FFFFFF" stroke="#6B7280" stroke-width="4" />
+          <text x="86" y="156" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">Camas, vacunas,</text>
+          <text x="86" y="176" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">inspecciones,</text>
+          <text x="86" y="196" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">cientos de</text>
+          <text x="86" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">millones</text>
+
+          <line x1="154" y1="184" x2="180" y2="184" stroke="#6B7280" stroke-width="3" marker-end="url(#arr-gray)" />
+
+          <rect x="186" y="120" width="132" height="128" rx="22" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="4" />
+          <text x="252" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">Dosis aplicadas,</text>
+          <text x="252" y="188" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">viviendas</text>
+          <text x="252" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">visitadas</text>
+
+          <line x1="320" y1="184" x2="346" y2="184" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arr-blue)" />
+
+          <rect x="352" y="120" width="132" height="128" rx="22" fill="#FFF7F7" stroke="#B91C1C" stroke-width="4" />
+          <text x="418" y="205" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-size="62" font-weight="700" fill="#B91C1C">?</text>
+
+          <!-- Flecha inferior izquierda (de izquierda a derecha) -->
+          <line x1="22" y1="286" x2="480" y2="286" stroke="#6B7280" stroke-width="2.2" stroke-dasharray="10,7" marker-end="url(#arr-gray)" />
+          <text x="252" y="320" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5" font-weight="800" fill="#57534E">Empieza por el dinero</text>
+          <text x="252" y="344" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="600" fill="#57534E">¿Cuánto vamos a gastar?</text>
+
+          <!-- LADO DERECHO: MEF ESTRATÉGICO -->
+          <text x="788" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="800" fill="#1C1917">MEF estratégico</text>
+          <text x="788" y="54" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="500" fill="#57534E">Asigna para lograr un resultado</text>
+
+          <!-- Encabezados derecha -->
+          <text x="622" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#57534E">Insumo</text>
+          <text x="788" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#1D4ED8">Producto</text>
+          <text x="954" y="106" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#B91C1C">Resultado</text>
+
+          <!-- Cajas derecha -->
+          <rect x="556" y="120" width="132" height="128" rx="22" fill="#FFFFFF" stroke="#6B7280" stroke-width="4" />
+          <text x="622" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="#44403C">UVICLIN:</text>
+          <text x="622" y="188" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">personal, camas</text>
+          <text x="622" y="208" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="500" fill="#44403C">y equipos</text>
+
+          <line x1="690" y1="184" x2="716" y2="184" stroke="#6B7280" stroke-width="3" marker-end="url(#arr-gray)" />
+
+          <rect x="722" y="120" width="132" height="128" rx="22" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="4" />
+          <text x="788" y="158" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">Pacientes con</text>
+          <text x="788" y="178" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">signos de alarma</text>
+          <text x="788" y="198" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">atendidos a</text>
+          <text x="788" y="218" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="600" fill="#1D4ED8">tiempo</text>
+
+          <line x1="856" y1="184" x2="882" y2="184" stroke="#1D4ED8" stroke-width="3" marker-end="url(#arr-blue)" />
+
+          <rect x="888" y="120" width="132" height="128" rx="22" fill="#FFF7F7" stroke="#B91C1C" stroke-width="4" />
+          <text x="954" y="168" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#B91C1C">Reducir a la</text>
+          <text x="954" y="189" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#B91C1C">mitad las</text>
+          <text x="954" y="210" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#B91C1C">muertes</text>
+
+          <!-- Flecha inferior derecha (de derecha a izquierda, empezando por el resultado) -->
+          <line x1="560" y1="286" x2="1018" y2="286" stroke="#B91C1C" stroke-width="2.4" stroke-dasharray="10,7" marker-start="url(#arr-red-left)" />
+          <text x="788" y="320" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5" font-weight="800" fill="#B91C1C">Empieza por el resultado</text>
+          <text x="788" y="344" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="700" fill="#B91C1C">¿Cuántas muertes vamos a evitar?</text>
+        </svg>
+      </figure>
+
       <div class="res-strip" aria-label="Hechos presupuestales y aritméticos en Lima Metropolitana y Callao">
         <article class="res-fact">
           <div class="res-fact-k">Presupuesto aprobado · RM 1034</div>
