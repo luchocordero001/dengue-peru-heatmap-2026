@@ -106,15 +106,15 @@
         body = `
           <div class="epi-duo">
             <div class="epi-box epi-selva">
-              <div class="epi-tag">Epidemia 1 · Selva</div>
-              <div class="epi-age">21 años</div>
-              <div class="epi-sub">Edad típica de pacientes graves</div>
+              <div class="epi-tag">Perfil 1 · Selva hiperendémica</div>
+              <div class="epi-age">~21 años</div>
+              <div class="epi-sub">Mediana en graves · CDC 2020–2025 (n = 538)</div>
               ${miniCurveSvg(selvaCurve, "#0F766E", "#14B8A6", 1, 4)}
             </div>
             <div class="epi-box epi-costa">
-              <div class="epi-tag">Epidemia 2 · Costa y Lima</div>
-              <div class="epi-age">41–56 años</div>
-              <div class="epi-sub">Edad típica de pacientes graves</div>
+              <div class="epi-tag">Perfil 2 · Costa Norte y Lima</div>
+              <div class="epi-age">45–60 años</div>
+              <div class="epi-sub">Mediana en graves · Lima 45a, Costa N. 46–60a</div>
               ${miniCurveSvg(costaCurve, "#C81E37", "#EF4444", 12, 16)}
             </div>
           </div>
@@ -122,24 +122,24 @@
           <div class="conn-row">
             <div class="conn-cell conn-ok">
               <svg viewBox="0 0 18 22" style="width:14px;height:18px;flex-shrink:0"><path d="M9 20V4M4 9l5-5 5 5" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Aquí sí encaja la vacuna</span>
+              <span>Mayor concordancia con el perfil estudiado</span>
             </div>
             <div class="conn-cell conn-no">
               <svg viewBox="0 0 18 22" style="width:14px;height:18px;flex-shrink:0"><path d="M9 20V4M4 9l5-5 5 5" fill="none" stroke="#C81E37" stroke-width="2.4" stroke-dasharray="3,2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Descalce de edad y virus</span>
+              <span>Diferencias en edad, exposición y serotipo</span>
             </div>
           </div>
 
           <div class="vax-box">
             <div class="vax-head">
-              <span class="vax-title">Una sola receta: Vacuna Qdenga (6 a 20 años)</span>
+              <span class="vax-title">Misma estrategia: Vacuna Qdenga (6 a 20 años)</span>
               <span class="vax-badge">2 dosis · 3 meses</span>
             </div>
             <div class="vax-cols">
               <div class="vax-metric">
-                <div class="vm-k">Eficacia en ensayo</div>
+                <div class="vm-k">Eficacia en ensayo (TIDES)</div>
                 <div class="vm-v" style="color:#0F766E">84% <span style="font-family:var(--sans);font-size:11px;font-weight:600;color:#57534E">hosp.</span></div>
-                <div class="vm-d">Ensayo en niños de 4–16 años en zonas de alta transmisión (61% sintomático).</div>
+                <div class="vm-d">Acumulada a 4.5 años, 2 dosis, en 4–16 años (todos los serotipos; no extrapolable directo a Lima verano 2027).</div>
               </div>
               <div class="vax-metric">
                 <div class="vm-k">Efectividad en campo</div>
@@ -150,7 +150,7 @@
               </div>
             </div>
             <div class="vax-d3">
-              <strong>El punto del serotipo 3 (DENV-3):</strong> en Lima (SJL) domina en 93–98%, donde la vacuna <strong>no demostró eficacia en quienes nunca tuvieron dengue</strong> ni con una sola dosis.
+              <strong>Serotipo 3 (DENV-3):</strong> en personas sin exposición previa, el ensayo clínico <strong>no demostró eficacia frente al DENV-3</strong> y persiste incertidumbre (cautela OMS en baja/moderada transmisión). En SJL la vigilancia local reporta 93–98% DENV-3 (dato local, muestras limitadas).
             </div>
           </div>`;
       } else if (tab === "selva") {
@@ -166,17 +166,17 @@
             </div>
           </div>
           <div class="hsub-note" style="border-left-color:#0F766E;">
-            <strong>Dónde sí funciona la receta:</strong> en Loreto, Ucayali y San Martín el dengue circula hace décadas; casi <strong>4 de cada 10</strong> casos graves tienen 6–20 años, exactamente donde recomienda vacunar la OMS.
+            <strong>Mayor concordancia epidemiológica:</strong> en Loreto, Ucayali y San Martín el dengue circula hace décadas; casi <strong>4 de cada 10</strong> casos graves tienen 6–20 años, en línea con las zonas de alta transmisión priorizadas por la OMS.
           </div>
           <div class="hsub-note" style="border-left-color:#C81E37;">
-            <strong>La contradicción:</strong> <strong>Yurimaguas</strong> tiene los casos graves más jóvenes del país (19 años en promedio) y brotes 6 años seguidos — pero sigue fuera incluso tras ampliarse REUNIS a 134 distritos (con los 43 de Lima).
+            <strong>Brecha por corregir:</strong> <strong>Yurimaguas</strong> tiene los casos graves más jóvenes del país (mediana 20 años) y brotes 6 años seguidos — pero sigue fuera incluso tras ampliarse REUNIS a 134 distritos (con los 43 de Lima).
           </div>`;
       } else {
         body = `
           <div class="hero-kpis">
             <div class="hkpi">
               <div class="hkpi-val c-crimson">Solo 2 de 10</div>
-              <div class="hkpi-lbl">casos graves en <strong>Lima</strong> tienen 6–20 años · <strong>3 de 10</strong> son mayores de 60 (sin vacuna)</div>
+              <div class="hkpi-lbl">casos graves en <strong>Lima</strong> tienen 6–20 años · <strong>3 de 10</strong> son mayores de 60 (fuera de la campaña)</div>
             </div>
             <div class="hkpi">
               <div class="hkpi-val c-cobalt">${fmtPct(lima.incidencia.cob_d1_lima43_pct, 1)}</div>
@@ -184,10 +184,10 @@
             </div>
           </div>
           <div class="hsub-note" style="border-left-color:#C81E37;">
-            <strong>Por qué no frena este verano:</strong> con 1.6% cubierto, predominio de serotipo 3 (93–98% en SJL) y dos dosis separadas por 3 meses, el impacto sobre hospitalizaciones en Lima este verano es mínimo.
+            <strong>Límite en el verano 2027:</strong> con 1.6% cubierto, esquema de 2 dosis a 3 meses e incertidumbre frente a DENV-3 (reportado en 93–98% de muestras locales de SJL), el aporte de la vacuna sobre hospitalizaciones este verano es acotado.
           </div>
           <div class="hsub-note" style="border-left-color:#B97510;">
-            <strong>La pregunta al MEF:</strong> abrir los 43 distritos sin reservar stock para 2.ª dosis diluye vacunas que urgen en zonas hiperendémicas y distrae foco de proteger clínicamente a los mayores de 60.
+            <strong>Oportunidad de asignación:</strong> reservar stock para completar 2.ª dosis en zonas hiperendémicas y fortalecer la protección clínica de los mayores de 60 maximiza las vidas salvadas con los recursos disponibles.
           </div>`;
       }
 
@@ -297,26 +297,53 @@
         </svg>
       </figure>
 
+      <div class="ppr-compare-card" aria-label="Discusión centrada en los medios versus centrada en los resultados">
+        <div class="ppr-cols">
+          <div class="ppr-col">
+            <h4 class="ppr-col-h">Una discusión centrada en los medios</h4>
+            <ul class="ppr-list">
+              <li>¿Cuántas dosis adquirimos?</li>
+              <li>¿Cuántas viviendas inspeccionamos?</li>
+              <li>¿Cuántas fumigaciones realizamos?</li>
+              <li>¿Cuántas camas habilitamos?</li>
+            </ul>
+          </div>
+          <div class="ppr-col ppr-col-res">
+            <h4 class="ppr-col-h">Una discusión centrada en los resultados</h4>
+            <ul class="ppr-list">
+              <li>¿Cuántas infecciones evitamos?</li>
+              <li>¿Cuántos casos graves prevenimos?</li>
+              <li>¿Cuántas hospitalizaciones evitamos?</li>
+              <li>¿Cuántas vidas salvamos?</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ppr-arrow" aria-hidden="true">↓</div>
+        <div class="ppr-bottom">
+          ¿Qué combinación de intervenciones permite alcanzar el mayor impacto sanitario, con los recursos y el tiempo disponibles?
+        </div>
+      </div>
+
       <div class="res-strip" aria-label="Hechos presupuestales y aritméticos en Lima Metropolitana y Callao">
         <article class="res-fact">
           <div class="res-fact-k">Presupuesto aprobado · RM 1034</div>
           <div class="res-fact-val is-crimson">«Sin producto»</div>
           <p class="res-fact-p">
-            Los <strong>S/ 69.5 millones</strong> para vacunas entraron al presupuesto en la categoría 9002 (<em>3999999. Sin producto</em>): sin meta pública de hospitalizaciones ni muertes evitadas.
+            Aunque el plan 2026 contempla una meta nacional de letalidad (0.14%), los <strong>S/ 69.5 millones</strong> de la RM 1034 entraron en categoría 9002 (<em>3999999. Sin producto</em>): sin indicador territorial de hospitalizaciones o muertes evitadas.
           </p>
         </article>
         <article class="res-fact">
-          <div class="res-fact-k">Prueba del 31 de diciembre · 300 mil dosis</div>
+          <div class="res-fact-k">Prueba del 31 dic. · 300k de 350k dosis</div>
           <div class="res-fact-val is-gold">0 a 3 de 100</div>
           <p class="res-fact-p">
-            Aplicar <strong>300 mil primeras dosis</strong> en Lima y Callao exigiría <strong>25× el ritmo actual</strong> (37,500 vs. 1,525/día) y evitaría como máximo <strong>0 a 3 de cada 100 hospitalizaciones</strong> (cerca de cero con serotipo 3).
+            DIGEMID confirmó <strong>350 mil dosis</strong> (23 dic.). Aun destinando <strong>300 mil</strong> como 1.ª dosis a Lima y Callao (<strong>25× el ritmo actual</strong>), evitarían <strong>0 a 3 de cada 100 hospitalizaciones</strong> (con incertidumbre frente a DENV-3).
           </p>
         </article>
         <article class="res-fact">
           <div class="res-fact-k">Decisión abierta · Compra 2027</div>
           <div class="res-fact-val">S/ 162 millones</div>
           <p class="res-fact-p">
-            Anunciados para 2.5 millones de dosis que llegarían <strong>después del verano</strong> (mayo–julio 2027). Aun con partidas aparte para camas, <strong>el personal en campo es el mismo</strong>.
+            Previstos para 2.5 millones de dosis que llegarían <strong>después del verano</strong> (mayo–julio 2027). Aun con partidas aparte para camas, <strong>el personal en campo es el mismo</strong>.
           </p>
         </article>
       </div>
@@ -386,59 +413,59 @@
       </div>
 
       <details id="calculo-300k" class="calc-acc">
-        <summary>¿De dónde sale el «0 a 3 de cada 100 hospitalizaciones» con 300 mil dosis antes del 31 de diciembre?</summary>
+        <summary>¿De dónde sale el «0 a 3 de cada 100 hospitalizaciones» con 300 mil de las 350 mil dosis confirmadas?</summary>
         <div class="calc-body">
           <div class="calc-steps">
             <div class="calc-step">
-              <div class="calc-step-k">Paso 1 · Cobertura máxima</div>
-              <div class="calc-step-v">12.8% (14.5% Lima)</div>
-              <p class="calc-step-p">300,000 dosis ÷ <strong>2,338,491</strong> jóvenes de 6–20 años en Lima Metro + Callao (50 distritos; 2,066,695 en Lima Metro). Lograrlo en 8 días exigiría <strong>37,500 dosis/día</strong> (25× el ritmo actual de 1,525/día).</p>
+              <div class="calc-step-k">Paso 1 · Supuesto de asignación</div>
+              <div class="calc-step-v">12.8% (15.0% c/350k)</div>
+              <p class="calc-step-p">DIGEMID confirmó <strong>350,000 dosis</strong> (23 dic.) para todo el país. Suponiendo <strong>300,000</strong> destinadas a Lima Metro + Callao (<strong>2,338,491</strong> jóvenes de 6–20a), cubrirían <strong>12.8%</strong> —exigiendo <strong>37,500 dosis/día</strong> en 8 días (25× el ritmo actual de 1,525/día).</p>
             </div>
             <div class="calc-step">
               <div class="calc-step-k">Paso 2 · Peso en hospitalizaciones</div>
               <div class="calc-step-v">32.4% en 6–20 años</div>
-              <p class="calc-step-p">Según el CDC (2020–2025), solo <strong>32.4%</strong> de los casos con signos de alarma o graves en Lima ocurre en 6–20 años (2,914 de 8,993) —y apenas <strong>20.5%</strong> del dengue grave.</p>
+              <p class="calc-step-p">Según el CDC (2020–2025), solo <strong>32.4%</strong> de los casos con signos de alarma o graves en Lima ocurre en 6–20 años (2,914 de 8,993) —y apenas <strong>20.5%</strong> del dengue grave. La edad muestra correspondencia con la carga grave, aunque no determina sola la estrategia.</p>
             </div>
             <div class="calc-step">
               <div class="calc-step-k">Paso 3 · Efectividad de 1 dosis</div>
               <div class="calc-step-v">0% a 67.5%</div>
-              <p class="calc-step-p">Depende de la variante que circula y demora ~14 días en proteger. Multiplicar Paso 1 × Paso 2 × Paso 3 fija el techo aritmético de reducción total este verano.</p>
+              <p class="calc-step-p">El 84% del ensayo TIDES corresponde a 2 dosis acumuladas en 4.5 años (4–16a), no extrapolable directo a 1 dosis este verano. Multiplicar Paso 1 × Paso 2 × Paso 3 fija el rango esperado.</p>
             </div>
           </div>
 
-          <table class="calc-table" aria-label="Escenarios de reducción de hospitalizaciones con 300 mil primeras dosis">
+          <table class="calc-table" aria-label="Escenarios de reducción de hospitalizaciones con 300 mil y 350 mil primeras dosis">
             <thead>
               <tr>
                 <th>Escenario de efectividad (1 sola dosis)</th>
-                <th>Lima Metro + Callao (50 dist.)</th>
-                <th>Solo Lima Metro (43 dist.)</th>
-                <th>Dengue grave</th>
+                <th>Supuesto 300 mil (Lima + Callao)</th>
+                <th>Tope 350 mil íntegras (Lima + Callao)</th>
+                <th>Dengue grave (300k / 350k)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Predominio de serotipo 3</strong> (93–98% en SJL · Petri 2024: 0% eficacia confirmada)</td>
+                <td><strong>Incertidumbre frente a DENV-3</strong> (en seronegativos sin eficacia demostrada · Petri 2024; dato local SJL: 93–98%)</td>
                 <td><strong>~0.0%</strong> (0 de 100)</td>
-                <td><strong>~0.0%</strong></td>
+                <td><strong>~0.0%</strong> (0 de 100)</td>
                 <td>~0.0%</td>
               </tr>
               <tr>
                 <td><strong>Referencia piloto Perú INS</strong> (39.6% sintomático con 1 dosis en zona hiperendémica)</td>
                 <td><strong>−1.6%</strong> (~2 de 100)</td>
-                <td><strong>−1.9%</strong></td>
-                <td>−1.0%</td>
+                <td><strong>−1.9%</strong> (~2 de 100)</td>
+                <td>−1.0% / −1.2%</td>
               </tr>
               <tr>
                 <td><strong>Tope optimista Brasil · DENV-1/2</strong> (Ranzani 2025: 67.5% hospitalización con 1 dosis)</td>
                 <td><strong>−2.8%</strong> (~3 de 100)</td>
-                <td><strong>−3.2%</strong></td>
-                <td>−1.8%</td>
+                <td><strong>−3.3%</strong> (~3 de 100)</td>
+                <td>−1.8% / −2.1%</td>
               </tr>
             </tbody>
           </table>
 
           <p class="calc-note">
-            <strong>Dos límites adicionales:</strong> gastar las 300 mil dosis en primeras aplicaciones deja <strong>cero reserva para la 2.ª dosis a 90 días</strong> y deja sin dosis al resto del país (incluidas regiones amazónicas donde el brote sí es juvenil). Además, en el Anexo N.° 2 de la <strong>RM 1034-2026/MINSA</strong> (pág. 5), los S/ 69,521,173 se clasificaron en categoría <em>9002</em>, producto <em>3999999. SIN PRODUCTO</em>.
+            <strong>Tres precisiones adicionales:</strong> (1) aplicar las 300–350 mil dosis como primeras aplicaciones deja <strong>cero reserva para la 2.ª dosis a 90 días</strong> y reduce stock para zonas hiperendémicas; (2) la 1.ª dosis demora ~14 días en generar respuesta inmune; y (3) aunque el plan 2026 contempla una meta nacional de letalidad de <strong>0.14%</strong>, en la <strong>RM 1034-2026/MINSA</strong> (Anexo N.° 2, pág. 5) los S/ 69,521,173 figuran en categoría <em>9002</em>, producto <em>3999999. SIN PRODUCTO</em>.
           </p>
         </div>
       </details>
@@ -1998,7 +2025,7 @@
         <summary>¿Qué significa cada dato y bitácora de decisiones (dic. 2026)?</summary>
         <div class="acc-body">
           <p><strong>Nota metodológica:</strong> las probabilidades por edad usan como denominador los <strong>casos notificados</strong> al CDC (2020–2025, n = 719,962). Como 75–90% de las infecciones son asintomáticas, el riesgo por infección real es mucho menor, pero el salto relativo de <strong>4× a 20×</strong> en mayores de 60–80 años es consistente con la mortalidad observada.</p>
-          <p><strong>Cálculo auditable de las 300 mil dosis en Lima Metropolitana y Callao (corte REUNIS 22/12/2026):</strong> población de 6 a 20 años en 50 distritos = 2,338,491 (2,066,695 Lima Metro + 271,796 Callao); meta REUNIS = 935,703 (71.2% de los 1,314,225 nacional); avance al 22 dic. = 40,597 D1 (1.74%) y 430 D2 (0.02%), ritmo 1,525 D1/día. Aplicar 300,000 D1 en 8 días exigiría 37,500/día (24.6× el ritmo actual) y añadiría 12.83% de cobertura en 6–20 años. Multiplicado por el peso de 6–20 años en casos con alarma/graves en Lima (32.4%, CDC: 2,914/8,993) y por la efectividad de 1 dosis: 0.0% frente a DENV-3 (Petri 2024), 1.6% con referencia Perú INS (39.6% sintomático) y 2.8% en el tope optimista Brasil DENV-1/2 (Ranzani 2025, 67.5% hospitalización) —es decir, <strong>0 a 3 de cada 100 hospitalizaciones</strong>. En la <strong>RM 1034-2026/MINSA (Anexo N.° 2, pág. 5)</strong>, los S/ 69,521,173 fueron cargados a la categoría presupuestal <em>9002. Asignaciones Presupuestarias que No Resultan en Productos</em>, producto <em>3999999. SIN PRODUCTO</em>, actividad <em>5000393</em>.</p>
+          <p><strong>Cálculo auditable de dosis en Lima Metropolitana y Callao (corte REUNIS 22/12/2026 · DIGEMID 23/12/2026):</strong> DIGEMID confirmó el ingreso de <strong>350,000 dosis</strong> a nivel nacional. Población de 6 a 20 años en 50 distritos = 2,338,491 (2,066,695 Lima Metro + 271,796 Callao); meta REUNIS = 935,703 (71.2% de los 1,314,225 nacional); avance al 22 dic. = 40,597 D1 (1.74%) y 430 D2 (0.02%), ritmo 1,525 D1/día. Bajo el supuesto de destinar 300,000 D1 a Lima y Callao en 8 días (37,500/día = 24.6× el ritmo actual; 12.83% de cobertura) —o incluso el tope íntegro de 350,000 (14.97%)— multiplicado por el peso de 6–20 años en alarma/graves en Lima (32.4%, CDC: 2,914/8,993) y efectividad 1 dosis: ~0.0% frente a DENV-3 en seronegativos (Petri 2024; vigilancia local SJL 93–98% con muestras limitadas), −1.6% / −1.9% con referencia Perú INS (39.6%) y −2.8% / −3.3% en el tope optimista Brasil DENV-1/2 (Ranzani 2025, 67.5% hosp.) —es decir, <strong>0 a 3 de cada 100 hospitalizaciones</strong>. Las edades mostradas en portada son <strong>medianas de dengue grave A97.2 (CDC 2020–2025)</strong>: ~21 años en Selva hiperendémica (n = 538) vs. 45 años en Lima (n = 264) y 46–60 años en Costa Norte (n = 1,109). El plan 2026 contempla una meta nacional de letalidad de 0.14%; en la <strong>RM 1034-2026/MINSA (Anexo N.° 2, pág. 5)</strong>, los S/ 69,521,173 figuran en categoría <em>9002</em>, producto <em>3999999. SIN PRODUCTO</em>.</p>
           <ul class="log-list">${logs}</ul>
         </div>
       </details>
