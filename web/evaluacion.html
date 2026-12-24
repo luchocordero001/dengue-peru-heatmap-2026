@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/evaluacion.css?v=20261223j" />
+  <link rel="stylesheet" href="css/evaluacion.css?v=20261223l" />
 </head>
 <body>
   <!-- Barra superior limpia sobre borgoña -->
@@ -47,26 +47,27 @@
           <em class="gold-italic">Una sola receta.</em>
         </h1>
         <p class="hero-lead">
-          El Perú abrió la vacuna contra el dengue (6 a 20 años) a <strong>toda Lima Metropolitana</strong> —
+          El Perú abrió la vacuna contra el dengue (6 a 20 años) a <strong>toda Lima Metropolitana y el Callao</strong> —
           aplicando la misma intervención diseñada para la Selva.
         </p>
 
         <div class="hero-qstack" aria-label="Pregunta central sobre financiamiento y resultado">
-          <div class="hero-qhead">En Lima y Callao · 71% de la nueva meta nacional</div>
+          <div class="hero-qhead">En Lima Metropolitana y Callao · 71% de la nueva meta nacional</div>
           <div class="hero-qitem">
             <span class="hero-qtext">¿Qué resultado concreto está financiando el MEF?</span>
             <span class="hero-qsub">
-              Siete de cada diez dosis de la nueva meta nacional se concentran en Lima y Callao (63% Lima Metro, 8% Callao),
-              con <strong>S/ 69.5 millones aprobados</strong> (RM 1034) y <strong>S/ 162 millones anunciados</strong> para 2027.
-              ¿Cuántos puntos menos de hospitalización se espera lograr con ese presupuesto?
+              En anemia el Gobierno fijó una meta medible: reducirla a la mitad. En dengue hoy se anuncian insumos —incluso
+              <strong>S/ 69.5 millones</strong> aprobados literalmente <strong>«sin producto»</strong> (RM 1034).
+              Aun aplicando <strong>300 mil primeras dosis</strong> antes del 31 de diciembre, la vacuna evitaría
+              <strong>entre 0 y 3 de cada 100 hospitalizaciones</strong> este verano (cerca de cero frente al serotipo 3).
+              Antes de comprometer <strong>S/ 162 millones</strong> en 2027, ¿cuál es la apuesta estratégica real?
             </span>
           </div>
-          <div class="hero-qsub" style="opacity:0.85;">Hoy no existe una meta pública verificable ni un estimado por variante (DENV-3).</div>
         </div>
 
         <div class="hero-ctas">
-          <a href="#que-hacer" class="btn-gold">¿Qué podemos cambiar?</a>
-          <a href="#edad" class="btn-ghost">Ver la evidencia ↓</a>
+          <a href="#resultado" class="btn-gold">Ver las dos apuestas ↓</a>
+          <a href="#que-hacer" class="btn-ghost">¿Qué podemos cambiar?</a>
         </div>
       </div>
 
@@ -77,10 +78,11 @@
     </div>
   </section>
 
-  <!-- NAVEGACIÓN FIJA DE 7 SECCIONES -->
+  <!-- NAVEGACIÓN FIJA DE 9 SECCIONES -->
   <nav class="sticky-nav" aria-label="Secciones del informe">
     <div class="container sticky-nav-inner" id="sticky-nav">
-      <a href="#edad" class="snav-link active" data-sec="edad">Edad</a>
+      <a href="#resultado" class="snav-link active" data-sec="resultado">Resultado</a>
+      <a href="#edad" class="snav-link" data-sec="edad">Edad</a>
       <a href="#regiones" class="snav-link" data-sec="regiones">Regiones</a>
       <a href="#criterios" class="snav-link" data-sec="criterios">Criterios</a>
       <a href="#historia" class="snav-link" data-sec="historia">Historia</a>
@@ -92,10 +94,28 @@
   </nav>
 
   <main>
-    <!-- 1. EDAD (Blanco · Lente Rojo 1) -->
+    <!-- 1. RESULTADO (Blush suave · Presupuesto por Resultados: Anemia vs. Dengue y las dos apuestas) -->
+    <section id="resultado" class="sec sec-blush" aria-labelledby="h-resultado">
+      <div class="container">
+        <p class="sec-kicker">01 · Qué resultado financia el presupuesto</p>
+        <h2 id="h-resultado" class="sec-h2">En anemia el Gobierno fijó una meta: reducirla a la mitad. En dengue, hoy solo anuncia insumos.</h2>
+        <p class="sec-lead">
+          Para que cada sol adicional tenga norte en Lima Metropolitana y el Callao —donde está el 71% de la nueva meta nacional—,
+          hace falta declarar qué resultado verificable se busca este verano y someter cada herramienta a la prueba de la realidad.
+        </p>
+
+        <div id="sec-resultado-body"></div>
+
+        <blockquote class="pull-quote">
+          «El debate no es si existe otra partida para camas: en campo, las enfermeras, técnicos y vehículos son los mismos. Antes de comprometer S/ 162 millones más en 2027, el país necesita elegir su resultado: salvar vidas este verano y construir vigilancia vectorial fina para el próximo.»
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 2. EDAD (Blanco · Lente Rojo 1) -->
     <section id="edad" class="sec sec-white" aria-labelledby="h-edad">
       <div class="container">
-        <p class="sec-kicker">01 · El riesgo por edad</p>
+        <p class="sec-kicker">02 · El riesgo por edad</p>
         <h2 id="h-edad" class="sec-h2">El dengue grave golpea a los mayores. La vacuna apunta al valle más bajo.</h2>
         <p class="sec-lead">
           Entre los 5 y 49 años, el riesgo de dengue grave es muy bajo y casi igual.
@@ -109,7 +129,7 @@
     <!-- 2. REGIONES (Crema/blush suave · Lente Rojo 2) -->
     <section id="regiones" class="sec sec-blush" aria-labelledby="h-regiones">
       <div class="container">
-        <p class="sec-kicker">02 · Territorios distintos</p>
+        <p class="sec-kicker">03 · Territorios distintos</p>
         <h2 id="h-regiones" class="sec-h2">No hay un solo dengue en el Perú: en la Selva es joven; en la Costa y Lima es adulto.</h2>
         <p class="sec-lead">
           Donde el dengue vive hace décadas, los adultos ya tienen defensas y enferman los escolares.
@@ -131,7 +151,7 @@
     <!-- 3. CRITERIOS (Blanco · Lente Azul 1) -->
     <section id="criterios" class="sec sec-white" aria-labelledby="h-criterios">
       <div class="container">
-        <p class="sec-kicker">03 · Quién recibe la vacuna</p>
+        <p class="sec-kicker">04 · Quién recibe la vacuna</p>
         <h2 id="h-criterios" class="sec-h2">La regla técnica apunta a unos distritos. La campaña priorizó otros.</h2>
         <p class="sec-lead">
           El informe técnico con el que se eligieron los distritos no es público. Al revisar los datos oficiales,
@@ -145,7 +165,7 @@
     <!-- 4. HISTORIA (Blush suave · Línea de tiempo y dosis adquiridas) -->
     <section id="historia" class="sec sec-blush" aria-labelledby="h-historia">
       <div class="container">
-        <p class="sec-kicker">04 · Cronología de decisiones y compras</p>
+        <p class="sec-kicker">05 · Cronología de decisiones y compras</p>
         <h2 id="h-historia" class="sec-h2">De 16 a 497 distritos en dos años: las decisiones fueron más rápido que las entregas.</h2>
         <p class="sec-lead">
           En dos años la vacuna pasó de un piloto en 16 distritos a anunciarse en 497 —
@@ -159,7 +179,7 @@
     <!-- 5. DOS DOSIS (Blanco · Lente Azul 2) -->
     <section id="dos-dosis" class="sec sec-white" aria-labelledby="h-dosis">
       <div class="container">
-        <p class="sec-kicker">05 · El esquema completo y el almacén</p>
+        <p class="sec-kicker">06 · El esquema completo y el almacén</p>
         <h2 id="h-dosis" class="sec-h2">La primera dosis avanza. La segunda casi no llega — y el stock se diluye.</h2>
         <p class="sec-lead">
           Esta vacuna requiere dos dosis separadas por tres meses. Abrir más puntos sin guardar la segunda dosis
@@ -177,7 +197,7 @@
     <!-- 6. EL ESTADO (Blush suave · De la foto al video: Ovitrampa → Zancudo → ROF MINSA) -->
     <section id="estado" class="sec sec-blush" aria-labelledby="h-estado">
       <div class="container">
-        <p class="sec-kicker">06 · De la foto al video · Cómo organizar al Estado</p>
+        <p class="sec-kicker">07 · De la foto al video · Cómo organizar al Estado</p>
         <h2 id="h-estado" class="sec-h2">Seguir los casos llega 4 semanas tarde. El radar empieza en la ovitrampa y el zancudo adulto.</h2>
         <p class="sec-lead">
           Los casos registrados son solo la punta del iceberg: 3 de cada 4 infecciones ni siquiera dan síntomas.
@@ -198,7 +218,7 @@
     <section id="que-hacer" class="sec-action" aria-labelledby="h-hacer">
       <div class="action-crimson">
         <div class="container">
-          <p class="hero-kicker">07 · Decisiones concretas</p>
+          <p class="hero-kicker">08 · Decisiones concretas</p>
           <h2 id="h-hacer" class="action-h2">
             El siguiente sol no debe diluirse en dosis sueltas.<br />
             <em class="gold-italic">Debe proteger donde está el riesgo.</em>
@@ -224,7 +244,7 @@
     <!-- 8. FUENTES (Blanco · Humildad epistémica y transparencia) -->
     <section id="fuentes" class="sec sec-white sec-fuentes" aria-labelledby="h-fuentes">
       <div class="container">
-        <p class="sec-kicker">08 · Método y transparencia</p>
+        <p class="sec-kicker">09 · Método y transparencia</p>
         <h2 id="h-fuentes" class="sec-h2">De dónde salen estos números</h2>
         <p class="sec-lead" id="fuentes-lead">
           Todos los gráficos usan datos abiertos del Ministerio de Salud (2020–2026), el tablero público de vacunación
@@ -246,6 +266,6 @@
     </section>
   </main>
 
-  <script src="js/evaluacion.js?v=20261223j"></script>
+  <script src="js/evaluacion.js?v=20261223k"></script>
 </body>
 </html>

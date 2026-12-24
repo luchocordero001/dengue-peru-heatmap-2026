@@ -94,7 +94,7 @@ a { color: inherit; }
 .hero {
   background: radial-gradient(circle at 18% 20%, #631426 0%, var(--burgundy) 55%, var(--burgundy-deep) 100%);
   color: #FFF8F5;
-  padding: 44px 0 54px;
+  padding: 30px 0 36px;
 }
 .hero-grid {
   display: grid;
@@ -168,9 +168,148 @@ a { color: inherit; }
   color: #FFFFFF;
 }
 .hero-qsub {
-  font-size: 12px;
-  line-height: 1.4;
-  color: rgba(255, 248, 245, 0.74);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 248, 245, 0.84);
+}
+.hero-qsub strong { color: #FFFFFF; }
+
+/* ── Sección 01 · Resultado y las dos apuestas estratégicas ────────────────── */
+.res-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.res-fact {
+  background: var(--white);
+  border: 1px solid var(--blush-border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 16px rgba(74, 14, 28, 0.04);
+}
+.res-fact-k {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.res-fact-val {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.12;
+  font-weight: 700;
+  color: var(--burgundy);
+  margin-bottom: 6px;
+}
+.res-fact-val.is-crimson { color: var(--crimson-bright); }
+.res-fact-val.is-gold { color: var(--gold-dark); }
+.res-fact-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-soft);
+}
+.res-fact-p strong { color: var(--ink); }
+
+.bets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.bet-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--blush-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bet-card.bet-hosp { border-top: 4px solid var(--crimson-bright); }
+.bet-card.bet-mort { border-top: 4px solid var(--teal); }
+.bet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bet-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.bet-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.bet-badge.is-warn { background: #FEE2E2; color: #991B1B; }
+.bet-badge.is-ok { background: var(--teal-soft); color: #115E59; }
+.bet-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.18;
+  font-weight: 700;
+  color: var(--ink);
+}
+.bet-sub {
+  margin: -6px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.bet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 2px;
+}
+.bet-item {
+  background: #FAF7F6;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+.bet-card.bet-mort .bet-item {
+  background: #F4FBF9;
+  border-color: #CBEBE5;
+}
+.bet-item-h {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.bet-item-p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.bet-item-p strong { color: var(--ink); }
+.bet-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.bet-foot strong { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .res-strip, .bets-grid { grid-template-columns: 1fr; }
 }
 .btn-gold {
   display: inline-flex;

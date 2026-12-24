@@ -203,6 +203,103 @@
   }
 
   /* =========================================================================
+     0B. RESULTADO — Presupuesto por Resultados: Anemia vs. Dengue y 2 apuestas
+     ========================================================================= */
+  function renderResultadoSection() {
+    const host = document.getElementById("sec-resultado-body");
+    if (!host) return;
+    host.innerHTML = `
+      <div class="res-strip" aria-label="Hechos presupuestales y aritméticos en Lima Metropolitana y Callao">
+        <article class="res-fact">
+          <div class="res-fact-k">Presupuesto aprobado · RM 1034</div>
+          <div class="res-fact-val is-crimson">«Sin producto»</div>
+          <p class="res-fact-p">
+            Los <strong>S/ 69.5 millones</strong> para vacunas entraron al presupuesto en la categoría 9002 (<em>3999999. Sin producto</em>): sin meta pública de hospitalizaciones ni muertes evitadas.
+          </p>
+        </article>
+        <article class="res-fact">
+          <div class="res-fact-k">Prueba del 31 de diciembre · 300 mil dosis</div>
+          <div class="res-fact-val is-gold">0 a 3 de 100</div>
+          <p class="res-fact-p">
+            Aplicar <strong>300 mil primeras dosis</strong> en Lima y Callao exigiría <strong>25× el ritmo actual</strong> (37,500 vs. 1,525/día) y evitaría como máximo <strong>0 a 3 de cada 100 hospitalizaciones</strong> (cerca de cero con serotipo 3).
+          </p>
+        </article>
+        <article class="res-fact">
+          <div class="res-fact-k">Decisión abierta · Compra 2027</div>
+          <div class="res-fact-val">S/ 162 millones</div>
+          <p class="res-fact-p">
+            Anunciados para 2.5 millones de dosis que llegarían <strong>después del verano</strong> (mayo–julio 2027). Aun con partidas aparte para camas, <strong>el personal en campo es el mismo</strong>.
+          </p>
+        </article>
+      </div>
+
+      <div class="bets-grid" aria-label="Las dos apuestas estratégicas posibles">
+        <article class="bet-card bet-hosp">
+          <div class="bet-head">
+            <span class="bet-tag">Apuesta A · Cortar contagios antes del pico</span>
+            <span class="bet-badge is-warn">Choca con dos muros este verano</span>
+          </div>
+          <h3 class="bet-title">Reducir a la mitad las hospitalizaciones</h3>
+          <p class="bet-sub">Exige bajar drásticamente los nuevos contagios antes de que el brote escale en cada distrito.</p>
+
+          <div class="bet-list">
+            <div class="bet-item">
+              <div class="bet-item-h">1. La vacuna (6–20 años) no mueve la aguja del verano</div>
+              <p class="bet-item-p">
+                En Lima Metropolitana y Callao hay <strong>2.34 millones</strong> de jóvenes de 6 a 20 años, que solo explican el <strong>32.4%</strong> de los casos con alarma o graves. Incluso con 300 mil primeras dosis antes de enero, la reducción total es <strong>0% a 2.8%</strong> —y <strong>~0%</strong> donde predomina el serotipo 3 (93–98% en SJL).
+              </p>
+            </div>
+            <div class="bet-item">
+              <div class="bet-item-h">2. Las «colas operativas» invisibles del control vectorial</div>
+              <p class="bet-item-p">
+                En una metrópoli de <strong>más de 3 millones de viviendas</strong>, <strong>no hay capacidad real para hacer un barrido censal casa por casa</strong> que revise criaderos, <strong>ni una fumigación universal</strong> (que exige al menos 3 ciclos cada 3–5 días sobre todo el polígono). Sin una red fija de trampas con los municipios, las brigadas llegan detrás de los casos, semanas tarde.
+              </p>
+            </div>
+          </div>
+
+          <div class="bet-foot">
+            <strong>Conclusión operativa:</strong> solo es viable para el próximo verano si hoy se instala vigilancia entomológica fina con municipios para focalizar dónde intervenir antes del brote.
+          </div>
+        </article>
+
+        <article class="bet-card bet-mort">
+          <div class="bet-head">
+            <span class="bet-tag">Apuesta B · Reconocer que estamos tarde</span>
+            <span class="bet-badge is-ok">Alcanzable este mismo verano</span>
+          </div>
+          <h3 class="bet-title">Reducir a la mitad las muertes esperadas</h3>
+          <p class="bet-sub">Si el brote ya arrancó, el reloj del 31 de diciembre debe ponerse en evitar que quien enferma muera.</p>
+
+          <div class="bet-list">
+            <div class="bet-item">
+              <div class="bet-item-h">1. Unidades de vigilancia clínica (UVICLIN) listas antes del 31 dic.</div>
+              <p class="bet-item-p">
+                No basta anunciar camas en papel: se necesitan <strong>unidades clínicas con enfermeras y médicos dedicados</strong> en los establecimientos I-3 y I-4 de los distritos de mayor carga, sin distraer ese personal en campañas masivas de bajo impacto inmediato.
+              </p>
+            </div>
+            <div class="bet-item">
+              <div class="bet-item-h">2. Triaje febril rápido, hidratación oportuna y cero AINEs</div>
+              <p class="bet-item-p">
+                Captar signos de alarma e iniciar hidratación protocolizada <strong>antes del choque</strong> es la palanca más costo-efectiva para cortar letalidad —junto con una campaña clara contra la automedicación con antiinflamatorios (AINEs/aspirina).
+              </p>
+            </div>
+            <div class="bet-item">
+              <div class="bet-item-h">3. Seguimiento nominal (24–48 h) a mayores de 60 y comórbidos</div>
+              <p class="bet-item-p">
+                En Lima, casi <strong>3 de cada 10 casos graves</strong> ocurren en mayores de 60 años (totalmente fuera de la vacuna). Cruzar la alerta con el padrón de hogares permite vigilar en casa a los adultos mayores febriles antes de que se descompensen.
+              </p>
+            </div>
+          </div>
+
+          <div class="bet-foot">
+            <strong>Conclusión operativa:</strong> esta sí es una meta verificable para enero–abril —medible cada semana por letalidad en mayores de 60 y tiempo hasta hidratación.
+          </div>
+        </article>
+      </div>
+    `;
+  }
+
+  /* =========================================================================
      1. EDAD — Curva en J P(Grave|notificado) + 4 grupos + Alarma+Grave (U)
      ========================================================================= */
   function renderEdadSection(D) {
@@ -1745,6 +1842,7 @@
         <summary>¿Qué significa cada dato y bitácora de decisiones (dic. 2026)?</summary>
         <div class="acc-body">
           <p><strong>Nota metodológica:</strong> las probabilidades por edad usan como denominador los <strong>casos notificados</strong> al CDC (2020–2025, n = 719,962). Como 75–90% de las infecciones son asintomáticas, el riesgo por infección real es mucho menor, pero el salto relativo de <strong>4× a 20×</strong> en mayores de 60–80 años es consistente con la mortalidad observada.</p>
+          <p><strong>Cálculo auditable de las 300 mil dosis en Lima Metropolitana y Callao (corte REUNIS 22/12/2026):</strong> población de 6 a 20 años en 50 distritos = 2,338,491 (2,066,695 Lima Metro + 271,796 Callao); meta REUNIS = 935,703 (71.2% de los 1,314,225 nacional); avance al 22 dic. = 40,597 D1 (1.74%) y 430 D2 (0.02%), ritmo 1,525 D1/día. Aplicar 300,000 D1 en 8 días exigiría 37,500/día (24.6× el ritmo actual) y añadiría 12.83% de cobertura en 6–20 años. Multiplicado por el peso de 6–20 años en casos con alarma/graves en Lima (32.4%, CDC: 2,914/8,993) y por la efectividad de 1 dosis: 0.0% frente a DENV-3 (Petri 2024), 1.6% con referencia Perú INS (39.6% sintomático) y 2.8% en el tope optimista Brasil DENV-1/2 (Ranzani 2025, 67.5% hospitalización) —es decir, <strong>0 a 3 de cada 100 hospitalizaciones</strong>. En la <strong>RM 1034-2026/MINSA (Anexo N.° 2, pág. 5)</strong>, los S/ 69,521,173 fueron cargados a la categoría presupuestal <em>9002. Asignaciones Presupuestarias que No Resultan en Productos</em>, producto <em>3999999. SIN PRODUCTO</em>, actividad <em>5000393</em>.</p>
           <ul class="log-list">${logs}</ul>
         </div>
       </details>
@@ -1805,7 +1903,7 @@
       "scroll",
       () => {
         if (window.scrollY < 260) {
-          links.forEach((l) => l.classList.toggle("active", l.dataset.sec === "edad"));
+          links.forEach((l) => l.classList.toggle("active", l.dataset.sec === "resultado"));
         }
       },
       { passive: true }
@@ -1827,6 +1925,7 @@
       }
 
       renderHeroCard(D);
+      renderResultadoSection();
       renderEdadSection(D);
       renderRegionesSection(D);
       renderCriteriosSection(D);
