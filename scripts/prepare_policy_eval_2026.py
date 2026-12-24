@@ -623,7 +623,8 @@ def main() -> int:
             {"id": "rm076", "label": "RM N.° 076-2026/MINSA (NTS 243)", "url": "https://www.gob.pe/institucion/minsa/normas-legales/7659019-076-2026-minsa"},
             {"id": "rm946", "label": "RM N.° 946-2026/MINSA", "url": "https://www.gob.pe/institucion/minsa/normas-legales/8756134-946-2026-minsa"},
             {"id": "rm1059", "label": "RM N.° 1059-2026/MINSA", "url": "https://cdn.www.gob.pe/uploads/document/file/11078627/8901446-resolucion-ministerial-n-1059-2026-minsa.pdf"},
-            {"id": "rm1034", "label": "RM N.° 1034-2026/MINSA (CENARES)", "url": "https://www.gob.pe/institucion/minsa/normas-legales"},
+            {"id": "rm1034", "label": "RM N.° 1034-2026/MINSA (20 nov. 2026) — S/ 69,521,173 vía OPS por 1,157,760 dosis", "url": "https://www.gob.pe/institucion/minsa/normas-legales/8855718-1034-2026-minsa"},
+            {"id": "presidencia1491017", "label": "Presidencia del Perú (21 dic. 2026) — Ofensiva S/ 990 M y 4.to lote anunciado de 2.5 M dosis (S/ 162 M)", "url": "https://www.gob.pe/institucion/presidencia/noticias/1491017-presidenta-fujimori-lanza-ofensiva-nacional-contra-el-dengue-con-mas-brigadas-fumigacion-y-8000-camas-de-vigilancia-clinica"},
         ],
     }
 
