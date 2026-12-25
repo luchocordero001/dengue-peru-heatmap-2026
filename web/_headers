@@ -9,6 +9,15 @@
 /
   Cache-Control: no-cache, must-revalidate
 
+/sinadef/
+  Cache-Control: no-cache, must-revalidate
+
+/sinadef/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/sinadef/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
 /data/*
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 

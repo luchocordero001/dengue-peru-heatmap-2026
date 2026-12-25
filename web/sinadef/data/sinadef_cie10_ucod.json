@@ -1,0 +1,529 @@
+{
+  "generated_for_window": "2026-12-01..2026-12-22 vs 2025-12-01..2025-12-22",
+  "benchmark_out_of_time_2026": {
+    "train_period": "2017-2025",
+    "test_period": "2026 (out-of-time)",
+    "test_mentions_total": 395967,
+    "dictionary_expressions": 30932,
+    "agent_expressions": 313,
+    "coverage_pct": 89.34,
+    "exact_4char_acc_on_covered_pct": 78.79,
+    "exact_3char_acc_on_covered_pct": 89.39,
+    "chapter_acc_on_covered_pct": 97.93,
+    "chapter_macro_f1": 0.8885
+  },
+  "dec2026_coding_recovery": {
+    "total_deaths_dec1_22_2026": 14475,
+    "total_deaths_dec1_22_2025": 10173,
+    "excess_deaths_dec1_22": 4302,
+    "uncoded_mentions_dec26": 6260,
+    "resolved_mentions_dec26": 5328,
+    "resolved_pct": 85.11,
+    "breakdown": {
+      "ALREADY_CODED": 31921,
+      "UNCODED_EMPIRICAL_CONSENSUS": 2917,
+      "UNCODED_UNRESOLVED": 932,
+      "UNCODED_AGENT_CIE10_OMS": 871,
+      "UNCODED_WHO_RULE": 1540
+    },
+    "raw_a_garbage_or_blank_2026": 9748,
+    "raw_a_garbage_pct": 67.3,
+    "ucod_garbage_or_blank_2026": 895,
+    "ucod_garbage_pct": 6.2,
+    "dengue_raw_a_2026": 111,
+    "dengue_ucod_2026": 434,
+    "dengue_recovered_by_ucod": 323,
+    "unresolved_unique_count": 866
+  },
+  "ucod_rules_applied_dec26": {
+    "PRINCIPIO_GENERAL": 10693,
+    "REGLA_B_TERMINAL_DESCARTADO": 1403,
+    "REGLA_1_SECUENCIA_PARTE_I": 642,
+    "SOLO_GARBAGE_TERMINAL": 601,
+    "REGLA_D_ESPECIFICIDAD_DENGUE": 434,
+    "REGLA_EXTERNA_VY": 373,
+    "SIN_CAUSA": 143,
+    "REGLA_3_PARTE_II_ESPECIFICA": 84,
+    "REGLA_B_RESCATE_PARTE_II": 63,
+    "REGLA_C_LIGADURA_HTA_IC": 26,
+    "REGLA_A_SENILIDAD": 13
+  },
+  "before_after_ucod_buckets": [
+    {
+      "bucket": "Neumonia / IRA / Virus resp.",
+      "raw_a_2025": 221,
+      "raw_a_2026": 439,
+      "raw_a_delta": 218,
+      "ucod_2025": 1363,
+      "ucod_2026": 2603,
+      "ucod_delta": 1240,
+      "ucod_pct_change": 91.0,
+      "share_excess_pct": 28.8
+    },
+    {
+      "bucket": "Cardiovascular / Cerebrovascular",
+      "raw_a_2025": 1386,
+      "raw_a_2026": 1890,
+      "raw_a_delta": 504,
+      "ucod_2025": 1985,
+      "ucod_2026": 2949,
+      "ucod_delta": 964,
+      "ucod_pct_change": 48.6,
+      "share_excess_pct": 22.4
+    },
+    {
+      "bucket": "Dengue (A97/A90/A91)",
+      "raw_a_2025": 0,
+      "raw_a_2026": 111,
+      "raw_a_delta": 111,
+      "ucod_2025": 2,
+      "ucod_2026": 434,
+      "ucod_delta": 432,
+      "ucod_pct_change": 21600.0,
+      "share_excess_pct": 10.0
+    },
+    {
+      "bucket": "Otras causas especificas",
+      "raw_a_2025": 314,
+      "raw_a_2026": 349,
+      "raw_a_delta": 35,
+      "ucod_2025": 1366,
+      "ucod_2026": 1768,
+      "ucod_delta": 402,
+      "ucod_pct_change": 29.4,
+      "share_excess_pct": 9.3
+    },
+    {
+      "bucket": "Respiratorio cronico (EPOC/Fibrosis)",
+      "raw_a_2025": 86,
+      "raw_a_2026": 132,
+      "raw_a_delta": 46,
+      "ucod_2025": 498,
+      "ucod_2026": 784,
+      "ucod_delta": 286,
+      "ucod_pct_change": 57.4,
+      "share_excess_pct": 6.6
+    },
+    {
+      "bucket": "Diabetes / Renal / Metabolico",
+      "raw_a_2025": 164,
+      "raw_a_2026": 207,
+      "raw_a_delta": 43,
+      "ucod_2025": 703,
+      "ucod_2026": 987,
+      "ucod_delta": 284,
+      "ucod_pct_change": 40.4,
+      "share_excess_pct": 6.6
+    },
+    {
+      "bucket": "Neoplasias / Cancer",
+      "raw_a_2025": 591,
+      "raw_a_2026": 584,
+      "raw_a_delta": -7,
+      "ucod_2025": 1996,
+      "ucod_2026": 2178,
+      "ucod_delta": 182,
+      "ucod_pct_change": 9.1,
+      "share_excess_pct": 4.2
+    },
+    {
+      "bucket": "Codigo basura / Terminal inespecifico",
+      "raw_a_2025": 4502,
+      "raw_a_2026": 6621,
+      "raw_a_delta": 2119,
+      "ucod_2025": 491,
+      "ucod_2026": 641,
+      "ucod_delta": 150,
+      "ucod_pct_change": 30.5,
+      "share_excess_pct": 3.5
+    },
+    {
+      "bucket": "Digestivo / Hepatico",
+      "raw_a_2025": 160,
+      "raw_a_2026": 206,
+      "raw_a_delta": 46,
+      "ucod_2025": 619,
+      "ucod_2026": 761,
+      "ucod_delta": 142,
+      "ucod_pct_change": 22.9,
+      "share_excess_pct": 3.3
+    },
+    {
+      "bucket": "Sepsis / Shock septico (sin foco)",
+      "raw_a_2025": 999,
+      "raw_a_2026": 1351,
+      "raw_a_delta": 352,
+      "ucod_2025": 234,
+      "ucod_2026": 358,
+      "ucod_delta": 124,
+      "ucod_pct_change": 53.0,
+      "share_excess_pct": 2.9
+    },
+    {
+      "bucket": "Causas externas / violentas",
+      "raw_a_2025": 580,
+      "raw_a_2026": 633,
+      "raw_a_delta": 53,
+      "ucod_2025": 845,
+      "ucod_2026": 932,
+      "ucod_delta": 87,
+      "ucod_pct_change": 10.3,
+      "share_excess_pct": 2.0
+    },
+    {
+      "bucket": "Sin causa / vacio",
+      "raw_a_2025": 1170,
+      "raw_a_2026": 1952,
+      "raw_a_delta": 782,
+      "ucod_2025": 71,
+      "ucod_2026": 80,
+      "ucod_delta": 9,
+      "ucod_pct_change": 12.7,
+      "share_excess_pct": 0.2
+    }
+  ],
+  "top_ucod_cie3_deltas": [
+    {
+      "cie3": "J18",
+      "d25": 925,
+      "d26": 1814,
+      "delta": 889,
+      "pct": 96.1
+    },
+    {
+      "cie3": "I21",
+      "d25": 892,
+      "d26": 1641,
+      "delta": 749,
+      "pct": 84.0
+    },
+    {
+      "cie3": "A97",
+      "d25": 2,
+      "d26": 391,
+      "delta": 389,
+      "pct": 19450.0
+    },
+    {
+      "cie3": "J15",
+      "d25": 319,
+      "d26": 601,
+      "delta": 282,
+      "pct": 88.4
+    },
+    {
+      "cie3": "J84",
+      "d25": 424,
+      "d26": 652,
+      "delta": 228,
+      "pct": 53.8
+    },
+    {
+      "cie3": "E11",
+      "d25": 250,
+      "d26": 352,
+      "delta": 102,
+      "pct": 40.8
+    },
+    {
+      "cie3": "N18",
+      "d25": 269,
+      "d26": 367,
+      "delta": 98,
+      "pct": 36.4
+    },
+    {
+      "cie3": "N39",
+      "d25": 116,
+      "d26": 211,
+      "delta": 95,
+      "pct": 81.9
+    },
+    {
+      "cie3": "A41",
+      "d25": 189,
+      "d26": 278,
+      "delta": 89,
+      "pct": 47.1
+    },
+    {
+      "cie3": "K74",
+      "d25": 212,
+      "d26": 280,
+      "delta": 68,
+      "pct": 32.1
+    },
+    {
+      "cie3": "E14",
+      "d25": 101,
+      "d26": 168,
+      "delta": 67,
+      "pct": 66.3
+    },
+    {
+      "cie3": "I63",
+      "d25": 125,
+      "d26": 176,
+      "delta": 51,
+      "pct": 40.8
+    },
+    {
+      "cie3": "J96",
+      "d25": 153,
+      "d26": 202,
+      "delta": 49,
+      "pct": 32.0
+    },
+    {
+      "cie3": "G20",
+      "d25": 29,
+      "d26": 71,
+      "delta": 42,
+      "pct": 144.8
+    },
+    {
+      "cie3": "C18",
+      "d25": 108,
+      "d26": 145,
+      "delta": 37,
+      "pct": 34.3
+    },
+    {
+      "cie3": "I10",
+      "d25": 42,
+      "d26": 75,
+      "delta": 33,
+      "pct": 78.6
+    },
+    {
+      "cie3": "R99",
+      "d25": 37,
+      "d26": 70,
+      "delta": 33,
+      "pct": 89.2
+    },
+    {
+      "cie3": "I48",
+      "d25": 58,
+      "d26": 90,
+      "delta": 32,
+      "pct": 55.2
+    },
+    {
+      "cie3": "V89",
+      "d25": 49,
+      "d26": 79,
+      "delta": 30,
+      "pct": 61.2
+    },
+    {
+      "cie3": "R57",
+      "d25": 67,
+      "d26": 96,
+      "delta": 29,
+      "pct": 43.3
+    }
+  ],
+  "top_unresolved_residual_dec26": [
+    {
+      "norm_text": "XXX",
+      "count_dec26": 12,
+      "sample_chains": [
+        "A:XXX[] | B:XXX[] | C:XXX[] | D:EDEMA PULMONAR[] | E:[] | F:[]",
+        "A:XXX[] | B:XXX[] | C:XXX[] | D:EDEMA PULMONAR[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "XXXX",
+      "count_dec26": 9,
+      "sample_chains": [
+        "A:XXXX[] | B:XXXX[] | C:XXXX[] | D:TRAUMATISMO ENCEFALO CRANEANO[] | E:[] | F:[]",
+        "A:XXXX[] | B:XXXX[] | C:XXXX[] | D:TRAUMATISMO ENCEFALO CRANEANO[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "X-X-X-X-X-X",
+      "count_dec26": 3,
+      "sample_chains": [
+        "A:INSUFICIENCIA RESPIRATORIA AGUDA[J960] | B:X-X-X-X-X-X[] | C:TRANSTORNO HIDROELECTROLITICO[E878] | D:CANCER DE RECTO CON PROGRESION PULMONAR Y HEPATICO[C20X] | E:[] | F:[]",
+        "A:INSUFICIENCIA RESPIRATORIA AGUDA[J960] | B:X-X-X-X-X-X[] | C:X-X-X-X-X-X[] | D:EVENTO CEREBRO VASCULAR DE ARTERIA CEREBRAL MEDIA DERECHA MALIGNO[I639] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO",
+      "count_dec26": 3,
+      "sample_chains": [
+        "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "TRAUMATISMO TORACO ABDOMINAL",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:HEMORRAGIA INTERNA[] | B:TRAUMATISMO TORACO ABDOMINAL[] | C:01 HERIDA PERFORANTE TORACO ABDOMINAL ADEMAS DE 01 HERIDA PERFORANTE EN TORAX CON REINGRESO PERFORA[] | D:[] | E:[] | ",
+        "A:SHOCK HIPOVOLEMICO[] | B:LACERACION DE PULMON IZQUIERDO DE BAZO Y RINON IZQUIERDO[] | C:TRAUMATISMO TORACO ABDOMINAL[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "TRAUMATISMO CRANEO ENCEFALICO SEVERO ABIERTO",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:TRAUMATISMO CRANEO ENCEFALICO SEVERO ABIERTO[] | B:POLICONTUSO[] | C:[] | D:[] | E:[] | F:[]",
+        "A:TRAUMATISMO CRANEO ENCEFALICO SEVERO ABIERTO[] | B:TRAUMATISMO TORAXICO ABIERTO[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "PACIENTE FRAGIL",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:PACIENTE FRAGIL[] | B:FIBROSIS PULMONAR[] | C:GOLPE DE CALOR[] | D:[] | E:[] | F:PARO REPIRATORIO[]",
+        "A:NEUMONIA SEVERA[] | B:PACIENTE FRAGIL[] | C:[] | D:[] | E:[] | F:PARO RESPIRATORIO[]"
+      ]
+    },
+    {
+      "norm_text": "ORGANOS EN AVANZADO ESTADIO DE PUTREFACCION",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:ORGANOS EN AVANZADO ESTADIO DE PUTREFACCION[] | B:ORGANOS EN AVANZADO ESTADIO DE PUTREFACCION[] | C:EN ESTUDIO QUIMICO TOXICOLOGICO Y ANATOMO PATOLOGICO[] | D:[] | E:[] | F:[]",
+        "A:ORGANOS EN AVANZADO ESTADIO DE PUTREFACCION[] | B:ORGANOS EN AVANZADO ESTADIO DE PUTREFACCION[] | C:EN ESTUDIO QUIMICO TOXICOLOGICO Y ANATOMO PATOLOGICO[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "INSUFICIENCIA RESIRATORIA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:PARO CARDIORESPIRATORIO[] | B:FALLA MULTIORGANICA[] | C:INSUFICIENCIA RESIRATORIA[] | D:SENILIDAD[] | E:[] | F:[]",
+        "A:INSUFICIENCIA RESIRATORIA[] | B:NEUMONIA SEVERA[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "CARDIOPATIA HIPERTROFICA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:CARDIOPATIA HIPERTROFICA[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:CARDIOPATIA HIPERTROFICA[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "ATRICCION DE CABEZA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:LACERACION ENCEFALICA[] | B:ATRICCION DE CABEZA[] | C:POLITRAUMATIZADO POR SUCESO DE TRANSITO[] | D:[] | E:[] | F:[]",
+        "A:LACERACION ENCEFALICA[] | B:ATRICCION DE CABEZA[] | C:POLITRAUMATIZADO POR SUCESO DE TRANSITO[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "CONTUSION Y LACERACION ENCEFALICA CON FRACTURA CRANEAL",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:CONTUSION Y LACERACION ENCEFALICA CON FRACTURA CRANEAL[] | B:TRAUMATISMO CRANEO ENCEFALICO[] | C:[] | D:[] | E:[] | F:[]",
+        "A:CONTUSION Y LACERACION ENCEFALICA CON FRACTURA CRANEAL[] | B:TRAUMATISMO CRANEOENCEFALICO[] | C:SUCESO DE TRANSITO[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "POLITRAUMATIZADA POR SUCESO DE TRANSITO",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:SHOCK HIPOVOLEMICO Y NEUROGENICO[] | B:TRAUMATISMO CRANEO TORACO ABDOMINAL CERRADO[] | C:POLITRAUMATIZADA POR SUCESO DE TRANSITO[] | D:[] | E:[] | F:[]",
+        "A:CHOQUE TRAUMATICO[] | B:LESION TRAUMATICA AMPLIA EN PELVIS Y MIEMBRO INFERIOR IZQUIERDO[] | C:POLITRAUMATIZADA POR SUCESO DE TRANSITO[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "HIPOXIA CEREBRAL",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:ARRITMIA CARDIACA[] | B:HIPOXIA CEREBRAL[] | C:CARDIOPATIA CONGENITA PERSISTENCIA DEL CONDUCTO ARTERIOSO[] | D:[] | E:SINDROME DE DOWN[] | F:[]",
+        "A:HIPOXIA CEREBRAL[] | B:OBSTRUCCION DE VIAS AEREAS[] | C:ASFIXIA MECANICA POR COMPRESION EXTERNA DEL CUELLO[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "FALLA HEPATICA AGUDA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:SINDROME CONVULSIVO[] | B:FALLA HEPATICA AGUDA[] | C:DENGUE CON SHOCK[] | D:[] | E:[] | F:[]",
+        "A:SHOCK MIXTO[] | B:HEMORRAGIA DIGESTIVA ACTIVA[] | C:SEPSIS RESPIRATORIA[] | D:FALLA HEPATICA AGUDA[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "ANTICOAGULADO",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:INSUFICIENCIA CARDIACA CONGESTIVA - HIPERTENSION ARTERIAL[I110] | B:ANTICOAGULADO[] | C:PORTADOR DE MARCAPASO[] | D:INFARTO AGUDO DE MIOCARDIO[I219] | E:[] | F:[]",
+        "A:HIPOTENSION[I959] | B:SEPSIS[A419] | C:ENFERMEDAD DIARREICA AGUDA[A099] | D:[] | E:ANTICOAGULADO[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "TRAUMA CEFALICO",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:HEMORRAGIA Y CONTUSION ENCEFALICA[] | B:TRAUMA CEFALICO[] | C:[] | D:[] | E:[] | F:[]",
+        "A:TRAUMA CEFALICO[] | B:SUCESO DE TRANSITO[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "LACERACION CARDIACA POR PAF",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:TRAUMATISMO TORACICO ABIERTO POR PAF[] | B:LACERACION CARDIACA POR PAF[] | C:[] | D:[] | E:[] | F:[]",
+        "A:LACERACION CARDIACA POR PAF[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "INSUFICIENCIA CEREBRAL",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:INSUFICIENCIA CEREBRAL[] | B:INFARTO CEREBRAL[] | C:HIPERTROFIA PROSTATICA[] | D:[] | E:[] | F:[]",
+        "A:INSUFICIENCIA CEREBRAL[] | B:ENFERMEDAD DE PARKINSON[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "NO PRECISABLE POR AVANZADO ESTADO DE PUTREFACCION",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:NO PRECISABLE POR AVANZADO ESTADO DE PUTREFACCION[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:NO PRECISABLE POR AVANZADO ESTADO DE PUTREFACCION[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "MACROSCOPICAMENTE IMPRECISABLE POR EL AVANZADO ESTADO DE PUTREFACCION",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:MACROSCOPICAMENTE IMPRECISABLE POR EL AVANZADO ESTADO DE PUTREFACCION[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:MACROSCOPICAMENTE IMPRECISABLE POR EL AVANZADO ESTADO DE PUTREFACCION[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "CANCER OSEO CIE 10 C 41",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:CANCER OSEO CIE 10 C 41[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:CANCER OSEO CIE 10 C 41[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "ESTADO POST QUIRURGICO",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:DANO ORGANICO MULTIPLE[] | B:ESTADO POST QUIRURGICO[] | C:[] | D:[] | E:[] | F:[]",
+        "A:ESTADO POST QUIRURGICO[] | B:HEMORRAGIA MASIVA EXTERNA[] | C:LACERACION DE ARTERIA POPLITEA DERECHA CON FRACTURA DE TIBIA Y PERONE DERECHA[] | D:TRAUMATISMO CORPORAL MULTIPLE[] |"
+      ]
+    },
+    {
+      "norm_text": "NEUMOPATIA AGUDA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:NEUMOPATIA AGUDA[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:EDEMA Y HEMORRAGIA PULMONAR[] | B:NEUMOPATIA AGUDA[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "SECUELA DE ENFERMEDAD CEREBROVASCULAR",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:INSUFICIENCIA RESPIRATORIA AGUDA[] | B:DEMENCIA[] | C:SECUELA DE ENFERMEDAD CEREBROVASCULAR[] | D:DESHIDRATACION SEVERA[] | E:[] | F:[]",
+        "A:INSUFICIENCIA RESPIRATORIA AGUDA[] | B:HIPERTENSION ARTERIAL[] | C:SECUELA DE ENFERMEDAD CEREBROVASCULAR[] | D:DESHIDRATACION SEVERA[] | E:INSUFICIENCIA VASCULAR PERIFERICA[] | F"
+      ]
+    }
+  ]
+}

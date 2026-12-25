@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Abierto de Exceso de Fallecidos · SINADEF Perú 2026</title>
+  <meta name="description" content="Monitor abierto de exceso de mortalidad en el Perú (SINADEF REUNIS + Tipología PCM + Codificador CIE-10 OMS Vol. 2 + Open-Meteo + WHO/OPS FluNet): ¿qué explica el estallido de diciembre 2026?" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_PE" />
+  <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/" />
+  <meta property="og:title" content="Monitor Abierto de Exceso de Fallecidos · SINADEF Perú 2026" />
+  <meta property="og:description" content="Anomalía de mortalidad de diciembre 2026 en el Perú: calor nocturno El Niño Costero (45.8%), Dengue, ola Influenza B+A (FluNet), auditoría forense y causas reales CIE-10." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23240711'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F5B349'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css?v=20261225k" />
+</head>
+<body>
+  <!-- Barra superior compacta con 5 pestañas + badge Open Source -->
+  <header class="top-bar">
+    <div class="container top-bar-inner">
+      <a href="#monitor" class="brand" data-tab-jump="monitor">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SINADEF · Perú 2026</span>
+      </a>
+      <nav class="top-nav" role="tablist" aria-label="Pestañas del monitor">
+        <button type="button" class="tnav-link active" role="tab" data-main-tab="monitor">Monitor en vivo</button>
+        <button type="button" class="tnav-link" role="tab" data-main-tab="estallido">¿Qué explica diciembre?</button>
+        <button type="button" class="tnav-link" role="tab" data-main-tab="causas">Causas (CIE-10)</button>
+        <button type="button" class="tnav-link" role="tab" data-main-tab="auditoria">Auditoría de datos</button>
+        <button type="button" class="tnav-link" role="tab" data-main-tab="vigilancia">Vigilancia y Open Source</button>
+      </nav>
+      <div class="top-right">
+        <span class="top-meta" id="top-meta">REUNIS…</span>
+        <a href="../evaluacion.html" class="gh-pill" title="Volver a Evaluación y Mapa de Dengue">← Dengue</a>
+        <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="gh-pill" title="Repositorio público Open Source en GitHub">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: MONITOR EN VIVO (MÁXIMO ESPACIO PARA GRÁFICO + FILTROS)    -->
+    <!-- ===================================================================== -->
+    <div id="tab-monitor" class="tab-panel active">
+      <section id="lienzo" class="canvas-hero" aria-label="Lienzo principal de exceso de fallecidos">
+        <div class="container">
+          <div class="canvas-strip">
+            <h1 class="canvas-h1">Monitor de Exceso de Fallecidos <em class="canvas-sub-accent">· SINADEF Perú 2026</em></h1>
+            <div class="canvas-kpis-inline" id="hero-kpis"></div>
+          </div>
+
+          <div id="sec-anomalias-body">
+            <div class="loading-box">Cargando lienzo interactivo SINADEF + Tipología PCM…</div>
+          </div>
+
+          <!-- Links rápidos para profundizar sin recargar la primera pantalla -->
+          <div class="deep-strip" aria-label="Profundizar en el análisis">
+            <button type="button" class="deep-link" data-tab-jump="estallido">
+              <span class="deep-k">Explicación ciudadana + evidencia</span>
+              <span class="deep-t">¿Qué explica el estallido de diciembre? →</span>
+              <span class="deep-s">Calor El Niño (46%), Dengue y ola Influenza B+A</span>
+            </button>
+            <button type="button" class="deep-link" data-tab-jump="causas">
+              <span class="deep-k">Codificación OMS CIE-10 Vol. 2</span>
+              <span class="deep-t">Causas reales de muerte (501k defunciones) →</span>
+              <span class="deep-s">Curvas UCOD por región, Lima+Callao y 17 ciudades</span>
+            </button>
+            <button type="button" class="deep-link" data-tab-jump="auditoria">
+              <span class="deep-k">Transparencia y calidad</span>
+              <span class="deep-t">¿Cómo auditamos SINADEF día a día? →</span>
+              <span class="deep-s">Rezago urbano-rural, llave entity_key y mutaciones</span>
+            </button>
+            <button type="button" class="deep-link" data-tab-jump="vigilancia">
+              <span class="deep-k">Salud pública + Open Source</span>
+              <span class="deep-t">¿Por qué un detector de exceso en el Perú? →</span>
+              <span class="deep-s">Protocolo de alertas, BigQuery SCD-2 y GitHub MIT</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exploración territorial profunda debajo del lienzo (accesible al bajar) -->
+      <section id="matriz" class="sec sec-white" aria-labelledby="h-mat">
+        <div class="container">
+          <p class="sec-kicker">Exploración territorial · Cruce Región (26) × Grupo de edad y Lugar</p>
+          <h2 id="h-mat" class="sec-h2">Matriz de exceso de mortalidad (últimas 12 semanas completas).</h2>
+          <p class="sec-lead">
+            Haz clic en cualquier celda para abrir esa curva exacta en el lienzo superior.
+          </p>
+          <div id="sec-matriz-body"></div>
+        </div>
+      </section>
+
+      <section id="pcm" class="sec sec-blush" aria-labelledby="h-pcm">
+        <div class="container">
+          <p class="sec-kicker">Tipología de Distritos PCM · RVM N.° 001-2025-PCM/DVGT (1,891 distritos)</p>
+          <h2 id="h-pcm" class="sec-h2">De la metrópoli (A0) al rural disperso (B3): distinto exceso y distinto rezago.</h2>
+          <p class="sec-lead">
+            Puente automatizado RENIEC → INEI → PCM (`99.34%` de emparejamiento). Toca cualquier tipología para inspeccionar su curva por lugar.
+          </p>
+          <div id="sec-pcm-body"></div>
+        </div>
+      </section>
+
+      <section id="distritos" class="sec sec-white" aria-labelledby="h-dist">
+        <div class="container">
+          <p class="sec-kicker">Radar distrital · Top 30 distritos</p>
+          <h2 id="h-dist" class="sec-h2">Los 30 distritos con mayor exceso de mortalidad en las últimas 12 semanas.</h2>
+          <p class="sec-lead" id="dist-lead">
+            Comparación de defunciones observadas frente a las mismas semanas ISO de 2024–2025.
+          </p>
+          <div id="sec-distritos-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: ¿QUÉ EXPLICA EL ESTALLIDO DE DICIEMBRE? (CIUDADANA + MET.) -->
+    <!-- ===================================================================== -->
+    <div id="tab-estallido" class="tab-panel">
+      <section class="sec sec-blush" style="padding-top:26px;">
+        <div class="container">
+          <div id="sec-estallido-body">
+            <div class="loading-box">Cargando narrativa ciudadana y pruebas de atribución…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: CAUSAS DE MUERTE Y CODIFICACIÓN CIE-10 (OMS VOL. 2 UCOD)   -->
+    <!-- ===================================================================== -->
+    <div id="tab-causas" class="tab-panel">
+      <section class="sec sec-blush" style="padding-top:26px;">
+        <div class="container">
+          <div id="sec-causas-body">
+            <div class="loading-box">Cargando motor de codificación CIE-10 y curvas UCOD 2024–2026…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: CÓMO AUDITAMOS LOS DATOS                                   -->
+    <!-- ===================================================================== -->
+    <div id="tab-auditoria" class="tab-panel">
+      <section class="sec sec-white" style="padding-top:26px;">
+        <div class="container">
+          <p class="sec-kicker">Transparencia metodológica · Auditoría forense continua</p>
+          <h2 class="sec-h2">Antes de interpretar una curva, auditamos el dato: rezagos, renumeraciones, quiebre 2023 y mutaciones.</h2>
+          <p class="sec-lead">
+            Los datos administrativos de mortalidad no son estáticos: cambian cada mañana. Aquí mostramos exactamente qué revisamos en cada corte diario de REUNIS y qué hallazgos obligaron a rediseñar la ingeniería de datos.
+          </p>
+          <div id="sec-auditoria-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 5: POR QUÉ UN DETECTOR DE EXCESO + ARQUITECTURA OPEN SOURCE   -->
+    <!-- ===================================================================== -->
+    <div id="tab-vigilancia" class="tab-panel">
+      <section class="sec sec-white" style="padding-top:26px;">
+        <div class="container" id="sec-vigilancia-essay"></div>
+      </section>
+      <section id="bigquery" class="sec sec-dark">
+        <div class="container">
+          <p class="hero-kicker" style="margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#F5B349;">Proyecto Open Source · Licencia MIT · Reproducible en 5 minutos</p>
+          <h2 class="sec-h2 sec-h2-light">Arquitectura abierta: ingesta diaria REUNIS, BigQuery SCD-2 (<code>entity_key</code>) y motor UCOD.</h2>
+          <p class="sec-lead sec-lead-light">
+            Todo el código, las reglas de codificación CIE-10, las consultas SQL de BigQuery y la automatización diaria son públicos para que equipos regionales, periodistas, academia y el propio Estado puedan auditarlos y reutilizarlos.
+          </p>
+          <div id="sec-bigquery-body"></div>
+          <footer class="ed-footer">
+            <span>Proyecto Open Source (MIT) · Fuentes abiertas: MINSA REUNIS (SINADEF), PCM (RVM 001-2025), Open-Meteo y WHO/OPS FluNet</span>
+            <span id="footer-cut">—</span>
+          </footer>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/app.js?v=20261225k"></script>
+</body>
+</html>
