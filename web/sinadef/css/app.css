@@ -241,7 +241,7 @@ h3 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
   border-radius: var(--radius);
   background: var(--white);
   display: grid;
-  grid-template-columns: 1.15fr 1.65fr;
+  grid-template-columns: 1.15fr 1.45fr;
   gap: 22px;
   padding: 18px 22px;
   margin-bottom: 18px;
@@ -282,25 +282,39 @@ h3 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
 }
 .hero-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
 }
 .kpi {
   min-width: 0;
   border-left: 1px solid var(--line);
-  padding: 2px 14px;
+  padding: 2px 15px;
 }
-.kpi span { display: block; color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.kpi span { display: block; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .kpi strong {
   display: block;
-  font-size: clamp(21px, 2.2vw, 31px);
+  font-size: clamp(22px, 2.3vw, 31px);
   letter-spacing: -0.9px;
-  line-height: 1.28;
+  line-height: 1.24;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--ink);
 }
-.kpi small { font-size: 11.5px; color: var(--muted); }
+.kpi small { display: block; font-size: 11.2px; color: var(--muted); line-height: 1.38; margin-top: 2px; }
+.prov-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--amberbg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
 .kpi.red strong, .text-red { color: var(--red); }
 .kpi.teal strong, .text-teal { color: var(--teal); }
 .kpi.amber strong, .text-amber { color: var(--amber); }
@@ -586,6 +600,8 @@ h3 { font-size: 15.5px; font-weight: 700; color: var(--ink); }
 .key i.excess { height: 9px; background: #c36660; }
 .key i.band { height: 9px; background: #cde4e0; }
 .key i.dot-red { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.key i.dot-amber { width: 8px; height: 8px; border-radius: 50%; background: #d97706; }
+.key i.prov-sw { height: 9px; background: rgba(217, 119, 6, 0.25); border: 1px solid rgba(217, 119, 6, 0.45); }
 
 /* Contrib & 12-week Heatmap inside chart area */
 .contrib { display: grid; gap: 8px; padding: 6px 0 8px; }
@@ -1083,8 +1099,9 @@ footer {
   .navlinks { margin-left: 0; overflow-x: auto; width: 100%; }
   .navlinks button { padding: 10px 8px; }
   .nav-right { border-left: 0; padding-left: 0; margin-left: auto; }
-  .hero-kpis { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
+  .hero-kpis { grid-template-columns: 1fr; gap: 12px; }
+  .kpi { border-left: 0; padding-left: 0; border-top: 1px solid var(--line-soft); padding-top: 10px; }
+  .kpi:first-child { border-top: 0; padding-top: 0; }
   .dashboard { display: flex; flex-direction: column; }
   .chart-panel { order: -1; width: 100%; }
   .radar { width: 100%; }

@@ -179,15 +179,8 @@
     }
 
     const obsOnly = raw.filter((d) => !d.fc && d.obs != null);
-    let data;
-    if (mode === "curve") {
-      if (opts.period === 52) data = raw.slice(Math.max(0, obsOnly.length - 52));
-      else if (opts.period === 12) data = raw.slice(Math.max(0, obsOnly.length - 12));
-      else data = raw;
-    } else {
-      const k = opts.period === 12 ? 12 : opts.period === 52 ? 52 : obsOnly.length;
-      data = obsOnly.slice(Math.max(0, obsOnly.length - k));
-    }
+    const k = opts.period === 12 ? 12 : opts.period === 52 ? 52 : obsOnly.length;
+    const data = obsOnly.slice(Math.max(0, obsOnly.length - k));
 
     if (!data.length) {
       hostEl.innerHTML = `<div class="loading-box">Sin datos suficientes</div>`;
@@ -270,19 +263,14 @@
       const loPts = plotted.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.lo95).toFixed(1)}`).reverse();
       const bandPath = `M ${hiPts.join(" L ")} L ${loPts.join(" L ")} Z`;
 
-      const firstFcIdx = plotted.findIndex((d) => d.fc);
       const firstLagIdx = plotted.findIndex((d) => d.lag);
-      const fcRect =
-        firstFcIdx >= 0
-          ? `<rect x="${xAt(firstFcIdx).toFixed(1)}" y="${pt}" width="${(W - pr - xAt(firstFcIdx)).toFixed(1)}" height="${ch}" fill="#1d4ed8" opacity="0.05" />`
-          : "";
       const lagRect =
-        firstLagIdx >= 0 && firstFcIdx > firstLagIdx
-          ? `<rect x="${xAt(firstLagIdx).toFixed(1)}" y="${pt}" width="${(xAt(firstFcIdx) - xAt(firstLagIdx)).toFixed(1)}" height="${ch}" fill="#d97706" opacity="0.09" />`
+        firstLagIdx >= 0
+          ? `<rect x="${xAt(firstLagIdx).toFixed(1)}" y="${pt}" width="${(W - pr - xAt(firstLagIdx)).toFixed(1)}" height="${ch}" fill="#d97706" opacity="0.13" />`
           : "";
 
       // Red excess shading for recent weeks where obs > exp
-      const lastObsIdx = firstFcIdx >= 0 ? firstFcIdx - 1 : plotted.length - 1;
+      const lastObsIdx = plotted.length - 1;
       const shadeStart = Math.max(0, lastObsIdx - 11);
       let excessShade = "";
       if (lastObsIdx > shadeStart) {
@@ -296,38 +284,34 @@
           }
         }
         if (topP.length > 1) {
-          excessShade = `<path d="M ${topP.join(" L ")} L ${botP.reverse().join(" L ")} Z" fill="rgba(184, 63, 64, 0.16)" />`;
+          excessShade = `<path d="M ${topP.join(" L ")} L ${botP.reverse().join(" L ")} Z" fill="rgba(185, 28, 28, 0.15)" />`;
         }
       }
 
-      const expHist = plotted.filter((d) => !d.fc).map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.exp).toFixed(1)}`);
-      const expFc = plotted
-        .map((d, i) => (d.fc || i === firstFcIdx - 1 ? `${xAt(i).toFixed(1)},${yAt(d.exp).toFixed(1)}` : null))
-        .filter(Boolean);
+      const expHist = plotted.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.exp).toFixed(1)}`);
       const obsPts = plotted
         .map((d, i) => (d.obs != null ? `${xAt(i).toFixed(1)},${yAt(d.obs).toFixed(1)}` : null))
         .filter(Boolean);
 
       const anomDots = plotted
         .map((d, i) => {
-          if (d.fc || d.obs == null) return "";
+          if (d.obs == null) return "";
           if (d.flag === "ANOMALIA_99") {
-            return `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.obs).toFixed(1)}" r="3.5" fill="#b83f40" stroke="#fff" stroke-width="1" />`;
+            return `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.obs).toFixed(1)}" r="3.5" fill="#b91c1c" stroke="#fff" stroke-width="1" />`;
           }
           if (d.flag === "ALERTA_95") {
-            return `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.obs).toFixed(1)}" r="2.9" fill="#d97706" stroke="#fff" stroke-width="0.9" />`;
+            return `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(d.obs).toFixed(1)}" r="3.0" fill="#d97706" stroke="#fff" stroke-width="0.9" />`;
           }
           return "";
         })
         .join("");
 
       bodySvg = `
-        ${lagRect}${fcRect}
-        <path d="${bandPath}" fill="#177b75" opacity="0.15" />
+        ${lagRect}
+        <path d="${bandPath}" fill="#0f766e" opacity="0.15" />
         ${excessShade}
-        <polyline fill="none" stroke="#177b75" stroke-width="1.9" points="${expHist.join(" ")}" />
-        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.0" stroke-dasharray="5,3" points="${expFc.join(" ")}" />
-        <polyline fill="none" stroke="#152c38" stroke-width="2.1" stroke-linejoin="round" points="${obsPts.join(" ")}" />
+        <polyline fill="none" stroke="#0f766e" stroke-width="1.9" points="${expHist.join(" ")}" />
+        <polyline fill="none" stroke="#1c1917" stroke-width="2.1" stroke-linejoin="round" points="${obsPts.join(" ")}" />
         ${anomDots}`;
     } else if (mode === "weekly") {
       const y0 = yAt(0);
@@ -383,23 +367,25 @@
       const valY = mode === "curve" ? (d.obs ?? d.exp) : mode === "weekly" ? (d.exc ?? 0) : (d.cum ?? 0);
       const cy = yAt(valY);
 
+      const dotColor =
+        d.flag === "ANOMALIA_99" ? "#b91c1c" : d.flag === "ALERTA_95" ? "#d97706" : "#0f766e";
       hl.setAttribute("x1", cx.toFixed(1));
       hl.setAttribute("x2", cx.toFixed(1));
       hl.setAttribute("opacity", "0.85");
       dot.setAttribute("cx", cx.toFixed(1));
       dot.setAttribute("cy", cy.toFixed(1));
+      dot.setAttribute("fill", dotColor);
       dot.setAttribute("opacity", "1");
 
-      const statusTxt = d.fc
-        ? `<strong style="color:#93c5fd">Proyección (forecast)</strong>`
-        : d.flag === "ANOMALIA_99"
+      const statusTxt =
+        d.flag === "ANOMALIA_99"
           ? `<strong style="color:#fca5a5">Anomalía ≥99% (Z = ${d.z})</strong>`
           : d.flag === "ALERTA_95"
             ? `<strong style="color:#fde68a">Alerta 95% (Z = ${d.z})</strong>`
             : `<span style="color:#8dd7c5">Dentro de rango (Z = ${d.z})</span>`;
 
       tip.innerHTML = `
-        <div style="font-weight:800;margin-bottom:2px;">SE ${d.iw} · ${d.iy} (${fmtDateShort(d.w)})</div>
+        <div style="font-weight:800;margin-bottom:2px;">SE ${d.iw} · ${d.iy} (${fmtDateShort(d.w)})${d.lag ? ' <span style="color:#fde68a;font-weight:700;">· provisional</span>' : ""}</div>
         <div style="margin-bottom:4px;">${statusTxt}</div>
         <div>Observado: <strong>${d.obs == null ? "—" : fmtInt(d.obs)}</strong> · Esperado: <strong>${fmtInt(d.exp)}</strong></div>
         ${d.exc != null ? `<div>Exceso semanal: <strong>${fmtSigned(d.exc)}</strong> (${fmtPct(d.ps, 1)})</div>` : ""}
@@ -424,64 +410,67 @@
   function renderHeroAndStatus(AUDIT, AN) {
     const ov = AUDIT.overview;
     const nat = AN.national.postcovid_24_25.summary.ALL;
+    const lw = nat.last_week;
+    const surge = nat.surge_start;
     const r12 = nat.recent_12w;
     const ytd = nat.ytd_2026;
-    const sm = statusMeta(r12.z_window);
+    const sm = statusMeta(Math.max(lw?.z_window ?? 0, r12.z_window));
     const cutYear = (ov.max_fecha || "2026").slice(0, 4);
 
     document.getElementById("top-meta").textContent = `REUNIS · ${fmtDateShort(ov.max_fecha)}`;
     document.getElementById("footer-cut").textContent =
-      `Monitor de Mortalidad en el Perú · Corte SINADEF/REUNIS ${fmtDateShort(ov.max_fecha)} · Última semana completa ${fmtDateShort(AN.meta.last_complete_sunday)}`;
+      `Monitor de Mortalidad en el Perú · Actualizado al ${fmtDateShort(ov.max_fecha)} · Última semana completa ${fmtDateShort(AN.meta.last_complete_sunday)} (provisional)`;
 
     document.getElementById("heading-status").innerHTML = `
-      <span class="pill is-live"><i class="dot"></i> Actualización diaria · ${fmtDateLong(ov.max_fecha)}</span>
-      <span class="pill">Rezago: ${ov.publication_lag_days} día · ${AUDIT.daily_log[0]?.pct_ubigeo_matched_peru || 99.3}% PCM</span>`;
+      <span class="pill is-live"><i class="dot"></i> Actualizado: ${fmtDateLong(ov.max_fecha)}</span>
+      <span class="pill is-amber">Última semana (al ${fmtDateShort(AN.meta.last_complete_sunday)}): provisional</span>`;
 
-    // Auto-generate dynamic epidemiological reading from live data
-    const topAnom = AN.by_region.filter((r) => r.summary.ALL.recent_12w.z_window >= 2.58).slice(0, 5);
+    // Auto-generate dynamic epidemiological reading leading with onset + latest week
+    const topAnom = [...AN.by_region]
+      .filter((r) => r.summary.ALL.recent_12w.z_window >= 2.58)
+      .sort((a, b) => b.summary.ALL.recent_12w.p_score_pct - a.summary.ALL.recent_12w.p_score_pct)
+      .slice(0, 5);
     const topNames = topAnom.map((r) => titleCaseTerr(r.region)).join(", ");
 
     let headline, leadText;
-    if (r12.z_window >= 2.58) {
-      headline = "La mortalidad en el Perú se encuentra significativamente por encima de lo esperado.";
-      leadText = `En las últimas 12 semanas completas se registraron <strong>${fmtSigned(r12.excess)}</strong> defunciones adicionales (${fmtPct(r12.p_score_pct, 1)} · Z = ${r12.z_window}). ${topNames ? `Las mayores desviaciones estadísticas se concentran en <strong>${esc(topNames)}</strong>.` : ""}`;
+    if (lw && lw.z_window >= 2.58) {
+      headline = `En las últimas 12 semanas murieron ${fmtInt(r12.excess)} personas más de lo esperado.`;
+      const onsetTxt = surge
+        ? `El alza comenzó el <strong>${fmtDateShort(surge.week_start)}</strong> (SE ${surge.iso_week}, ${surge.consecutive_weeks} semanas seguidas) y continúa: `
+        : "";
+      leadText = `${onsetTxt}en la última semana completa (al ${fmtDateShort(lw.week_end)}, <em>provisional</em>) el exceso fue de <strong>${fmtPct(lw.p_score_pct, 1)}</strong> (${fmtInt(lw.observed)} frente a ${fmtInt(lw.expected)} esperadas). ${topNames ? `Mayores alzas en <strong>${esc(topNames)}</strong>.` : ""} La causa está en investigación.`;
     } else if (r12.z_window >= 1.96) {
       headline = "La mortalidad en el Perú muestra señales de alerta por encima del patrón esperado.";
-      leadText = `En las últimas 12 semanas se observan <strong>${fmtSigned(r12.excess)}</strong> defunciones adicionales (${fmtPct(r12.p_score_pct, 1)} · Z = ${r12.z_window}). ${topNames ? `Requieren seguimiento: <strong>${esc(topNames)}</strong>.` : ""}`;
+      leadText = `En las últimas 12 semanas se registraron <strong>${fmtSigned(r12.excess)}</strong> defunciones adicionales (entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}). La causa está en investigación.`;
     } else {
       headline = "La mortalidad nacional se mantiene dentro del rango estadístico esperado.";
-      leadText = `En las últimas 12 semanas se registraron ${fmtInt(r12.observed)} defunciones frente a ${fmtInt(r12.expected)} esperadas (${fmtPct(r12.p_score_pct, 1)} · Z = ${r12.z_window}). Se mantiene vigilancia rutinaria por territorio y edad.`;
+      leadText = `En la última semana completa (al ${fmtDateShort(AN.meta.last_complete_sunday)}, provisional) se registraron ${fmtInt(lw?.observed ?? r12.observed)} defunciones frente a ${fmtInt(lw?.expected ?? r12.expected)} esperadas.`;
     }
 
     const hero = document.getElementById("hero-national");
     hero.className = `hero ${sm.state}`;
     hero.innerHTML = `
       <div>
-        <div class="signal"><i class="dot"></i> Situación epidemiológica nacional · Últimas 12 semanas</div>
+        <div class="signal"><i class="dot"></i> Situación epidemiológica nacional</div>
         <h2>${headline}</h2>
         <p class="hero-lead">${leadText}</p>
         <p class="hero-caveat">La detección de una anomalía no implica que se haya establecido su causa.</p>
       </div>
       <div class="hero-kpis">
-        <div class="kpi">
-          <span>Observadas · 12 sem.</span>
-          <strong>${fmtInt(r12.observed)}</strong>
-          <small>Defunciones completas</small>
-        </div>
-        <div class="kpi">
-          <span>Esperadas · 12 sem.</span>
-          <strong>${fmtInt(r12.expected)}</strong>
-          <small>Línea base 2024–2025</small>
+        <div class="kpi ${lw && lw.z_window >= 1.96 ? "red" : "teal"}">
+          <span>Última semana <em class="prov-tag">provisional</em></span>
+          <strong>${lw ? fmtPct(lw.p_score_pct, 1) : "—"}</strong>
+          <small>${lw ? `${fmtSigned(lw.excess)} (entre ${fmtSigned(lw.excess_lo95)} y ${fmtSigned(lw.excess_hi95)}) · SE ${lw.iso_week}` : ""}</small>
         </div>
         <div class="kpi ${r12.z_window >= 1.96 ? "red" : "teal"}">
-          <span>Exceso · 12 sem.</span>
+          <span>Últimas 12 semanas</span>
           <strong>${fmtSigned(r12.excess)}</strong>
-          <small>${fmtPct(r12.p_score_pct, 1)} · Z = ${r12.z_window}</small>
+          <small>${fmtPct(r12.p_score_pct, 1)} · entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}</small>
         </div>
         <div class="kpi ${ytd.excess > 0 ? "red" : "teal"}">
-          <span>Exceso · ${cutYear}</span>
+          <span>Año ${cutYear}</span>
           <strong>${fmtSigned(ytd.excess)}</strong>
-          <small>${fmtPct(ytd.p_score_pct, 1)} acumulado anual</small>
+          <small>${fmtPct(ytd.p_score_pct, 1)} · entre ${fmtSigned(ytd.excess_lo95)} y ${fmtSigned(ytd.excess_hi95)}</small>
         </div>
       </div>`;
   }
@@ -588,9 +577,9 @@
             </div>`).join("")}
         </div>`;
     } else if (isCoveredByDecAttribution) {
-      // SCENARIO 1: Active anomaly + attribution evidence available — dynamically ranked by territory!
+      // SCENARIO 1: Active anomaly + attribution evidence under investigation — dynamically ranked by territory
       scenario = 1;
-      caseBadge = `<span class="pill is-red">${esc(ctx.label)} · Anomalía activa con hipótesis contrastadas</span>`;
+      caseBadge = `<span class="pill is-amber">${esc(ctx.label)} · Anomalía activa · hipótesis en investigación</span>`;
 
       const isDengueLead =
         regName === "LAMBAYEQUE" ||
@@ -829,14 +818,14 @@
       </div>
       <div class="quality">
         <div>
-          <span>Corte oficial REUNIS</span>
+          <span>Actualización del archivo REUNIS</span>
           <b>${fmtDateShort(ov.max_fecha)}</b>
-          <small>${fmtInt(ov.total_rows)} registros históricos</small>
+          <small>Publicado ${ov.publication_lag_days} día tras la última fecha</small>
         </div>
         <div>
-          <span>Rezago de publicación / registro</span>
-          <b>${ov.publication_lag_days} día · 2.0d</b>
-          <small>Corte 1d · mediana de carga 2.0d</small>
+          <span>Rezago real de registro</span>
+          <b>Mediana 2.0 días</b>
+          <small>Última semana provisional · mayor en rural B3</small>
         </div>
         <div>
           <span>Emparejamiento territorial PCM</span>
@@ -875,10 +864,11 @@
     };
     const regionsWithNat = [natObj, ...AN.by_region];
 
-    let tab = "reg"; // reg | pcm | diris | lima43 | age | sex
+    let tab = "reg"; // reg | pcm | diris | lima43 (Edad & Sexo live exclusively under chart!)
     let selKey = "PERÚ NACIONAL";
-    let sortBy = "z"; // z | excess | pct | name
-    let chartMode = "curve"; // curve | weekly | cum | heat | contrib
+    let sortBy = "pct"; // pct (default matches bars!) | excess | z | name
+    let chartMode = "curve"; // curve | weekly (cum/heat/contrib moved to Explorar!)
+    let explorarView = "contrib"; // contrib | heat | cum
     let period = 156; // 156 | 52 | 12 | 2019
     let lugar = "ALL"; // ALL | EESS | DOM
     let crossAge = "ALL"; // ALL | 0-5 .. 80+
@@ -1004,6 +994,7 @@
           selKey = row.dataset.pickReg;
           chartMode = "curve";
           draw();
+          OBS.activateTab?.("detectar");
         })
       );
     }
@@ -1014,9 +1005,12 @@
       const startIdx = Math.max(0, endIdx - 12);
       const wkLabels = ax24.slice(startIdx, endIdx).map((a) => `S${a[2]}`);
 
-      const rows = [natObj, ...AN.by_region.slice(0, 10)];
+      const rows = [
+        natObj,
+        ...[...AN.by_region].sort((a, b) => b.summary.ALL.recent_12w.p_score_pct - a.summary.ALL.recent_12w.p_score_pct).slice(0, 10),
+      ];
       const html = `
-        <div class="heat-note">Exceso relativo semanal real (P-score %) en las últimas 12 semanas completas. Haz clic en cualquier fila para abrir su curva.</div>
+        <div class="heat-note">Exceso relativo semanal real (P-score %) en las últimas 12 semanas completas (las últimas 2 semanas son provisionales). Haz clic en cualquier fila para abrir su curva en Detectar.</div>
         <div class="heat-wrap"><div class="heat">
           <div class="heat-row">
             <span style="font-weight:700;color:var(--muted);">Territorio</span>
@@ -1034,14 +1028,14 @@
                     let bg, fg;
                     if (p >= 5) {
                       const t = Math.min(1, p / 110);
-                      bg = `rgba(184, 63, 64, ${(0.14 + 0.78 * t).toFixed(2)})`;
+                      bg = `rgba(185, 28, 28, ${(0.14 + 0.78 * t).toFixed(2)})`;
                       fg = t > 0.55 ? "#ffffff" : "#5e2122";
                     } else if (p <= -5) {
                       bg = "#dff2ee";
                       fg = "#105a55";
                     } else {
-                      bg = "#f1f5f6";
-                      fg = "#61717a";
+                      bg = "#f5eff0";
+                      fg = "#78716c";
                     }
                     return `<span class="heat-cell" title="${esc(titleCaseTerr(r.region))} · ${wkLabels[j]}: ${fmtInt(obs)} obs vs ${fmtInt(exp)} esp (${fmtPct(p, 1)})" style="background:${bg};color:${fg};">${p >= 0 ? "+" : ""}${Math.round(p)}%</span>`;
                   })
@@ -1051,13 +1045,14 @@
             .join("")}
         </div></div>`;
       targetEl.innerHTML = html;
-      legendEl.innerHTML = `<span>Intensidad de rojo proporcional al exceso porcentual semanal sobre el esperado Serfling/Farrington.</span>`;
+      legendEl.innerHTML = `<span>Intensidad proporcional al exceso porcentual semanal sobre la línea base armónica (2024–2025).</span>`;
       targetEl.querySelectorAll("[data-pick-reg]").forEach((row) =>
         row.addEventListener("click", () => {
           tab = "reg";
           selKey = row.dataset.pickReg;
           chartMode = "curve";
           draw();
+          OBS.activateTab?.("detectar");
         })
       );
     }
@@ -1116,10 +1111,11 @@
       }
 
       const r12 = summ.recent_12w;
-      const fc = summ.forecast_12w;
+      const lw = summ.last_week;
       const sEess = baseObj.summary.EESS.recent_12w;
       const sDom = baseObj.summary.DOM.recent_12w;
-      const sm = statusMeta(r12.z_window);
+      const sm = statusMeta(Math.max(lw?.z_window ?? 0, r12.z_window));
+      const isPlainNational = isNat && activeAge === "ALL" && activeSex === "ALL" && activeLugar === "ALL";
 
       // Update shared observatory context so bottom dynamic block + other tabs stay in sync!
       OBS.selectedContext = {
@@ -1141,19 +1137,17 @@
 
       host.innerHTML = `
         <div class="dashboard">
-          <!-- IZQUIERDA: RADAR EPIDEMIOLÓGICO -->
+          <!-- IZQUIERDA: RADAR TERRITORIAL (SIN FILTROS DUPLICADOS) -->
           <aside class="panel radar">
             <div class="panel-head">
-              <h2>Radar epidemiológico</h2>
-              <p class="sub">Anomalías · últimas 12 semanas completas</p>
+              <h2>Radar territorial</h2>
+              <p class="sub">Desviación en últimas 12 semanas completas</p>
             </div>
             <div class="dim-tabs" role="tablist">
               <button type="button" class="${tab === "reg" ? "active" : ""}" data-tab="reg">Regiones</button>
               <button type="button" class="${tab === "pcm" ? "active" : ""}" data-tab="pcm">Urbanidad</button>
               <button type="button" class="${tab === "diris" ? "active" : ""}" data-tab="diris">DIRIS</button>
               <button type="button" class="${tab === "lima43" ? "active" : ""}" data-tab="lima43">Lima 43</button>
-              <button type="button" class="${tab === "age" ? "active" : ""}" data-tab="age">Edades</button>
-              ${AN.by_sex?.length ? `<button type="button" class="${tab === "sex" ? "active" : ""}" data-tab="sex">Sexo</button>` : ""}
             </div>
 
             ${tab === "reg" || tab === "lima43" ? `
@@ -1174,9 +1168,9 @@
             <label class="sort">
               <span>Ordenar</span>
               <select id="anom-sort">
-                <option value="z" ${sortBy === "z" ? "selected" : ""}>Significancia (Z-score)</option>
+                <option value="pct" ${sortBy === "pct" ? "selected" : ""}>Intensidad (% exceso)</option>
                 <option value="excess" ${sortBy === "excess" ? "selected" : ""}>Magnitud (Exceso absoluto)</option>
-                <option value="pct" ${sortBy === "pct" ? "selected" : ""}>Intensidad (Exceso %)</option>
+                <option value="z" ${sortBy === "z" ? "selected" : ""}>Significancia estadística (Z)</option>
                 <option value="name" ${sortBy === "name" ? "selected" : ""}>Alfabético</option>
               </select>
             </label>
@@ -1185,6 +1179,7 @@
               ${list
                 .map((x) => {
                   const sc = x.obj.summary[activeLugar].recent_12w;
+                  const xLw = x.obj.summary[activeLugar].last_week;
                   const isAct = x.key === activeItem.key;
                   const barCls = sc.z_window >= 2.58 ? "" : sc.z_window >= 1.96 ? "is-amber" : "is-teal";
                   const pctColor = sc.z_window >= 2.58 ? "var(--red)" : sc.z_window >= 1.96 ? "var(--amber)" : "var(--teal)";
@@ -1195,18 +1190,18 @@
                       <span class="r-pct" style="color:${pctColor};">${fmtPct(sc.p_score_pct, 1)}</span>
                     </span>
                     <span class="r-bottom">
-                      <span>${fmtSigned(sc.excess)} defunciones${x.subTag ? ` · ${esc(x.subTag)}` : ""}</span>
-                      <span>Z = ${sc.z_window}</span>
+                      <span>${fmtSigned(sc.excess)} en 12 sem.${x.subTag ? ` · ${esc(x.subTag)}` : ""}</span>
+                      <span>${xLw ? `Últ. sem.: ${fmtPct(xLw.p_score_pct, 0)}` : ""}</span>
                     </span>
                     <span class="r-bar ${barCls}"><span style="width:${barW.toFixed(1)}%"></span></span>
                   </button>`;
                 })
                 .join("")}
             </div>
-            <div class="radar-note">Perú nacional permanece fijo arriba en Regiones. Haz clic en cualquier territorio para actualizar curvas e hipótesis.</div>
+            <div class="radar-note">Las barras muestran el porcentaje de exceso en 12 semanas. Haz clic en un territorio para ver su evolución.</div>
           </aside>
 
-          <!-- DERECHA: EVOLUCIÓN DE LA MORTALIDAD (5 VISTAS EN VIVO) -->
+          <!-- DERECHA: EVOLUCIÓN DE LA MORTALIDAD (2 VISTAS LIMPIAS) -->
           <section class="panel chart-panel">
             <div class="panel-head">
               <div>
@@ -1214,105 +1209,137 @@
                   <h2>${esc(displayTitle)}</h2>
                   <span class="alert-label ${sm.cls}">${sm.label}</span>
                 </div>
-                <div class="chart-summary">${fmtInt(r12.observed)} observadas · ${fmtInt(r12.expected)} esperadas · Z = ${r12.z_window} (últimas 12 sem.)</div>
+                <div class="chart-summary">
+                  ${lw ? `Última semana (SE ${lw.iso_week}, <em>provisional</em>): <strong>${fmtInt(lw.observed)}</strong> observadas vs. ${fmtInt(lw.expected)} esperadas (${fmtPct(lw.p_score_pct, 1)})` : `${fmtInt(r12.observed)} observadas vs. ${fmtInt(r12.expected)} esperadas (12 sem.)`}
+                </div>
               </div>
+              ${!isPlainNational ? `
               <div class="chart-kpis">
                 <div><strong style="color:${r12.z_window >= 1.96 ? "var(--red)" : "var(--teal)"};">${fmtSigned(r12.excess)}</strong>Exceso · 12 sem.</div>
-                <div><strong style="color:${r12.z_window >= 1.96 ? "var(--red)" : "var(--teal)"};">${fmtPct(r12.p_score_pct, 1)}</strong>Variación</div>
+                <div><strong style="color:${r12.z_window >= 1.96 ? "var(--red)" : "var(--teal)"};">${fmtPct(r12.p_score_pct, 1)}</strong>Sobre esperado</div>
+              </div>` : ""}
+            </div>
+
+            <div class="chart-toolbar" style="padding-top:2px;border-bottom:1px solid var(--line);margin:0 18px 10px;padding-left:0;padding-right:0;">
+              <div class="mode-tabs" style="margin:0;border:0;padding:0;" role="group" aria-label="Tipo de visualización">
+                <button type="button" class="${chartMode === "curve" ? "active" : ""}" data-mode="curve">Observado / esperado</button>
+                <button type="button" class="${chartMode === "weekly" ? "active" : ""}" data-mode="weekly">Exceso semanal</button>
               </div>
-            </div>
-
-            <div class="mode-tabs" role="group" aria-label="Tipo de visualización">
-              <button type="button" class="${chartMode === "curve" ? "active" : ""}" data-mode="curve">Observado / esperado</button>
-              <button type="button" class="${chartMode === "weekly" ? "active" : ""}" data-mode="weekly">Exceso semanal</button>
-              <button type="button" class="${chartMode === "cum" ? "active" : ""}" data-mode="cum">Exceso acumulado</button>
-              <button type="button" class="${chartMode === "heat" ? "active" : ""}" data-mode="heat">Mapa de calor</button>
-              <button type="button" class="${chartMode === "contrib" ? "active" : ""}" data-mode="contrib">Contribución territorial</button>
-            </div>
-
-            ${["curve", "weekly", "cum"].includes(chartMode) ? `
-            <div class="chart-toolbar">
               <div class="seg" aria-label="Ventana temporal">
                 <button type="button" class="${period === 156 ? "active" : ""}" data-period="156">3 años</button>
                 <button type="button" class="${period === 52 ? "active" : ""}" data-period="52">1 año</button>
                 <button type="button" class="${period === 12 ? "active" : ""}" data-period="12">12 semanas</button>
-                ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–27 (COVID)</button>` : ""}
+                ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–26 (COVID)</button>` : ""}
               </div>
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <span class="disagg-lbl">Lugar:</span>
-                ${["ALL", "EESS", "DOM"]
-                  .map((lk) => `<button type="button" class="mini-pill is-teal ${activeLugar === lk && activeAge === "ALL" && activeSex === "ALL" ? "active" : ""}" data-lg="${lk}">${LUGAR_LABELS[lk]}</button>`)
-                  .join("")}
-              </div>
-            </div>` : ""}
+            </div>
 
             <div class="chart-area" id="anom-chart-host"></div>
             <div class="legend" id="anom-chart-legend"></div>
 
-            ${["curve", "weekly", "cum"].includes(chartMode) ? `
+            <!-- ÚNICO LUGAR DE DESAGREGACIÓN: EDAD · SEXO · LUGAR · CAUSA -->
             <div class="disagg-row">
-              <span class="disagg-lbl">Desagregar por:</span>
+              <span class="disagg-lbl">Edad:</span>
               ${supportsCrossAge ? `
-                <button type="button" class="mini-pill ${activeAge === "ALL" && activeSex === "ALL" ? "active" : ""}" data-ca="ALL">Todas las edades</button>
-                ${AGE_LIST.map((g) => `<button type="button" class="mini-pill ${activeAge === g ? "active" : ""}" data-ca="${g}">${g} a.</button>`).join("")}
-              ` : ""}
+                <button type="button" class="mini-pill ${activeAge === "ALL" && activeSex === "ALL" && activeLugar === "ALL" ? "active" : ""}" data-ca="ALL">Todas</button>
+                ${AGE_LIST.map((g) => `<button type="button" class="mini-pill ${activeAge === g ? "active" : ""}" data-ca="${g}">${g}</button>`).join("")}
+              ` : `<span style="font-size:11.5px;color:var(--muted);">Disponible por región/DIRIS</span>`}
               ${supportsCrossSex ? `
-                <span style="color:var(--line);margin:0 2px;">|</span>
+                <span style="color:var(--line);margin:0 3px;">|</span>
+                <span class="disagg-lbl">Sexo:</span>
                 ${SEX_LIST.map((sx) => `<button type="button" class="mini-pill ${activeSex === sx.key ? "active" : ""}" data-cs="${sx.key}">${sx.label}</button>`).join("")}
               ` : ""}
-              <span style="color:var(--line);margin:0 2px;">|</span>
+              <span style="color:var(--line);margin:0 3px;">|</span>
+              <span class="disagg-lbl">Lugar:</span>
+              ${["ALL", "EESS", "DOM"]
+                .map((lk) => `<button type="button" class="mini-pill is-teal ${activeLugar === lk && activeAge === "ALL" && activeSex === "ALL" ? "active" : ""}" data-lg="${lk}">${LUGAR_LABELS[lk]}</button>`)
+                .join("")}
+              <span style="color:var(--line);margin:0 3px;">|</span>
               <button type="button" class="mini-pill is-link" id="btn-jump-cause">Causas CIE-10 →</button>
-            </div>` : ""}
+            </div>
 
             <div class="insights">
               <div class="mini">
+                <span>Última semana completa <em class="prov-tag">provisional</em></span>
+                <b style="color:${lw && lw.z_window >= 1.96 ? "var(--red)" : "var(--teal)"};">${lw ? fmtPct(lw.p_score_pct, 1) : "—"}</b>
+                <small>${lw ? `${fmtSigned(lw.excess)} (entre ${fmtSigned(lw.excess_lo95)} y ${fmtSigned(lw.excess_hi95)}) · SE ${lw.iso_week}` : ""}</small>
+              </div>
+              <div class="mini">
                 <span>Establecimientos de salud · 12 sem.</span>
                 <b style="color:var(--teal);">${fmtPct(sEess.p_score_pct, 1)}</b>
-                <small>${fmtSigned(sEess.excess)} defunciones · Z = ${sEess.z_window}</small>
+                <small>${fmtSigned(sEess.excess)} defunciones (IC 95%: ${fmtSigned(sEess.excess_lo95)} a ${fmtSigned(sEess.excess_hi95)})</small>
               </div>
               <div class="mini">
                 <span>Domicilios · 12 sem.</span>
                 <b style="color:var(--amber);">${fmtPct(sDom.p_score_pct, 1)}</b>
-                <small>${fmtSigned(sDom.excess)} defunciones · Z = ${sDom.z_window}</small>
-              </div>
-              <div class="mini">
-                <span>Proyección próximas 12 sem.</span>
-                <b style="color:var(--cobalt);">${fmtInt(fc.expected_total)}</b>
-                <small>IC 95%: ${fmtInt(fc.pi95_lo_total)}–${fmtInt(fc.pi95_hi_total)}</small>
+                <small>${fmtSigned(sDom.excess)} defunciones (IC 95%: ${fmtSigned(sDom.excess_lo95)} a ${fmtSigned(sDom.excess_hi95)})</small>
               </div>
             </div>
 
             <div class="chart-footer">
-              <span>Modelo Serfling/Farrington Quasi-Poisson · línea base 2024–2025 · semanas completas hasta ${fmtDateShort(AN.meta.last_complete_sunday)}</span>
-              <button type="button" class="btn primary" id="btn-investigate-signal">Investigar esta señal ↓</button>
+              <span>Línea esperada: regresión Quasi-Poisson armónica (tipo Serfling, base 2024–2025). Alertas: bandas predictivas 95% y 99% con sobredispersión.</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn" data-tab-jump="explorar">Mapa de calor y contribución →</button>
+                <button type="button" class="btn primary" id="btn-investigate-signal">Investigar señal ↓</button>
+              </div>
             </div>
           </section>
         </div>`;
 
-      // Render active chart mode
+      // Render active chart mode (curve | weekly)
       const chartHost = document.getElementById("anom-chart-host");
       const legHost = document.getElementById("anom-chart-legend");
-      if (chartMode === "contrib") {
-        renderContribMode(chartHost, legHost);
-      } else if (chartMode === "heat") {
-        renderHeatMode(chartHost, legHost);
-      } else {
-        renderObservatoryChart(chartHost, hydratedSeries, {
-          mode: chartMode,
-          period: period === 2019 ? 156 : period,
-          zeroBase: isNat && period === 2019,
-        });
-        legHost.innerHTML =
-          chartMode === "curve"
-            ? `<span class="key"><i></i> Observado</span>
-               <span class="key"><i class="exp"></i> Esperado (base 2024–25)</span>
-               <span class="key"><i class="band"></i> Banda predictiva 95%</span>
-               <span class="key"><i class="fc"></i> Forecast 12 sem.</span>
-               <span class="key"><i class="dot-red"></i> Anomalía ≥99%</span>`
-            : chartMode === "weekly"
-              ? `<span class="key"><i class="excess"></i> Exceso semanal sobre esperado</span>
-                 <span class="key"><i class="exp"></i> Bajo lo esperado</span>`
-              : `<span class="key"><i class="excess"></i> Exceso acumulado en la ventana seleccionada</span>`;
+      renderObservatoryChart(chartHost, hydratedSeries, {
+        mode: chartMode,
+        period: period === 2019 ? 156 : period,
+        zeroBase: isNat && period === 2019,
+      });
+      legHost.innerHTML =
+        chartMode === "curve"
+          ? `<span class="key"><i></i> Observado</span>
+             <span class="key"><i class="exp"></i> Esperado (base 2024–25)</span>
+             <span class="key"><i class="band"></i> Banda predictiva 95%</span>
+             <span class="key"><i class="dot-amber"></i> Alerta 95%</span>
+             <span class="key"><i class="dot-red"></i> Anomalía ≥99%</span>
+             <span class="key"><i class="prov-sw"></i> Semanas provisionales</span>`
+          : `<span class="key"><i class="excess"></i> Exceso semanal sobre esperado</span>
+             <span class="key"><i class="exp"></i> Bajo lo esperado</span>`;
+
+      // Render the 3 moved views inside Explorar (#sec-explorar-views)
+      const expViewsHost = document.getElementById("sec-explorar-views");
+      if (expViewsHost) {
+        expViewsHost.innerHTML = `
+          <div class="card">
+            <div class="ctrl-row">
+              <div>
+                <h3 class="chart-title">Vistas complementarias: contribución, mapa de calor y exceso acumulado</h3>
+                <p class="chart-sub">Herramientas de exploración territorial para ${esc(displayTitle)} y las 26 regiones. Haz clic en una región para volver a su curva.</p>
+              </div>
+              <div class="pill-group" role="tablist">
+                <button type="button" class="pill-btn ${explorarView === "contrib" ? "active" : ""}" data-exv="contrib">Contribución territorial</button>
+                <button type="button" class="pill-btn ${explorarView === "heat" ? "active" : ""}" data-exv="heat">Mapa de calor (12 sem.)</button>
+                <button type="button" class="pill-btn ${explorarView === "cum" ? "active" : ""}" data-exv="cum">Exceso acumulado</button>
+              </div>
+            </div>
+            <div id="explorar-view-body"></div>
+            <div class="legend" id="explorar-view-legend" style="padding:8px 0 0;"></div>
+          </div>`;
+
+        const evBody = document.getElementById("explorar-view-body");
+        const evLeg = document.getElementById("explorar-view-legend");
+        if (explorarView === "contrib") {
+          renderContribMode(evBody, evLeg);
+        } else if (explorarView === "heat") {
+          renderHeatMode(evBody, evLeg);
+        } else {
+          renderObservatoryChart(evBody, hydratedSeries, { mode: "cum", period: 52, width: 920, height: 255 });
+          evLeg.innerHTML = `<span class="key"><i class="excess"></i> Exceso acumulado en las últimas 52 semanas (${esc(displayTitle)})</span>`;
+        }
+        expViewsHost.querySelectorAll("[data-exv]").forEach((b) =>
+          b.addEventListener("click", () => {
+            explorarView = b.dataset.exv;
+            draw();
+          })
+        );
       }
 
       // Render Explorar matrix synced
@@ -2194,23 +2221,62 @@
   function renderMethodologyAccordion(AUDIT, AN) {
     const host = document.getElementById("sec-met-notes");
     if (!host) return;
+    const sens = AN.baseline_sensitivity || [];
+    const dlog = AUDIT.daily_log || [];
     host.innerHTML = `
       <div class="panel labeled">
         <details open>
-          <summary>Fuente de datos y actualización diaria (SINADEF / REUNIS)</summary>
-          <p>El observatorio ingesta los cortes diarios oficiales publicados por el MINSA en REUNIS (37 columnas, <code>${fmtInt(AUDIT.overview.total_rows)}</code> registros desde 2017, fecha máxima <code>${esc(AUDIT.overview.max_fecha)}</code>). Cada corte se archiva como partición inmutable en BigQuery (SCD-2) para medir rezagos reales y detectar registros que mutan o desaparecen.</p>
+          <summary>Modelo estadístico: línea esperada, alertas e intervalos de incertidumbre</summary>
+          <p><strong>Línea esperada:</strong> regresión <strong>Quasi-Poisson armónica (tipo Serfling)</strong> con 3 pares de Fourier (estacionalidad anual, semestral y cuatrimestral) entrenada en la base pospandemia estable <strong>2024–2025</strong> (excluyendo COVID 2020–2022 y el quiebre de registro DNIe de 2023). <strong>Umbrales de alerta:</strong> bandas predictivas Quasi-Poisson con sobredispersión de Pearson (<code>χ²/gl</code>) al <strong>95% (ámbar)</strong> y <strong>99% (rojo)</strong> — no se usa el algoritmo de Farrington. Todos los excesos reportan su <strong>intervalo predictivo al 95%</strong> (método delta sobre varianza Poisson + incertidumbre de parámetros).</p>
+        </details>
+        <details open>
+          <summary>Sensibilidad del exceso según la línea base elegida (2024–2025 vs. 2018–2019)</summary>
+          <p>Con solo dos años pospandemia (2024–2025) es razonable preguntar cuánto cambia el exceso con otras referencias. La tabla compara 4 especificaciones reales sobre la misma serie nacional: la <strong>última semana supera +41% a +63%</strong> bajo todas las bases ajustadas por cobertura, mientras que una tendencia lineal extrapolada desde 2024–25 absorbe el repunte pos-DNIe de 2024.</p>
+          ${sens.length ? `
+          <div class="tbl-wrap" style="margin-top:10px;">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th>Línea base / especificación</th>
+                  <th class="num">Últ. sem. (SE 51, prov.)</th>
+                  <th class="num">Últimas 12 sem. (IC 95%)</th>
+                  <th class="num">Año 2026</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sens.map((s) => `<tr>
+                  <td><strong>${esc(s.label)}</strong><div style="font-size:11px;color:var(--muted);">${esc(s.note)}</div></td>
+                  <td class="num"><strong>${fmtSigned(s.last_week.excess)}</strong> (${fmtPct(s.last_week.p_score_pct, 1)})</td>
+                  <td class="num"><strong>${fmtSigned(s.recent_12w.excess)}</strong> (${fmtPct(s.recent_12w.p_score_pct, 1)})<div style="font-size:11px;color:var(--muted);">entre ${fmtSigned(s.recent_12w.excess_lo95)} y ${fmtSigned(s.recent_12w.excess_hi95)}</div></td>
+                  <td class="num"><strong>${fmtSigned(s.ytd_2026.excess)}</strong> (${fmtPct(s.ytd_2026.p_score_pct, 1)})</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>` : ""}
         </details>
         <details>
-          <summary>Modelo estadístico de exceso y detección de anomalías</summary>
-          <p>Se estima la mortalidad semanal esperada con un modelo <strong>Serfling / Farrington Quasi-Poisson</strong> (3 armónicos de Fourier con corrección de sobredispersión de Pearson χ²/gl) entrenado sobre la línea base pospandemia estable <strong>2024–2025</strong> (excluyendo COVID 2020–2022 y el quiebre de registro DNIe de 2023). Un Z-score mide desviación estadística respecto al esperado; no equivale por sí solo a causalidad ni a la probabilidad de un evento sanitario.</p>
+          <summary>Registro visible de cambios entre cortes diarios REUNIS y semanas provisionales</summary>
+          <p>Las cifras del monitor pueden variar ligeramente entre cortes diarios (por ejemplo, el acumulado 2026 pasó de <code>+12,505</code> a <code>+12,496</code> al cerrarse el nuevo corte) porque SINADEF inserta defunciones con rezago y corrige registros históricos. Por ello distinguimos <strong>actualización del archivo (1 día)</strong> de <strong>rezago real de registro (mediana 2.0 días; hasta 13.4× mayor en rural B3)</strong> y marcamos las últimas 2 semanas como <strong>provisionales</strong>. Emparejamiento territorial PCM actual: <strong>${dlog[0]?.pct_ubigeo_matched_peru || 99.34}%</strong> (1,891 distritos).</p>
+          ${dlog.length ? `
+          <div class="tbl-wrap" style="margin-top:10px;">
+            <table class="data-tbl">
+              <thead><tr><th>Fecha de corte</th><th>Archivo fuente</th><th class="num">Registros</th><th>Fecha máx.</th><th class="num">% PCM</th><th class="num">% CIE-10 A</th></tr></thead>
+              <tbody>
+                ${dlog.slice(0, 8).map((l) => `<tr>
+                  <td><strong>${esc(l.snapshot_date)}</strong></td>
+                  <td><code>${esc(l.source_filename)}</code></td>
+                  <td class="num">${fmtInt(l.raw_row_count)}</td>
+                  <td>${esc(l.max_fecha_defuncion)}</td>
+                  <td class="num">${l.pct_ubigeo_matched_peru}%</td>
+                  <td class="num">${l.pct_cie10_a_valid}%</td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>` : ""}
         </details>
         <details>
-          <summary>Llave inmutable entity_key y control de calidad del registro</summary>
-          <p>Al comparar cortes consecutivos de REUNIS se comprobó que la columna <code>N</code> se renumera cada vez que se insertan defunciones extemporáneas (309,154 filas corridas en 24h). Por ello el pipeline identifica cada defunción mediante una huella inmutable <code>entity_key = SHA256(fecha|sexo|edad|ubigeo_dom|lugar) + '#' + rank</code>.</p>
-        </details>
-        <details>
-          <summary>Codificación de causas básicas (CIE-10 OMS Vol. 2) e interpretación causal</summary>
-          <p>La asignación de Causa Básica de Defunción (UCOD) normaliza siglas clínicas peruanas, resuelve menciones sin código CIE-10 (85.2% de recuperación) y aplica las reglas de selección del Volumen 2 de la OMS. Las hipótesis explicativas en el bloque dinámico se muestran solo cuando existe contraste empírico (control negativo, clima diario, vigilancia viral y UCOD); en brotes sin estudio cerrado, el monitor se limita a reportar las causas CIE-10 en ascenso.</p>
+          <summary>Llave inmutable entity_key y codificación CIE-10 OMS Vol. 2 (UCOD)</summary>
+          <p>Al comparar cortes consecutivos de REUNIS se comprobó que la columna <code>N</code> se renumera cada vez que se insertan defunciones extemporáneas (309,154 filas corridas en 24h). El pipeline usa la llave inmutable <code>entity_key = SHA256(fecha|sexo|edad|ubigeo_dom|lugar) + '#' + rank</code>. Para causas de muerte, el motor abierto normaliza siglas peruanas, recupera el 85.2% de menciones sin código y aplica reglas OMS Vol. 2 para seleccionar la Causa Básica (UCOD).</p>
         </details>
       </div>`;
   }
@@ -2426,7 +2492,7 @@
         <div class="bq-step"><div class="bq-num">Paso 01 · Captura diaria</div><h3 class="bq-h">REUNIS → BigQuery</h3><p class="bq-p">Descarga el ZIP oficial de <code>files.minsa.gob.pe</code> (37 cols, 1d rezago), calcula <code>entity_key</code> y carga la partición diaria en <code>raw_sinadef_snapshots</code>.</p></div>
         <div class="bq-step"><div class="bq-num">Paso 02 · Puente PCM</div><h3 class="bq-h">RENIEC → INEI → PCM</h3><p class="bq-p">Cruza los 6 dígitos RENIEC con los 1,891 distritos oficiales y separa <code>LIMA METROPOLITANA</code> (43 dist. / 4 DIRIS) de <code>LIMA PROVINCIAS</code>.</p></div>
         <div class="bq-step"><div class="bq-num">Paso 03 · MERGE SCD-2</div><h3 class="bq-h">Desaparecidos y rezagos</h3><p class="bq-p"><code>sinadef_consolidado</code> registra <code>NEW</code>, <code>DISAPPEARED</code>, <code>REAPPEARED</code> y <code>MUTATED</code> sin sobreescribir el histórico.</p></div>
-        <div class="bq-step"><div class="bq-num">Paso 04 · Observatorio</div><h3 class="bq-h">Alertas y Causa Básica</h3><p class="bq-p">Recalcula el modelo Serfling/Farrington y actualiza <code>sinadef_ucod_2024_2026</code> y los JSON del monitor público.</p></div>
+        <div class="bq-step"><div class="bq-num">Paso 04 · Observatorio</div><h3 class="bq-h">Alertas y Causa Básica</h3><p class="bq-p">Recalcula el modelo Quasi-Poisson armónico (tipo Serfling) y actualiza <code>sinadef_ucod_2024_2026</code> y los JSON del monitor público.</p></div>
       </div>
       <div class="grid-2">
         <div class="bq-step">
@@ -2515,7 +2581,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225o";
+    const v = "20261225p";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
