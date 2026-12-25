@@ -166,9 +166,9 @@
   /* ========================================================================= */
   function renderObservatoryChart(hostEl, series, opts = {}) {
     const mode = opts.mode || "curve"; // curve | weekly | cum
-    const W = opts.width || 760;
-    const H = opts.height || 232;
-    const pl = 54, pr = 16, pt = 16, pb = 30;
+    const W = opts.width || 780;
+    const H = opts.height || 206;
+    const pl = 52, pr = 14, pt = 12, pb = 26;
     const cw = W - pl - pr, ch = H - pt - pb;
 
     // Slice to requested window (excluding forecast for weekly/cum bars if needed)
@@ -412,6 +412,7 @@
     const nat = AN.national.postcovid_24_25.summary.ALL;
     const lw = nat.last_week;
     const surge = nat.surge_start;
+    const r4 = nat.recent_4w;
     const r12 = nat.recent_12w;
     const ytd = nat.ytd_2026;
     const sm = statusMeta(Math.max(lw?.z_window ?? 0, r12.z_window));
@@ -422,57 +423,55 @@
       `Monitor de Mortalidad en el Perú · Actualizado al ${fmtDateShort(ov.max_fecha)} · Última semana completa ${fmtDateShort(AN.meta.last_complete_sunday)} (provisional)`;
 
     document.getElementById("heading-status").innerHTML = `
-      <span class="pill is-live"><i class="dot"></i> Actualizado: ${fmtDateLong(ov.max_fecha)}</span>
-      <span class="pill is-amber">Última semana (al ${fmtDateShort(AN.meta.last_complete_sunday)}): provisional</span>`;
+      <span class="pill is-live"><i class="dot"></i> Actualizado: ${fmtDateShort(ov.max_fecha)}</span>
+      <span class="pill is-amber">Últ. sem. (${fmtDateShort(AN.meta.last_complete_sunday)}): provisional</span>`;
 
-    // Auto-generate dynamic epidemiological reading leading with onset + latest week
-    const topAnom = [...AN.by_region]
-      .filter((r) => (r.summary.ALL.last_week?.z_window ?? r.summary.ALL.recent_12w.z_window) >= 2.58)
-      .sort((a, b) => (b.summary.ALL.last_week?.p_score_pct ?? 0) - (a.summary.ALL.last_week?.p_score_pct ?? 0))
-      .slice(0, 5);
-    const topNames = topAnom.map((r) => titleCaseTerr(r.region)).join(", ");
-
-    let headline, leadText;
+    const onsetTxt = surge
+      ? `desde el ${fmtDateShort(surge.week_start)} (${surge.consecutive_weeks} sem.)`
+      : "en el período reciente";
+    let signalLbl, headline;
     if (lw && lw.z_window >= 2.58) {
-      headline = `En las últimas 12 semanas murieron ${fmtInt(r12.excess)} personas más de lo esperado.`;
-      const onsetTxt = surge
-        ? `Alza desde el <strong>${fmtDateShort(surge.week_start)}</strong> (SE ${surge.iso_week}, ${surge.consecutive_weeks} sem.): `
-        : "";
-      leadText = `${onsetTxt}última semana (al ${fmtDateShort(lw.week_end)}, <em>provisional</em>) <strong>${fmtPct(lw.p_score_pct, 1)}</strong> (${fmtInt(lw.observed)} vs. ${fmtInt(lw.expected)}). ${topNames ? `Mayores alzas: <strong>${esc(topNames)}</strong>.` : ""} Causa en investigación.`;
+      signalLbl = "Anomalía nacional activa";
+      headline = `Exceso significativo ${onsetTxt}`;
     } else if (r12.z_window >= 1.96) {
-      headline = "La mortalidad en el Perú muestra señales de alerta sobre lo esperado.";
-      leadText = `Últimas 12 semanas: <strong>${fmtSigned(r12.excess)}</strong> (entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}). La causa está en investigación.`;
+      signalLbl = "Alerta epidemiológica nacional";
+      headline = `Mortalidad por encima de lo esperado`;
     } else {
-      headline = "La mortalidad nacional se mantiene dentro del rango esperado.";
-      leadText = `Última semana (al ${fmtDateShort(AN.meta.last_complete_sunday)}, provisional): ${fmtInt(lw?.observed ?? r12.observed)} frente a ${fmtInt(lw?.expected ?? r12.expected)} esperadas.`;
+      signalLbl = "Situación nacional basal";
+      headline = `Mortalidad dentro del rango esperado`;
     }
 
     const hero = document.getElementById("hero-national");
     hero.className = `hero ${sm.state}`;
     hero.innerHTML = `
       <div>
-        <div class="signal"><i class="dot"></i> Situación epidemiológica nacional</div>
+        <div class="signal"><i class="dot"></i> ${signalLbl}</div>
         <h2>${headline}</h2>
-        <p class="hero-lead">${leadText}</p>
-        <p class="hero-caveat">La detección de una anomalía no implica que se haya establecido su causa.</p>
+        <p class="hero-caveat" title="La detección de una anomalía no implica que se haya establecido su causa.">La detección no implica causa · Acum. ${cutYear}: <strong>${fmtSigned(ytd.excess)}</strong> (${fmtPct(ytd.p_score_pct, 1)})</p>
       </div>
       <div class="hero-kpis">
-        <div class="kpi ${lw && lw.z_window >= 1.96 ? "red" : "teal"}">
+        <button type="button" class="kpi ${lw && lw.z_window >= 1.96 ? "red" : "teal"}" data-hero-win="1" title="Ver última semana en el Radar epidemiológico">
           <span>Última semana <em class="prov-tag">prov.</em></span>
-          <strong>${lw ? fmtPct(lw.p_score_pct, 1) : "—"}</strong>
-          <small>${lw ? `${fmtSigned(lw.excess)} (${fmtInt(lw.excess_lo95)}–${fmtInt(lw.excess_hi95)}) · SE ${lw.iso_week}` : ""}</small>
-        </div>
-        <div class="kpi ${r12.z_window >= 1.96 ? "red" : "teal"}">
+          <strong>${lw ? fmtSigned(lw.excess) : "—"}</strong>
+          <small>${lw ? `<b>${fmtPct(lw.p_score_pct, 1)}</b> · IC ${fmtInt(lw.excess_lo95)}–${fmtInt(lw.excess_hi95)}` : ""}</small>
+        </button>
+        <button type="button" class="kpi ${r4 && r4.z_window >= 1.96 ? "red" : "teal"}" data-hero-win="4" title="Ver últimas 4 semanas en el Radar epidemiológico">
+          <span>Últimas 4 semanas</span>
+          <strong>${r4 ? fmtSigned(r4.excess) : "—"}</strong>
+          <small>${r4 ? `<b>${fmtPct(r4.p_score_pct, 1)}</b> · IC ${fmtInt(r4.excess_lo95)}–${fmtInt(r4.excess_hi95)}` : ""}</small>
+        </button>
+        <button type="button" class="kpi ${r12.z_window >= 1.96 ? "red" : "teal"}" data-hero-win="12" title="Ver últimas 12 semanas en el Radar epidemiológico">
           <span>Últimas 12 semanas</span>
           <strong>${fmtSigned(r12.excess)}</strong>
-          <small>${fmtPct(r12.p_score_pct, 1)} · IC: ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)}</small>
-        </div>
-        <div class="kpi ${ytd.excess > 0 ? "red" : "teal"}">
-          <span>Año ${cutYear}</span>
-          <strong>${fmtSigned(ytd.excess)}</strong>
-          <small>${fmtPct(ytd.p_score_pct, 1)} · IC: ${fmtInt(ytd.excess_lo95)}–${fmtInt(ytd.excess_hi95)}</small>
-        </div>
+          <small><b>${fmtPct(r12.p_score_pct, 1)}</b> · IC ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)}</small>
+        </button>
       </div>`;
+
+    hero.querySelectorAll("[data-hero-win]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        OBS.setRadarWin?.(Number(btn.dataset.heroWin));
+      })
+    );
   }
 
   /* ========================================================================= */
@@ -881,6 +880,7 @@
     const obsCount24 = ax24.filter((a) => !a[3]).length;
     function getWindowStats(itemObj, lk, win) {
       if (win === 12) return itemObj.summary[lk].recent_12w;
+      if (win === 4 && itemObj.summary[lk].recent_4w) return itemObj.summary[lk].recent_4w;
       if (win === 1 && itemObj.summary[lk].last_week) return itemObj.summary[lk].last_week;
       const ser = itemObj.series[lk] || [];
       const slice = ser.slice(Math.max(0, obsCount24 - win), obsCount24);
@@ -1180,11 +1180,11 @@
 
       host.innerHTML = `
         <div class="dashboard">
-          <!-- IZQUIERDA: RADAR TERRITORIAL (VENTANA 1s · 4s · 12s) -->
+          <!-- IZQUIERDA: RADAR EPIDEMIOLÓGICO (VENTANA 1s · 4s · 12s) -->
           <aside class="panel radar">
             <div class="panel-head">
               <div class="radar-head-row">
-                <h2>Radar territorial</h2>
+                <h2>Radar epidemiológico</h2>
                 <div class="win-links" role="group" aria-label="Ventana del radar">
                   <button type="button" class="win-link is-latest ${radarWin === 1 ? "active" : ""}" data-rwin="1">Últ. sem.</button>
                   <span class="win-sep">·</span>
@@ -1578,9 +1578,19 @@
         });
       }
 
+      // Sync active window highlight in National Ribbon
+      document.querySelectorAll("[data-hero-win]").forEach((el) =>
+        el.classList.toggle("is-active-win", Number(el.dataset.heroWin) === radarWin)
+      );
+
       // Sync dynamic bottom investigation block!
       renderDynamicInvestigation();
     }
+
+    OBS.setRadarWin = (w) => {
+      radarWin = w;
+      draw();
+    };
 
     OBS.jumpToDetectRegion = (regionRaw, scrollTop = true) => {
       tab = "reg";
@@ -2647,7 +2657,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225r";
+    const v = "20261225s";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
