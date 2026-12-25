@@ -1698,7 +1698,7 @@
 
     host.innerHTML = `
       <div class="story-hero">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#8dd7c5;">Estudio activo de atribución · Noviembre–Diciembre 2026</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#f5b349;">Estudio activo de atribución · Noviembre–Diciembre 2026</div>
         <h2>¿Qué explica la anomalía de mortalidad de fin de año en la Costa?</h2>
         <p>
           Entre el 23 de noviembre y el 22 de diciembre se registraron <strong>${fmtSigned(dec.excess_natural)} muertes naturales por encima de lo esperado</strong>, concentradas en la franja costera de Tumbes a Ica.
@@ -1706,7 +1706,7 @@
           <strong>¿Es solo dengue? Tampoco:</strong> el cruce de certificados SINADEF con clima diario y laboratorios oficiales muestra la superposición de <strong>tres factores simultáneos</strong>.
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
-          <a href="#met-panel" class="nav-pill" style="background:rgba(141,215,197,0.20);border-color:#8dd7c5;">Ver descomposición estadística ↓</a>
+          <a href="#met-panel" class="nav-pill" style="background:rgba(245,179,73,0.22);border-color:#f5b349;">Ver descomposición estadística ↓</a>
           <a href="#met-dengue-donde" class="nav-pill">Contraste Costa Norte vs. Lima ↓</a>
           <a href="${repoUrl}/blob/main/docs/METODOLOGIA.md" target="_blank" rel="noopener" class="nav-pill">Metodología abierta (GitHub) ↗</a>
         </div>
@@ -2380,7 +2380,7 @@
     if (!host) return;
     host.innerHTML = `
       <div class="story-hero">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#8dd7c5;">Inteligencia sanitaria · Vigilancia de mortalidad en tiempo real</div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#f5b349;">Inteligencia sanitaria · Vigilancia de mortalidad en tiempo real</div>
         <h2>¿Por qué el Perú necesita un detector permanente de exceso de mortalidad?</h2>
         <p>
           La vigilancia tradicional por enfermedad depende de pruebas diagnósticas y notificaciones específicas. Frente a amenazas sin diagnóstico explícito —olas de calor nocturno, brotes virales no testeados o saturación hospitalaria—, <strong>un detector de exceso de mortalidad es agnóstico al diagnóstico</strong>: enciende la alerta en 48–72 horas y orienta decisiones presupuestales y clínicas.
@@ -2515,7 +2515,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225m";
+    const v = "20261225n";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
