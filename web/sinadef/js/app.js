@@ -167,7 +167,7 @@
   function renderObservatoryChart(hostEl, series, opts = {}) {
     const mode = opts.mode || "curve"; // curve | weekly | cum
     const W = opts.width || 760;
-    const H = opts.height || 278;
+    const H = opts.height || 232;
     const pl = 54, pr = 16, pt = 16, pb = 30;
     const cw = W - pl - pr, ch = H - pt - pb;
 
@@ -427,8 +427,8 @@
 
     // Auto-generate dynamic epidemiological reading leading with onset + latest week
     const topAnom = [...AN.by_region]
-      .filter((r) => r.summary.ALL.recent_12w.z_window >= 2.58)
-      .sort((a, b) => b.summary.ALL.recent_12w.p_score_pct - a.summary.ALL.recent_12w.p_score_pct)
+      .filter((r) => (r.summary.ALL.last_week?.z_window ?? r.summary.ALL.recent_12w.z_window) >= 2.58)
+      .sort((a, b) => (b.summary.ALL.last_week?.p_score_pct ?? 0) - (a.summary.ALL.last_week?.p_score_pct ?? 0))
       .slice(0, 5);
     const topNames = topAnom.map((r) => titleCaseTerr(r.region)).join(", ");
 
@@ -436,15 +436,15 @@
     if (lw && lw.z_window >= 2.58) {
       headline = `En las últimas 12 semanas murieron ${fmtInt(r12.excess)} personas más de lo esperado.`;
       const onsetTxt = surge
-        ? `El alza comenzó el <strong>${fmtDateShort(surge.week_start)}</strong> (SE ${surge.iso_week}, ${surge.consecutive_weeks} semanas seguidas) y continúa: `
+        ? `Alza desde el <strong>${fmtDateShort(surge.week_start)}</strong> (SE ${surge.iso_week}, ${surge.consecutive_weeks} sem.): `
         : "";
-      leadText = `${onsetTxt}en la última semana completa (al ${fmtDateShort(lw.week_end)}, <em>provisional</em>) el exceso fue de <strong>${fmtPct(lw.p_score_pct, 1)}</strong> (${fmtInt(lw.observed)} frente a ${fmtInt(lw.expected)} esperadas). ${topNames ? `Mayores alzas en <strong>${esc(topNames)}</strong>.` : ""} La causa está en investigación.`;
+      leadText = `${onsetTxt}última semana (al ${fmtDateShort(lw.week_end)}, <em>provisional</em>) <strong>${fmtPct(lw.p_score_pct, 1)}</strong> (${fmtInt(lw.observed)} vs. ${fmtInt(lw.expected)}). ${topNames ? `Mayores alzas: <strong>${esc(topNames)}</strong>.` : ""} Causa en investigación.`;
     } else if (r12.z_window >= 1.96) {
-      headline = "La mortalidad en el Perú muestra señales de alerta por encima del patrón esperado.";
-      leadText = `En las últimas 12 semanas se registraron <strong>${fmtSigned(r12.excess)}</strong> defunciones adicionales (entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}). La causa está en investigación.`;
+      headline = "La mortalidad en el Perú muestra señales de alerta sobre lo esperado.";
+      leadText = `Últimas 12 semanas: <strong>${fmtSigned(r12.excess)}</strong> (entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}). La causa está en investigación.`;
     } else {
-      headline = "La mortalidad nacional se mantiene dentro del rango estadístico esperado.";
-      leadText = `En la última semana completa (al ${fmtDateShort(AN.meta.last_complete_sunday)}, provisional) se registraron ${fmtInt(lw?.observed ?? r12.observed)} defunciones frente a ${fmtInt(lw?.expected ?? r12.expected)} esperadas.`;
+      headline = "La mortalidad nacional se mantiene dentro del rango esperado.";
+      leadText = `Última semana (al ${fmtDateShort(AN.meta.last_complete_sunday)}, provisional): ${fmtInt(lw?.observed ?? r12.observed)} frente a ${fmtInt(lw?.expected ?? r12.expected)} esperadas.`;
     }
 
     const hero = document.getElementById("hero-national");
@@ -458,19 +458,19 @@
       </div>
       <div class="hero-kpis">
         <div class="kpi ${lw && lw.z_window >= 1.96 ? "red" : "teal"}">
-          <span>Última semana <em class="prov-tag">provisional</em></span>
+          <span>Última semana <em class="prov-tag">prov.</em></span>
           <strong>${lw ? fmtPct(lw.p_score_pct, 1) : "—"}</strong>
-          <small>${lw ? `${fmtSigned(lw.excess)} (entre ${fmtSigned(lw.excess_lo95)} y ${fmtSigned(lw.excess_hi95)}) · SE ${lw.iso_week}` : ""}</small>
+          <small>${lw ? `${fmtSigned(lw.excess)} (${fmtInt(lw.excess_lo95)}–${fmtInt(lw.excess_hi95)}) · SE ${lw.iso_week}` : ""}</small>
         </div>
         <div class="kpi ${r12.z_window >= 1.96 ? "red" : "teal"}">
           <span>Últimas 12 semanas</span>
           <strong>${fmtSigned(r12.excess)}</strong>
-          <small>${fmtPct(r12.p_score_pct, 1)} · entre ${fmtSigned(r12.excess_lo95)} y ${fmtSigned(r12.excess_hi95)}</small>
+          <small>${fmtPct(r12.p_score_pct, 1)} · IC: ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)}</small>
         </div>
         <div class="kpi ${ytd.excess > 0 ? "red" : "teal"}">
           <span>Año ${cutYear}</span>
           <strong>${fmtSigned(ytd.excess)}</strong>
-          <small>${fmtPct(ytd.p_score_pct, 1)} · entre ${fmtSigned(ytd.excess_lo95)} y ${fmtSigned(ytd.excess_hi95)}</small>
+          <small>${fmtPct(ytd.p_score_pct, 1)} · IC: ${fmtInt(ytd.excess_lo95)}–${fmtInt(ytd.excess_hi95)}</small>
         </div>
       </div>`;
   }
@@ -1183,14 +1183,15 @@
           <!-- IZQUIERDA: RADAR TERRITORIAL (VENTANA 1s · 4s · 12s) -->
           <aside class="panel radar">
             <div class="panel-head">
-              <h2>Radar territorial</h2>
-              <div class="win-links" role="group" aria-label="Ventana del radar">
-                <button type="button" class="win-link is-latest ${radarWin === 1 ? "active" : ""}" data-rwin="1">Últ. sem.</button>
-                <span class="win-sep">·</span>
-                <button type="button" class="win-link ${radarWin === 4 ? "active" : ""}" data-rwin="4">4 sem.</button>
-                <span class="win-sep">·</span>
-                <button type="button" class="win-link ${radarWin === 12 ? "active" : ""}" data-rwin="12">12 sem.</button>
-                ${radarWin === 1 ? `<em class="prov-tag">provisional</em>` : ""}
+              <div class="radar-head-row">
+                <h2>Radar territorial</h2>
+                <div class="win-links" role="group" aria-label="Ventana del radar">
+                  <button type="button" class="win-link is-latest ${radarWin === 1 ? "active" : ""}" data-rwin="1">Últ. sem.</button>
+                  <span class="win-sep">·</span>
+                  <button type="button" class="win-link ${radarWin === 4 ? "active" : ""}" data-rwin="4">4 sem.</button>
+                  <span class="win-sep">·</span>
+                  <button type="button" class="win-link ${radarWin === 12 ? "active" : ""}" data-rwin="12">12 sem.</button>
+                </div>
               </div>
               <p class="sub">${winSubtitle}</p>
             </div>
@@ -1201,30 +1202,29 @@
               <button type="button" class="${tab === "lima43" ? "active" : ""}" data-tab="lima43">Lima 43</button>
             </div>
 
-            ${tab === "reg" || tab === "lima43" ? `
-            <label class="search">
-              <span aria-hidden="true" style="color:var(--muted);">⌕</span>
-              <input type="search" id="anom-search" placeholder="${tab === "lima43" ? "Buscar distrito de Lima…" : "Buscar región…"}" value="${esc(filterQuery)}" />
-            </label>` : ""}
+            <div class="radar-controls-row" style="${tab === "reg" || tab === "lima43" ? "" : "grid-template-columns:1fr;"}">
+              ${tab === "reg" || tab === "lima43" ? `
+              <label class="search">
+                <span aria-hidden="true" style="color:var(--muted);">⌕</span>
+                <input type="search" id="anom-search" placeholder="${tab === "lima43" ? "Distrito…" : "Buscar región…"}" value="${esc(filterQuery)}" />
+              </label>` : ""}
+              <label class="sort">
+                <select id="anom-sort" aria-label="Criterio de ordenamiento">
+                  <option value="pct" ${sortBy === "pct" ? "selected" : ""}>Orden: % exceso</option>
+                  <option value="excess" ${sortBy === "excess" ? "selected" : ""}>Orden: +defunciones</option>
+                  <option value="z" ${sortBy === "z" ? "selected" : ""}>Orden: Z-score</option>
+                  <option value="name" ${sortBy === "name" ? "selected" : ""}>Orden: A–Z</option>
+                </select>
+              </label>
+            </div>
 
             ${tab === "lima43" ? `
-            <div class="sort">
-              <span>DIRIS</span>
-              <select id="anom-diris-sel">
+            <div class="sort" style="padding:0 12px 7px;">
+              <select id="anom-diris-sel" aria-label="Filtrar por DIRIS">
                 <option value="ALL" ${dirisSubFilter === "ALL" ? "selected" : ""}>Todas las DIRIS (43 dist.)</option>
                 ${AN.by_diris.map((d) => `<option value="${esc(d.diris)}" ${dirisSubFilter === d.diris ? "selected" : ""}>${esc(d.diris)}</option>`).join("")}
               </select>
             </div>` : ""}
-
-            <label class="sort">
-              <span>Ordenar</span>
-              <select id="anom-sort">
-                <option value="pct" ${sortBy === "pct" ? "selected" : ""}>Intensidad (% exceso)</option>
-                <option value="excess" ${sortBy === "excess" ? "selected" : ""}>Magnitud (Exceso absoluto)</option>
-                <option value="z" ${sortBy === "z" ? "selected" : ""}>Significancia estadística (Z)</option>
-                <option value="name" ${sortBy === "name" ? "selected" : ""}>Alfabético</option>
-              </select>
-            </label>
 
             <div class="radar-list">
               ${list
@@ -2647,7 +2647,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225q";
+    const v = "20261225r";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
