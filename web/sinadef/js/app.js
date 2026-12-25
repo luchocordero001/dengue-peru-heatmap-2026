@@ -866,6 +866,7 @@
 
     let tab = "reg"; // reg | pcm | diris | lima43 (Edad & Sexo live exclusively under chart!)
     let selKey = "PERÚ NACIONAL";
+    let radarWin = 1; // 1 (Últ. sem., default!) | 4 | 12
     let sortBy = "pct"; // pct (default matches bars!) | excess | z | name
     let chartMode = "curve"; // curve | weekly (cum/heat/contrib moved to Explorar!)
     let explorarView = "contrib"; // contrib | heat | cum
@@ -876,6 +877,35 @@
     let filterQuery = "";
     let dirisSubFilter = "ALL";
     let hmMetric = "ps";
+
+    const obsCount24 = ax24.filter((a) => !a[3]).length;
+    function getWindowStats(itemObj, lk, win) {
+      if (win === 12) return itemObj.summary[lk].recent_12w;
+      if (win === 1 && itemObj.summary[lk].last_week) return itemObj.summary[lk].last_week;
+      const ser = itemObj.series[lk] || [];
+      const slice = ser.slice(Math.max(0, obsCount24 - win), obsCount24);
+      let o = 0, e = 0, varSum = 0;
+      for (let i = 0; i < slice.length; i++) {
+        const pt = slice[i];
+        if (pt[0] != null) {
+          o += pt[0];
+          e += pt[1];
+          const sd = Math.max(1, (pt[3] - pt[1]) / 1.96);
+          varSum += sd * sd;
+        }
+      }
+      const exc = o - e;
+      const ps = e > 0 ? (100 * exc) / e : 0;
+      const zw = exc / Math.max(1, Math.sqrt(varSum));
+      return {
+        weeks: slice.length,
+        observed: Math.round(o),
+        expected: Math.round(e),
+        excess: Math.round(exc),
+        p_score_pct: Number(ps.toFixed(1)),
+        z_window: Number(zw.toFixed(2)),
+      };
+    }
 
     const normTxt = (s) =>
       String(s || "")
@@ -944,14 +974,20 @@
       }
 
       const activeL = crossAge === "ALL" && crossSex === "ALL" ? lugar : "ALL";
-      const metric = (it) => it.obj.summary[activeL].recent_12w;
+      const metric = (it) => getWindowStats(it.obj, activeL, radarWin);
       const pinned = items.filter((it) => it.pinned);
       const rest = items.filter((it) => !it.pinned);
       rest.sort((a, b) => {
         if (sortBy === "name") return a.title.localeCompare(b.title, "es");
-        if (sortBy === "excess") return metric(b).excess - metric(a).excess;
-        if (sortBy === "pct") return metric(b).p_score_pct - metric(a).p_score_pct;
-        return metric(b).z_window - metric(a).z_window;
+        const ma = metric(a), mb = metric(b);
+        if (sortBy === "excess") return mb.excess - ma.excess;
+        if (sortBy === "pct") {
+          const lowA = ma.expected < 10 ? 1 : 0;
+          const lowB = mb.expected < 10 ? 1 : 0;
+          if (lowA !== lowB) return lowA - lowB;
+          return mb.p_score_pct - ma.p_score_pct;
+        }
+        return mb.z_window - ma.z_window;
       });
       return [...pinned, ...rest];
     }
@@ -1130,18 +1166,33 @@
         exp: r12.expected,
       };
 
-      const maxPctBar = Math.max(
-        40,
-        ...list.map((x) => Math.max(0, x.obj.summary[activeLugar].recent_12w.p_score_pct))
-      );
+      const barPool = list
+        .map((x) => getWindowStats(x.obj, activeLugar, radarWin))
+        .filter((sc) => sc.expected >= 10)
+        .map((sc) => Math.max(0, sc.p_score_pct));
+      const maxPctBar = Math.max(40, ...barPool);
+      const winSubtitle =
+        radarWin === 1
+          ? `SE ${AN.national.postcovid_24_25.summary.ALL.last_week?.iso_week ?? 51} (al ${fmtDateShort(AN.meta.last_complete_sunday)}) · provisional`
+          : radarWin === 4
+            ? `Últimas 4 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)})`
+            : `Últimas 12 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)})`;
 
       host.innerHTML = `
         <div class="dashboard">
-          <!-- IZQUIERDA: RADAR TERRITORIAL (SIN FILTROS DUPLICADOS) -->
+          <!-- IZQUIERDA: RADAR TERRITORIAL (VENTANA 1s · 4s · 12s) -->
           <aside class="panel radar">
             <div class="panel-head">
               <h2>Radar territorial</h2>
-              <p class="sub">Desviación en últimas 12 semanas completas</p>
+              <div class="win-links" role="group" aria-label="Ventana del radar">
+                <button type="button" class="win-link is-latest ${radarWin === 1 ? "active" : ""}" data-rwin="1">Últ. sem.</button>
+                <span class="win-sep">·</span>
+                <button type="button" class="win-link ${radarWin === 4 ? "active" : ""}" data-rwin="4">4 sem.</button>
+                <span class="win-sep">·</span>
+                <button type="button" class="win-link ${radarWin === 12 ? "active" : ""}" data-rwin="12">12 sem.</button>
+                ${radarWin === 1 ? `<em class="prov-tag">provisional</em>` : ""}
+              </div>
+              <p class="sub">${winSubtitle}</p>
             </div>
             <div class="dim-tabs" role="tablist">
               <button type="button" class="${tab === "reg" ? "active" : ""}" data-tab="reg">Regiones</button>
@@ -1178,27 +1229,36 @@
             <div class="radar-list">
               ${list
                 .map((x) => {
-                  const sc = x.obj.summary[activeLugar].recent_12w;
+                  const sc = getWindowStats(x.obj, activeLugar, radarWin);
+                  const x12 = x.obj.summary[activeLugar].recent_12w;
                   const xLw = x.obj.summary[activeLugar].last_week;
+                  const isLowN = sc.expected < 10;
                   const isAct = x.key === activeItem.key;
                   const barCls = sc.z_window >= 2.58 ? "" : sc.z_window >= 1.96 ? "is-amber" : "is-teal";
                   const pctColor = sc.z_window >= 2.58 ? "var(--red)" : sc.z_window >= 1.96 ? "var(--amber)" : "var(--teal)";
                   const barW = Math.max(4, Math.min(100, (Math.max(0, sc.p_score_pct) / maxPctBar) * 100));
+                  const winLbl = radarWin === 1 ? "en 1 sem." : `en ${radarWin} sem.`;
+                  const refRight =
+                    radarWin === 1
+                      ? `12 sem.: ${fmtPct(x12.p_score_pct, 0)}`
+                      : xLw
+                        ? `Últ. sem.: ${fmtPct(xLw.p_score_pct, 0)}`
+                        : "";
                   return `<button type="button" class="region ${isAct ? "selected" : ""}" data-rk="${esc(x.key)}" aria-pressed="${isAct}">
                     <span class="r-top">
                       <strong>${esc(x.title)}</strong>
                       <span class="r-pct" style="color:${pctColor};">${fmtPct(sc.p_score_pct, 1)}</span>
                     </span>
                     <span class="r-bottom">
-                      <span>${fmtSigned(sc.excess)} en 12 sem.${x.subTag ? ` · ${esc(x.subTag)}` : ""}</span>
-                      <span>${xLw ? `Últ. sem.: ${fmtPct(xLw.p_score_pct, 0)}` : ""}</span>
+                      <span>${fmtSigned(sc.excess)} ${winLbl}${x.subTag ? ` · ${esc(x.subTag)}` : ""}${isLowN ? `<em class="low-n-tag" title="Menos de 10 defunciones esperadas en esta ventana">n bajo</em>` : ""}</span>
+                      <span>${refRight}</span>
                     </span>
                     <span class="r-bar ${barCls}"><span style="width:${barW.toFixed(1)}%"></span></span>
                   </button>`;
                 })
                 .join("")}
             </div>
-            <div class="radar-note">Las barras muestran el porcentaje de exceso en 12 semanas. Haz clic en un territorio para ver su evolución.</div>
+            <div class="radar-note">En orden por %, territorios con &lt;10 esperadas se muestran al final (<code>n bajo</code>). Haz clic para explorar.</div>
           </aside>
 
           <!-- DERECHA: EVOLUCIÓN DE LA MORTALIDAD (2 VISTAS LIMPIAS) -->
@@ -1418,6 +1478,12 @@
       }
 
       // Wire radar & chart controls
+      host.querySelectorAll("[data-rwin]").forEach((b) =>
+        b.addEventListener("click", () => {
+          radarWin = Number(b.dataset.rwin);
+          draw();
+        })
+      );
       host.querySelectorAll("[data-tab]").forEach((b) =>
         b.addEventListener("click", () => {
           tab = b.dataset.tab;
@@ -2581,7 +2647,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225p";
+    const v = "20261225q";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
