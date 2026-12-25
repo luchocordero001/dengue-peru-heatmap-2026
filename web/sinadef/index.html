@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor de Mortalidad en el PerÃº Â· Vigilancia EpidemiolÃ³gica SINADEF</title>
+  <title>Monitor de Mortalidad en el Perú · Vigilancia Epidemiológica SINADEF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,47 +13,47 @@
   <header class="top">
     <div class="wrap nav">
       <a href="#detectar" class="brand" data-tab-jump="detectar">
-        <span class="brand-mark" aria-hidden="true">âˆ¿</span>
-        <span>Mortalidad Â· PerÃº</span>
+        <span class="brand-mark" aria-hidden="true">∿</span>
+        <span>Mortalidad · Perú</span>
       </a>
       <nav class="navlinks" role="tablist" aria-label="Espacios del observatorio">
         <button type="button" class="active" role="tab" data-main-tab="detectar">Detectar</button>
         <button type="button" role="tab" data-main-tab="explorar">Explorar</button>
         <button type="button" role="tab" data-main-tab="explicar">Explicar</button>
-        <button type="button" role="tab" data-main-tab="metodologia">MetodologÃ­a</button>
+        <button type="button" role="tab" data-main-tab="metodologia">Metodología</button>
       </nav>
       <div class="nav-right">
-        <span class="nav-date" id="top-meta">SINADEF / REUNISâ€¦</span>
-        <a href="/evaluacion" class="nav-pill is-dengue" title="Volver a EvaluaciÃ³n de PolÃ­tica y Mapa de Dengue">â† Dengue</a>
-        <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="nav-pill" title="Repositorio pÃºblico Open Source en GitHub">GitHub â†—</a>
+        <span class="nav-date" id="top-meta">SINADEF / REUNIS…</span>
+        <a href="/evaluacion" class="nav-pill is-dengue" title="Volver a Evaluación de Política y Mapa de Dengue">← Dengue</a>
+        <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="nav-pill" title="Repositorio público Open Source en GitHub">GitHub ↗</a>
       </div>
     </div>
   </header>
 
   <main class="wrap page">
     <!-- =================================================================== -->
-    <!-- ESPACIO 1: DETECTAR (PORTADA PERMANENTE + BLOQUE DINÃMICO)          -->
+    <!-- ESPACIO 1: DETECTAR (PORTADA PERMANENTE + BLOQUE DINÁMICO)          -->
     <!-- =================================================================== -->
     <div id="tab-detectar" class="tab-panel active">
       <div class="heading">
-        <h1>Monitor de Mortalidad en el PerÃº</h1>
+        <h1>Monitor de Mortalidad en el Perú</h1>
         <div class="status" id="heading-status">
-          <span class="pill is-live"><i class="dot"></i> ActualizaciÃ³n diaria</span>
+          <span class="pill is-live"><i class="dot"></i> Actualización diaria</span>
         </div>
       </div>
 
-      <!-- Lectura epidemiolÃ³gica nacional automÃ¡tica -->
-      <section class="hero" id="hero-national" aria-label="SituaciÃ³n epidemiolÃ³gica nacional">
-        <div class="loading-box">Calculando lectura epidemiolÃ³gica nacionalâ€¦</div>
+      <!-- Lectura epidemiológica nacional automática -->
+      <section class="hero" id="hero-national" aria-label="Situación epidemiológica nacional">
+        <div class="loading-box">Calculando lectura epidemiológica nacional…</div>
       </section>
 
-      <!-- Radar epidemiolÃ³gico + EvoluciÃ³n de la mortalidad (5 vistas) -->
+      <!-- Radar epidemiológico + Evolución de la mortalidad (5 vistas) -->
       <div id="sec-anomalias-body">
-        <div class="loading-box">Cargando radar epidemiolÃ³gico y curvas SINADEFâ€¦</div>
+        <div class="loading-box">Cargando radar epidemiológico y curvas SINADEF…</div>
       </div>
 
-      <!-- Bloque dinÃ¡mico segÃºn el caso y el territorio seleccionado -->
-      <section id="investigar" class="section" aria-label="Investigar anomalÃ­as">
+      <!-- Bloque dinámico según el caso y el territorio seleccionado -->
+      <section id="investigar" class="section" aria-label="Investigar anomalías">
         <div id="sec-dynamic-case"></div>
       </section>
 
@@ -64,16 +64,16 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- ESPACIO 2: EXPLORAR (MATRIZ REGIÃ“NÃ—EDAD, PCM A0â€“B3, TOP DISTRITOS)  -->
+    <!-- ESPACIO 2: EXPLORAR (MATRIZ REGIÓN×EDAD, PCM A0–B3, TOP DISTRITOS)  -->
     <!-- =================================================================== -->
     <div id="tab-explorar" class="tab-panel">
       <div class="heading">
         <div>
-          <div class="eyebrow">EXPLORACIÃ“N TERRITORIAL Y DEMOGRÃFICA</div>
-          <h1>Â¿DÃ³nde y a quiÃ©nes estÃ¡ afectando el exceso?</h1>
-          <p class="sub">Cruza 26 regiones por edad y lugar, tipologÃ­a urbano-rural PCM (1,891 distritos) y radar distrital.</p>
+          <div class="eyebrow">EXPLORACIÓN TERRITORIAL Y DEMOGRÁFICA</div>
+          <h1>¿Dónde y a quiénes está afectando el exceso?</h1>
+          <p class="sub">Cruza 26 regiones por edad y lugar, tipología urbano-rural PCM (1,891 distritos) y radar distrital.</p>
         </div>
-        <button type="button" class="btn" data-tab-jump="detectar">â† Volver a Detectar</button>
+        <button type="button" class="btn" data-tab-jump="detectar">← Volver a Detectar</button>
       </div>
 
       <div id="explorar-handoff"></div>
@@ -89,8 +89,8 @@
       <section id="pcm" class="section">
         <div class="section-title">
           <div>
-            <h2>Gradiente urbano-rural Â· TipologÃ­a PCM (A0 a B3)</h2>
-            <p>Puente automatizado RENIEC â†’ INEI â†’ RVM N.Â° 001-2025-PCM/DVGT (1,891 distritos). Haz clic en cualquier tipologÃ­a.</p>
+            <h2>Gradiente urbano-rural · Tipología PCM (A0 a B3)</h2>
+            <p>Puente automatizado RENIEC → INEI → RVM N.° 001-2025-PCM/DVGT (1,891 distritos). Haz clic en cualquier tipología.</p>
           </div>
         </div>
         <div id="sec-pcm-body"></div>
@@ -99,8 +99,8 @@
       <section id="distritos" class="section">
         <div class="section-title">
           <div>
-            <h2>Top 30 distritos con mayor desviaciÃ³n y capÃ­tulos CIE-10</h2>
-            <p id="dist-lead">ComparaciÃ³n de defunciones observadas frente a las mismas semanas ISO de 2024â€“2025.</p>
+            <h2>Top 30 distritos con mayor desviación y capítulos CIE-10</h2>
+            <p id="dist-lead">Comparación de defunciones observadas frente a las mismas semanas ISO de 2024–2025.</p>
           </div>
         </div>
         <div id="sec-distritos-body"></div>
@@ -108,18 +108,18 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- ESPACIO 3: EXPLICAR (HIPÃ“TESIS + ATRIBUCIÃ“N + CAUSAS CIE-10 UCOD)   -->
+    <!-- ESPACIO 3: EXPLICAR (HIPÓTESIS + ATRIBUCIÓN + CAUSAS CIE-10 UCOD)   -->
     <!-- =================================================================== -->
     <div id="tab-explicar" class="tab-panel">
       <div class="heading">
         <div>
-          <div class="eyebrow">INVESTIGACIÃ“N DE ANOMALÃAS Y CAUSAS DE MUERTE</div>
-          <h1>Â¿QuÃ© podrÃ­a explicar el exceso de mortalidad?</h1>
-          <p class="sub">De la seÃ±al estadÃ­stica al contraste con clima, vigilancia viral, dengue y Causa BÃ¡sica real (CIE-10 OMS Vol. 2).</p>
+          <div class="eyebrow">INVESTIGACIÓN DE ANOMALÍAS Y CAUSAS DE MUERTE</div>
+          <h1>¿Qué podría explicar el exceso de mortalidad?</h1>
+          <p class="sub">De la señal estadística al contraste con clima, vigilancia viral, dengue y Causa Básica real (CIE-10 OMS Vol. 2).</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="#bloque-causas" class="btn">Ir a Causas CIE-10 (UCOD) â†“</a>
-          <button type="button" class="btn" data-tab-jump="detectar">â† Volver a Detectar</button>
+          <a href="#bloque-causas" class="btn">Ir a Causas CIE-10 (UCOD) ↓</a>
+          <button type="button" class="btn" data-tab-jump="detectar">← Volver a Detectar</button>
         </div>
       </div>
 
@@ -127,30 +127,30 @@
 
       <section id="bloque-atribucion">
         <div id="sec-estallido-body">
-          <div class="loading-box">Cargando contraste de hipÃ³tesis y atribuciÃ³nâ€¦</div>
+          <div class="loading-box">Cargando contraste de hipótesis y atribución…</div>
         </div>
       </section>
 
       <section id="bloque-causas" class="section">
         <div id="sec-causas-body">
-          <div class="loading-box">Cargando motor de codificaciÃ³n CIE-10 y curvas UCOD 2024â€“2026â€¦</div>
+          <div class="loading-box">Cargando motor de codificación CIE-10 y curvas UCOD 2024–2026…</div>
         </div>
       </section>
     </div>
 
     <!-- =================================================================== -->
-    <!-- ESPACIO 4: METODOLOGÃA, CALIDAD DE DATOS Y OPEN SOURCE              -->
+    <!-- ESPACIO 4: METODOLOGÍA, CALIDAD DE DATOS Y OPEN SOURCE              -->
     <!-- =================================================================== -->
     <div id="tab-metodologia" class="tab-panel">
       <div class="heading">
         <div>
-          <div class="eyebrow">CALIDAD DE DATOS Â· PROTOCOLO Â· CÃ“DIGO ABIERTO</div>
-          <h1>MetodologÃ­a, auditorÃ­a forense y arquitectura abierta</h1>
-          <p class="sub">La confianza en la seÃ±al empieza por la transparencia del registro, el modelo estadÃ­stico y el cÃ³digo reproducible.</p>
+          <div class="eyebrow">CALIDAD DE DATOS · PROTOCOLO · CÓDIGO ABIERTO</div>
+          <h1>Metodología, auditoría forense y arquitectura abierta</h1>
+          <p class="sub">La confianza en la señal empieza por la transparencia del registro, el modelo estadístico y el código reproducible.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn primary" id="btn-export-csv-top">Exportar agregados (CSV)</button>
-          <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="btn">Ver cÃ³digo en GitHub â†—</a>
+          <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="btn">Ver código en GitHub ↗</a>
         </div>
       </div>
 
@@ -161,8 +161,8 @@
       <section id="auditoria" class="section">
         <div class="section-title">
           <div>
-            <h2>AuditorÃ­a forense continua del registro SINADEF</h2>
-            <p>Verificamos rezagos, renumeraciÃ³n de llaves (<code>entity_key</code>), quiebre 2023 y mutaciones clÃ­nicas entre cortes.</p>
+            <h2>Auditoría forense continua del registro SINADEF</h2>
+            <p>Verificamos rezagos, renumeración de llaves (<code>entity_key</code>), quiebre 2023 y mutaciones clínicas entre cortes.</p>
           </div>
         </div>
         <div id="sec-auditoria-body"></div>
@@ -175,19 +175,19 @@
       <section id="bigquery" class="bq-dark">
         <div class="section-title" style="margin-bottom:10px;">
           <div>
-            <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#ffa989;">ARQUITECTURA REPRODUCIBLE Â· OPEN SOURCE MIT</div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#ffa989;">ARQUITECTURA REPRODUCIBLE · OPEN SOURCE MIT</div>
             <h2 style="margin-top:4px;">Ingesta diaria en BigQuery (SCD-2) y tabla curada UCOD CIE-10</h2>
             <p style="color:rgba(244,251,251,0.82);margin-top:4px;">Pipeline reproducible para registrar cortes inmutables diarios, detectar desaparecidos y recalcular curvas de exceso.</p>
           </div>
-          <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="nav-pill">Repositorio GitHub (MIT) â†—</a>
+          <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" class="nav-pill">Repositorio GitHub (MIT) ↗</a>
         </div>
         <div id="sec-bigquery-body"></div>
       </section>
     </div>
 
     <footer>
-      <span id="footer-cut">Monitor de Mortalidad en el PerÃº Â· SINADEF / REUNIS</span>
-      <span>Proyecto abierto (MIT) Â· <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" style="text-decoration:underline;">github.com/luchocordero001/sinadef-exceso-mortalidad-peru</a></span>
+      <span id="footer-cut">Monitor de Mortalidad en el Perú · SINADEF / REUNIS</span>
+      <span>Proyecto abierto (MIT) · <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener" style="text-decoration:underline;">github.com/luchocordero001/sinadef-exceso-mortalidad-peru</a></span>
     </footer>
   </main>
 
