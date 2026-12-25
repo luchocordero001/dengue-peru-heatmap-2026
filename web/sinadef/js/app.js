@@ -1314,7 +1314,7 @@
                 .map((lk) => `<button type="button" class="mini-pill is-teal ${activeLugar === lk && activeAge === "ALL" && activeSex === "ALL" ? "active" : ""}" data-lg="${lk}">${LUGAR_LABELS[lk]}</button>`)
                 .join("")}
               <span style="color:var(--line);margin:0 3px;">|</span>
-              <button type="button" class="mini-pill is-link" id="btn-jump-cause">Causas CIE-10 →</button>
+              <button type="button" class="mini-pill is-link" id="btn-jump-cause">CIE-10 →</button>
             </div>
 
             <div class="insights">
@@ -2657,7 +2657,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225s";
+    const v = "20261225t";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
