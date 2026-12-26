@@ -405,6 +405,180 @@
   }
 
   /* ========================================================================= */
+  /* LIVE DAILY PULSE CHART (LAST 45 OR 21 DAYS THROUGH MAX_FECHA_RAW)         */
+  /* ========================================================================= */
+  const DIAS_CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  function fmtDayDow(iso) {
+    if (!iso || iso.length < 10) return iso || "—";
+    const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+    const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+    return `${DIAS_CORTO[dt.getUTCDay()]} ${d} ${MESES_CORTOS[(m || 1) - 1]}`;
+  }
+
+  function renderDailyPulseChart(hostEl, dpMeta, entry, opts = {}) {
+    if (!dpMeta || !entry || !entry.obs || !entry.obs.length) {
+      hostEl.innerHTML = `<div class="loading-box">Sin datos diarios disponibles para esta selección</div>`;
+      return;
+    }
+    const W = opts.width || 780;
+    const H = opts.height || 206;
+    const pl = 52, pr = 14, pt = 14, pb = 26;
+    const cw = W - pl - pr, ch = H - pt - pb;
+
+    const fullDates = dpMeta.dates || [];
+    const fullObs = entry.obs || [];
+    const nAll = Math.min(fullDates.length, fullObs.length);
+    const fullMa7 = new Array(nAll);
+    for (let i = 0; i < nAll; i++) {
+      const s = Math.max(0, i - 6);
+      let sum = 0;
+      for (let j = s; j <= i; j++) sum += fullObs[j];
+      fullMa7[i] = sum / (i - s + 1);
+    }
+
+    const win = opts.days === 21 ? 21 : nAll;
+    const startIdx = Math.max(0, nAll - win);
+    const lagDays = dpMeta.lag_days || 2;
+    const lastSun = dpMeta.last_complete_sunday || "";
+
+    const rows = [];
+    for (let i = startIdx; i < nAll; i++) {
+      rows.push({
+        date: fullDates[i],
+        obs: fullObs[i],
+        ma7: fullMa7[i],
+        isOpenWeek: Boolean(lastSun && fullDates[i] > lastSun),
+        isLag: i >= nAll - lagDays,
+      });
+    }
+
+    const expD = Number(entry.exp_daily || 0);
+    const maxV = Math.max(expD * 1.25, ...rows.map((r) => Math.max(r.obs, r.ma7)), 4) * 1.1;
+    const minV = 0;
+    const n = rows.length;
+    const stepX = cw / Math.max(1, n);
+    const xCenter = (i) => pl + (i + 0.5) * stepX;
+    const yAt = (v) => pt + ch - ((v - minV) / Math.max(1e-6, maxV - minV)) * ch;
+
+    let yGrid = "";
+    for (let k = 0; k <= 4; k++) {
+      const v = minV + ((maxV - minV) * k) / 4;
+      const y = yAt(v);
+      yGrid += `<line x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e3e9eb" stroke-width="0.9" />
+                <text x="${pl - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#61717a">${fmtInt(v)}</text>`;
+    }
+
+    let xTicks = "";
+    const tickEvery = n <= 22 ? 3 : 6;
+    rows.forEach((r, i) => {
+      if (i % tickEvery === 0 || i === n - 1) {
+        const [, m, d] = r.date.split("-").map(Number);
+        const lbl = `${d} ${MESES_CORTOS[(m || 1) - 1]}`;
+        xTicks += `<text x="${xCenter(i).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="9.8" font-weight="${i === n - 1 ? "800" : "600"}" fill="${i === n - 1 ? "#901031" : "#61717a"}">${lbl}</text>`;
+      }
+    });
+
+    // Open week highlight + Lag highlight
+    const firstOpenIdx = rows.findIndex((r) => r.isOpenWeek);
+    let openBg = "";
+    if (firstOpenIdx >= 0) {
+      const ox = pl + firstOpenIdx * stepX;
+      openBg = `
+        <rect x="${ox.toFixed(1)}" y="${pt}" width="${(W - pr - ox).toFixed(1)}" height="${ch}" fill="rgba(144, 16, 49, 0.065)" />
+        <line x1="${ox.toFixed(1)}" x2="${ox.toFixed(1)}" y1="${pt}" y2="${pt + ch}" stroke="#901031" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.7" />
+        <text x="${Math.min(W - pr - 4, ox + 5).toFixed(1)}" y="${pt + 11}" text-anchor="${W - pr - ox < 75 ? "end" : "start"}" font-size="9.5" font-weight="800" fill="#901031">SE ${dpMeta.open_iso_week} en curso</text>`;
+    }
+
+    const firstLagIdx = rows.findIndex((r) => r.isLag);
+    const lagBg =
+      firstLagIdx >= 0
+        ? `<rect x="${(pl + firstLagIdx * stepX).toFixed(1)}" y="${pt}" width="${(W - pr - (pl + firstLagIdx * stepX)).toFixed(1)}" height="${ch}" fill="#d97706" opacity="0.11" />`
+        : "";
+
+    const bw = Math.max(3, stepX * 0.68);
+    const bars = rows
+      .map((r, i) => {
+        const yv = yAt(r.obs);
+        const h = Math.max(1, pt + ch - yv);
+        let fill = r.obs >= expD ? "rgba(185, 28, 28, 0.34)" : "rgba(15, 118, 110, 0.30)";
+        if (r.isOpenWeek) fill = r.isLag ? "rgba(180, 83, 9, 0.42)" : "rgba(144, 16, 49, 0.52)";
+        return `<rect x="${(xCenter(i) - bw / 2).toFixed(1)}" y="${yv.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.8" fill="${fill}" />`;
+      })
+      .join("");
+
+    // Expected daily baseline
+    const yExp = yAt(expD);
+    const expLine = `<line x1="${pl}" x2="${W - pr}" y1="${yExp.toFixed(1)}" y2="${yExp.toFixed(1)}" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5,3" />`;
+
+    // 7-day moving average line (solid up to n-2, dashed to n-1 where 24h lag applies)
+    const maSolidPts = rows.slice(0, Math.max(1, n - 1)).map((r, i) => `${xCenter(i).toFixed(1)},${yAt(r.ma7).toFixed(1)}`);
+    const maTail =
+      n >= 2
+        ? `<line x1="${xCenter(n - 2).toFixed(1)}" y1="${yAt(rows[n - 2].ma7).toFixed(1)}" x2="${xCenter(n - 1).toFixed(1)}" y2="${yAt(rows[n - 1].ma7).toFixed(1)}" stroke="#901031" stroke-width="2.3" stroke-dasharray="3,3" />`
+        : "";
+
+    const uid = "dp-" + Math.random().toString(36).slice(2, 8);
+    hostEl.innerHTML = `
+      <div class="chart-wrap">
+        <svg id="${uid}" class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso diario de mortalidad SINADEF">
+          ${yGrid}
+          ${openBg}
+          ${lagBg}
+          ${xTicks}
+          ${bars}
+          ${expLine}
+          <polyline fill="none" stroke="#901031" stroke-width="2.5" stroke-linejoin="round" points="${maSolidPts.join(" ")}" />
+          ${maTail}
+          <circle cx="${xCenter(Math.max(0, n - 2)).toFixed(1)}" cy="${yAt(rows[Math.max(0, n - 2)].ma7).toFixed(1)}" r="3.4" fill="#901031" stroke="#fff" stroke-width="1" />
+          <line id="${uid}-hl" x1="-10" x2="-10" y1="${pt}" y2="${pt + ch}" stroke="#15313d" stroke-dasharray="3,3" stroke-width="1.1" opacity="0" />
+          <circle id="${uid}-dot" cx="-10" cy="-10" r="4.2" fill="#901031" stroke="#fff" stroke-width="1.3" opacity="0" />
+          <rect class="hit-area" x="${pl}" y="${pt}" width="${cw}" height="${ch}" fill="transparent" style="cursor:crosshair" />
+        </svg>
+        <div id="${uid}-tip" class="chart-tip hidden"></div>
+      </div>`;
+
+    const svg = document.getElementById(uid);
+    const tip = document.getElementById(`${uid}-tip`);
+    const hl = document.getElementById(`${uid}-hl`);
+    const dot = document.getElementById(`${uid}-dot`);
+    const hit = svg.querySelector(".hit-area");
+
+    hit.addEventListener("mousemove", (evt) => {
+      const rect = svg.getBoundingClientRect();
+      const relX = ((evt.clientX - rect.left) / rect.width) * W;
+      const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - pl) / stepX)));
+      const r = rows[idx];
+      const cx = xCenter(idx);
+      const cy = yAt(r.obs);
+      hl.setAttribute("x1", cx.toFixed(1));
+      hl.setAttribute("x2", cx.toFixed(1));
+      hl.setAttribute("opacity", "0.85");
+      dot.setAttribute("cx", cx.toFixed(1));
+      dot.setAttribute("cy", cy.toFixed(1));
+      dot.setAttribute("opacity", "1");
+
+      const pctDay = expD > 0 ? ((r.obs - expD) / expD) * 100 : 0;
+      const pctMa7 = expD > 0 ? ((r.ma7 - expD) / expD) * 100 : 0;
+      tip.innerHTML = `
+        <div style="font-weight:800;margin-bottom:2px;">${fmtDayDow(r.date)} · ${r.date.slice(0, 4)}${r.isOpenWeek ? ` <span style="color:#fca5a5;">· SE ${dpMeta.open_iso_week} en curso</span>` : ""}</div>
+        <div>Defunciones del día: <strong>${fmtInt(r.obs)}</strong> (${fmtPct(pctDay, 1)})</div>
+        <div>Media móvil 7 días: <strong>${r.ma7.toFixed(1)}/día</strong> (${fmtPct(pctMa7, 1)})</div>
+        <div>Esperado diario (2024–25): <strong>${expD.toFixed(1)}/día</strong></div>
+        ${r.isLag ? `<div style="color:#fde68a;font-size:11px;margin-top:3px;">⚠ Últimos ${lagDays} días sujetos a rezago de registro (aún subirán).</div>` : ""}`;
+      tip.classList.remove("hidden");
+      const px = (cx / W) * rect.width;
+      const tipX = Math.min(Math.max(8, px > rect.width * 0.58 ? px - 255 : px + 14), Math.max(8, rect.width - 250));
+      tip.style.left = `${tipX}px`;
+      tip.style.top = `10px`;
+    });
+    hit.addEventListener("mouseleave", () => {
+      hl.setAttribute("opacity", "0");
+      dot.setAttribute("opacity", "0");
+      tip.classList.add("hidden");
+    });
+  }
+
+  /* ========================================================================= */
   /* 0. DYNAMIC NATIONAL HERO & HEADER STATUS                                  */
   /* ========================================================================= */
   function renderHeroAndStatus(AUDIT, AN) {
@@ -422,9 +596,21 @@
     document.getElementById("footer-cut").textContent =
       `Monitor de Mortalidad en el Perú · Actualizado al ${fmtDateShort(ov.max_fecha)} · Última semana completa ${fmtDateShort(AN.meta.last_complete_sunday)} (provisional)`;
 
+    const dp = AN.daily_pulse;
+    const natDp = dp?.series?.["NAT:ALL"];
+    const openPill =
+      dp && dp.open_week_days > 0 && natDp
+        ? `<button type="button" class="pill is-red" id="btn-open-daily-pill" style="cursor:pointer;" title="Ver pulso diario hasta ${fmtDateShort(dp.max_date)}">SE ${dp.open_iso_week} en curso (${dp.open_week_days}/7 d): ${fmtInt(natDp.open_obs)} def. →</button>`
+        : "";
+
     document.getElementById("heading-status").innerHTML = `
       <span class="pill is-live"><i class="dot"></i> Actualizado: ${fmtDateShort(ov.max_fecha)}</span>
-      <span class="pill is-amber">Últ. sem. (${fmtDateShort(AN.meta.last_complete_sunday)}): provisional</span>`;
+      <span class="pill is-amber">Últ. sem. (${fmtDateShort(AN.meta.last_complete_sunday)}): provisional</span>
+      ${openPill}`;
+
+    document.getElementById("btn-open-daily-pill")?.addEventListener("click", () => {
+      OBS.openDailyPulse?.();
+    });
 
     const onsetTxt = surge
       ? `desde el ${fmtDateShort(surge.week_start)} (${surge.consecutive_weeks} sem.)`
@@ -867,7 +1053,8 @@
     let selKey = "PERÚ NACIONAL";
     let radarWin = 1; // 1 (Últ. sem., default!) | 4 | 12
     let sortBy = "pct"; // pct (default matches bars!) | excess | z | name
-    let chartMode = "curve"; // curve | weekly (cum/heat/contrib moved to Explorar!)
+    let chartMode = "curve"; // curve | weekly | daily
+    let dailyDays = 45; // 45 | 21
     let explorarView = "contrib"; // contrib | heat | cum
     let period = 156; // 156 | 52 | 12 | 2019
     let lugar = "ALL"; // ALL | EESS | DOM
@@ -1178,6 +1365,30 @@
             ? `Últimas 4 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)})`
             : `Últimas 12 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)})`;
 
+      const dp = AN.daily_pulse;
+      function resolveDailyEntry() {
+        if (!dp || !dp.series) return { entry: null, note: "" };
+        if (isNat) {
+          if (activeAge !== "ALL" && dp.series[`NAT_AGE:${activeAge}`]) return { entry: dp.series[`NAT_AGE:${activeAge}`], note: "" };
+          if (activeSex !== "ALL" && dp.series[`NAT_SEX:${activeSex}`]) return { entry: dp.series[`NAT_SEX:${activeSex}`], note: "" };
+          return { entry: dp.series[`NAT:${activeLugar}`] || dp.series["NAT:ALL"], note: "" };
+        }
+        const subNote = activeAge !== "ALL" || activeSex !== "ALL" || activeLugar !== "ALL" ? " · total territorial" : "";
+        if (tab === "reg" && dp.series[`REG:${activeItem.key}`]) return { entry: dp.series[`REG:${activeItem.key}`], note: subNote };
+        if (tab === "pcm" && dp.series[`PCM:${activeItem.key}`]) return { entry: dp.series[`PCM:${activeItem.key}`], note: subNote };
+        if (tab === "diris" && dp.series[`DIRIS:${activeItem.key}`]) return { entry: dp.series[`DIRIS:${activeItem.key}`], note: subNote };
+        if (tab === "lima43" && dp.series[`DIST:${activeItem.key}`]) return { entry: dp.series[`DIST:${activeItem.key}`], note: subNote };
+        return { entry: dp.series["NAT:ALL"], note: " · Perú nacional" };
+      }
+      const dailyResolved = resolveDailyEntry();
+      const dEntry = dailyResolved.entry;
+      const summaryLine =
+        chartMode === "daily" && dp && dEntry
+          ? `Pulso diario al <strong>${fmtDateShort(dp.max_date)}</strong>${dailyResolved.note} · ${dp.open_week_days > 0 ? `SE ${dp.open_iso_week} en curso (${dp.open_week_days}/7 d): <strong>${fmtInt(dEntry.open_obs)}</strong> vs. ${fmtInt(dEntry.open_exp7)} esperadas (7d) · ` : ""}Media móvil 7d: <strong>${dEntry.ma7}/día</strong> (${fmtPct(dEntry.ma7_pct, 1)})`
+          : lw
+            ? `Última semana (SE ${lw.iso_week}, <em>provisional</em>): <strong>${fmtInt(lw.observed)}</strong> observadas vs. ${fmtInt(lw.expected)} esperadas (${fmtPct(lw.p_score_pct, 1)})`
+            : `${fmtInt(r12.observed)} observadas vs. ${fmtInt(r12.expected)} esperadas (12 sem.)`;
+
       host.innerHTML = `
         <div class="dashboard">
           <!-- IZQUIERDA: RADAR EPIDEMIOLÓGICO (VENTANA 1s · 4s · 12s) -->
@@ -1270,7 +1481,7 @@
                   <span class="alert-label ${sm.cls}">${sm.label}</span>
                 </div>
                 <div class="chart-summary">
-                  ${lw ? `Última semana (SE ${lw.iso_week}, <em>provisional</em>): <strong>${fmtInt(lw.observed)}</strong> observadas vs. ${fmtInt(lw.expected)} esperadas (${fmtPct(lw.p_score_pct, 1)})` : `${fmtInt(r12.observed)} observadas vs. ${fmtInt(r12.expected)} esperadas (12 sem.)`}
+                  ${summaryLine}
                 </div>
               </div>
               ${!isPlainNational ? `
@@ -1284,12 +1495,18 @@
               <div class="mode-tabs" style="margin:0;border:0;padding:0;" role="group" aria-label="Tipo de visualización">
                 <button type="button" class="${chartMode === "curve" ? "active" : ""}" data-mode="curve">Observado / esperado</button>
                 <button type="button" class="${chartMode === "weekly" ? "active" : ""}" data-mode="weekly">Exceso semanal</button>
+                ${dp ? `<button type="button" class="${chartMode === "daily" ? "active" : ""}" data-mode="daily">Pulso diario</button>` : ""}
               </div>
               <div class="seg" aria-label="Ventana temporal">
-                <button type="button" class="${period === 156 ? "active" : ""}" data-period="156">3 años</button>
-                <button type="button" class="${period === 52 ? "active" : ""}" data-period="52">1 año</button>
-                <button type="button" class="${period === 12 ? "active" : ""}" data-period="12">12 semanas</button>
-                ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–26 (COVID)</button>` : ""}
+                ${chartMode === "daily" ? `
+                  <button type="button" class="${dailyDays === 45 ? "active" : ""}" data-ddays="45">45 días</button>
+                  <button type="button" class="${dailyDays === 21 ? "active" : ""}" data-ddays="21">21 días</button>
+                ` : `
+                  <button type="button" class="${period === 156 ? "active" : ""}" data-period="156">3 años</button>
+                  <button type="button" class="${period === 52 ? "active" : ""}" data-period="52">1 año</button>
+                  <button type="button" class="${period === 12 ? "active" : ""}" data-period="12">12 semanas</button>
+                  ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–26 (COVID)</button>` : ""}
+                `}
               </div>
             </div>
 
@@ -1345,24 +1562,33 @@
           </section>
         </div>`;
 
-      // Render active chart mode (curve | weekly)
+      // Render active chart mode (curve | weekly | daily)
       const chartHost = document.getElementById("anom-chart-host");
       const legHost = document.getElementById("anom-chart-legend");
-      renderObservatoryChart(chartHost, hydratedSeries, {
-        mode: chartMode,
-        period: period === 2019 ? 156 : period,
-        zeroBase: isNat && period === 2019,
-      });
-      legHost.innerHTML =
-        chartMode === "curve"
-          ? `<span class="key"><i></i> Observado</span>
-             <span class="key"><i class="exp"></i> Esperado (base 2024–25)</span>
-             <span class="key"><i class="band"></i> Banda predictiva 95%</span>
-             <span class="key"><i class="dot-amber"></i> Alerta 95%</span>
-             <span class="key"><i class="dot-red"></i> Anomalía ≥99%</span>
-             <span class="key"><i class="prov-sw"></i> Semanas provisionales</span>`
-          : `<span class="key"><i class="excess"></i> Exceso semanal sobre esperado</span>
-             <span class="key"><i class="exp"></i> Bajo lo esperado</span>`;
+      if (chartMode === "daily" && dp && dEntry) {
+        renderDailyPulseChart(chartHost, dp, dEntry, { days: dailyDays });
+        legHost.innerHTML =
+          `<span class="key"><i style="background:#901031;height:2.5px;"></i> Media móvil 7 días</span>
+           <span class="key"><i class="excess"></i> Defunciones diarias</span>
+           <span class="key"><i class="exp"></i> Esperado diario (base 2024–25)</span>
+           <span class="key"><i class="prov-sw"></i> Últimos ${dp.lag_days || 2} días (rezago de registro)</span>`;
+      } else {
+        renderObservatoryChart(chartHost, hydratedSeries, {
+          mode: chartMode === "daily" ? "curve" : chartMode,
+          period: period === 2019 ? 156 : period,
+          zeroBase: isNat && period === 2019,
+        });
+        legHost.innerHTML =
+          chartMode === "curve"
+            ? `<span class="key"><i></i> Observado</span>
+               <span class="key"><i class="exp"></i> Esperado (base 2024–25)</span>
+               <span class="key"><i class="band"></i> Banda predictiva 95%</span>
+               <span class="key"><i class="dot-amber"></i> Alerta 95%</span>
+               <span class="key"><i class="dot-red"></i> Anomalía ≥99%</span>
+               <span class="key"><i class="prov-sw"></i> Semanas provisionales</span>`
+            : `<span class="key"><i class="excess"></i> Exceso semanal sobre esperado</span>
+               <span class="key"><i class="exp"></i> Bajo lo esperado</span>`;
+      }
 
       // Render the 3 moved views inside Explorar (#sec-explorar-views)
       const expViewsHost = document.getElementById("sec-explorar-views");
@@ -1515,6 +1741,12 @@
           draw();
         })
       );
+      host.querySelectorAll("[data-ddays]").forEach((b) =>
+        b.addEventListener("click", () => {
+          dailyDays = Number(b.dataset.ddays);
+          draw();
+        })
+      );
       host.querySelectorAll("[data-lg]").forEach((b) =>
         b.addEventListener("click", () => {
           lugar = b.dataset.lg;
@@ -1590,6 +1822,12 @@
     OBS.setRadarWin = (w) => {
       radarWin = w;
       draw();
+    };
+
+    OBS.openDailyPulse = () => {
+      chartMode = "daily";
+      draw();
+      document.getElementById("sec-anomalias-body")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     OBS.jumpToDetectRegion = (regionRaw, scrollTop = true) => {
