@@ -3358,7 +3358,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261226b";
+    const v = "20261226c";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp, pnResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
@@ -3382,7 +3382,11 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
     renderEstallido(ATTR);
     renderCausas(UCOD, UHIST);
     renderAnomalias(AN);
-    renderPolicyNote(AN, AUDIT, PNOTE);
+    if (window.renderSinadefPolicyNote) {
+      window.renderSinadefPolicyNote(AN, AUDIT, ATTR, PNOTE, OBS);
+    } else {
+      renderPolicyNote(AN, AUDIT, PNOTE);
+    }
     renderQualityStrip(AUDIT, UCOD);
     renderPcm(AUDIT, AN);
     renderDistritos(AN);
