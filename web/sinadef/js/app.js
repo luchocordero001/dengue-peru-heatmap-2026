@@ -2829,10 +2829,468 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   /* ========================================================================= */
-  /* 7. CONNECTED 4-SPACE NAVIGATION                                           */
+  /* 6B. NOTA DE POLÍTICA (EPISODIO DIC 2026 · 3 OLAS, PRUEBAS Y RUTAS)        */
+  /* ========================================================================= */
+  function pnSvgTwoLayer() {
+    return `<svg viewBox="0 0 960 198" style="width:100%;height:auto;display:block;" role="img" aria-label="Modelo explicativo de dos capas">
+      <defs>
+        <linearGradient id="pnFloor" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e59866"/><stop offset="100%" stop-color="#d97736"/></linearGradient>
+        <linearGradient id="pnAmp" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#901031"/><stop offset="100%" stop-color="#6b0a24"/></linearGradient>
+      </defs>
+      <line x1="176" y1="24" x2="176" y2="154" stroke="#a8a29e" stroke-width="1.3" stroke-dasharray="3,3"/>
+      <text x="176" y="16" text-anchor="middle" font-size="10.2" font-weight="700" fill="#78716c">0% (Esperado 2024–25)</text>
+      <text x="378" y="16" text-anchor="middle" font-size="10" fill="#a8a29e">+35%</text>
+      <text x="578" y="16" text-anchor="middle" font-size="10" fill="#a8a29e">+70%</text>
+      <line x1="378" y1="22" x2="378" y2="154" stroke="#f0e7e9" stroke-width="1"/>
+      <line x1="578" y1="22" x2="578" y2="154" stroke="#f0e7e9" stroke-width="1"/>
+      <text x="164" y="50" text-anchor="end" font-size="11.8" font-weight="700" fill="#44403c">Distritos Bajo-DGE</text>
+      <text x="164" y="65" text-anchor="end" font-size="10.2" fill="#78716c">(0–65 casos SE 44–49)</text>
+      <rect x="176" y="34" width="204" height="35" rx="6" fill="url(#pnFloor)"/>
+      <text x="278" y="56" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">CAPA 1 · +34% a +46%</text>
+      <text x="392" y="49" font-size="11.3" font-weight="700" fill="#9a3412">Piso común metropolitano</text>
+      <text x="392" y="64" font-size="10.5" fill="#57534e">Noches tropicales 24–25 °C (+7 °C) + ola Influenza B/A (OPS)</text>
+      <text x="164" y="114" text-anchor="end" font-size="11.8" font-weight="700" fill="#901031">Distritos Alto-DGE</text>
+      <text x="164" y="129" text-anchor="end" font-size="10.2" fill="#78716c">(Lima Norte, SJM, Miraflores)</text>
+      <rect x="176" y="98" width="204" height="36" rx="6" fill="url(#pnFloor)" opacity="0.92"/>
+      <text x="278" y="120" text-anchor="middle" font-size="11.3" font-weight="700" fill="#fff">Capa 1 (~+38%)</text>
+      <rect x="383" y="98" width="174" height="36" rx="6" fill="url(#pnAmp)"/>
+      <text x="470" y="120" text-anchor="middle" font-size="11.8" font-weight="800" fill="#fff">CAPA 2 · +26 a +34 pp</text>
+      <text x="568" y="112" font-size="11.8" font-weight="800" fill="#901031">= +61% a +80% (80+: +85%)</text>
+      <text x="568" y="128" font-size="10.5" fill="#57534e">Dengue (DENV-3) + calor + gripe descompensando crónicas en 60+/80+</text>
+      <rect x="12" y="162" width="936" height="28" rx="6" fill="#faf2f4" stroke="#ead8dc"/>
+      <text x="24" y="180" font-size="11" font-weight="700" fill="#901031">Clave causal:</text>
+      <text x="102" y="180" font-size="11" fill="#44403c">La Capa 2 se replica en MINSA (+32 pp), EsSalud (+33 pp), Clínicas Privadas (+55 pp) y Domicilio 80+ (+22 pp), y fue nula en el dengue sin calor extremo de 2024.</text>
+    </svg>`;
+  }
+
+  function pnSvgMiniWave(c, color, yMax) {
+    const W = 340, H = 132, pl = 34, pr = 14, pt = 10, pb = 22;
+    const cw = W - pl - pr, ch = H - pt - pb, yMin = -20;
+    const xs = (i) => pl + (i / 12) * cw;
+    const ys = (v) => pt + ch - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ch;
+    let grid = "";
+    [0, 50, 100, 150].forEach((gv) => {
+      if (gv <= yMax) {
+        const y = ys(gv);
+        grid += `<line x1="${pl}" x2="${W - pr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${gv === 0 ? "#a8a29e" : "#efe6e8"}" stroke-width="${gv === 0 ? 1.1 : 0.7}"/>`;
+        grid += `<text x="${pl - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8.6" fill="#78716c">${gv >= 0 ? "+" : ""}${gv}%</text>`;
+      }
+    });
+    const vec = c.mean_weekly_ps || [];
+    const pts = vec.map((v, i) => `${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(" ");
+    const p51x = xs(11), p51y = ys(vec[11] ?? 0);
+    const p52x = xs(12), p52y = ys(c.ps_se52_4d ?? 0);
+    const xticks = [[0, "S40"], [4, "S44"], [7, "S47"], [10, "S50"], [11, "S51"], [12, "S52*"]]
+      .map(([i, l]) => `<text x="${xs(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="8.5" font-weight="${i >= 11 ? 800 : 600}" fill="${i >= 11 ? "#901031" : "#78716c"}">${l}</text>`)
+      .join("");
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+      ${grid}
+      <polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" points="${pts}"/>
+      <line x1="${p51x.toFixed(1)}" y1="${p51y.toFixed(1)}" x2="${p52x.toFixed(1)}" y2="${p52y.toFixed(1)}" stroke="${color}" stroke-width="2.1" stroke-dasharray="4,3"/>
+      <circle cx="${p51x.toFixed(1)}" cy="${p51y.toFixed(1)}" r="3.2" fill="${color}" stroke="#fff" stroke-width="1"/>
+      <circle cx="${p52x.toFixed(1)}" cy="${p52y.toFixed(1)}" r="3.4" fill="#fff" stroke="${color}" stroke-width="1.8"/>
+      ${xticks}
+    </svg>`;
+  }
+
+  function pnSvgPairedBars(rows, hiLabel, loLabel, xMax, subFn) {
+    const rowH = 44, topP = 28, botP = 12, W = 580, pl = 150, pr = 116, cw = W - pl - pr, xMin = -10;
+    const H = topP + rows.length * rowH + botP;
+    const xs = (v) => pl + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * cw;
+    const x0 = xs(0);
+    const ticks = xMax <= 100 ? [0, 25, 50, 75, 100] : [0, 30, 60, 90, 120];
+    const grid = ticks
+      .filter((t) => t <= xMax)
+      .map((t) => {
+        const tx = xs(t);
+        return `<line x1="${tx.toFixed(1)}" y1="${topP - 5}" x2="${tx.toFixed(1)}" y2="${H - botP}" stroke="${t === 0 ? "#a8a29e" : "#efe6e8"}" stroke-width="${t === 0 ? 1.2 : 0.8}"/>
+                <text x="${tx.toFixed(1)}" y="${topP - 9}" text-anchor="middle" font-size="9" fill="#78716c">${t >= 0 ? "+" : ""}${t}%</text>`;
+      })
+      .join("");
+    const pillX = W - 74;
+    const bars = rows
+      .map((r, i) => {
+        const y = topP + i * rowH + 5;
+        const vh = Number(r.ps_hi), vl = Number(r.ps_lo), dl = Number(r.delta_pp);
+        const h1 = vh >= 0 ? x0 : xs(vh), h2 = vh >= 0 ? xs(vh) : x0;
+        const l1 = vl >= 0 ? x0 : xs(vl), l2 = vl >= 0 ? xs(vl) : x0;
+        const dCol = dl >= 20 ? "#901031" : dl >= 10 ? "#9a3412" : "#78716c";
+        const dBg = dl >= 20 ? "#fde8ed" : dl >= 10 ? "#fef3c7" : "#f5f0f1";
+        const sub = subFn ? subFn(r) : "";
+        return `
+          <text x="${pl - 8}" y="${y + 13}" text-anchor="end" font-size="11" font-weight="700" fill="#1c1917">${esc(r.label)}</text>
+          ${sub ? `<text x="${pl - 8}" y="${y + 26}" text-anchor="end" font-size="9.2" fill="#78716c">${esc(sub)}</text>` : ""}
+          <rect x="${h1.toFixed(1)}" y="${y + 2}" width="${Math.max(2, h2 - h1).toFixed(1)}" height="11" rx="2.5" fill="#901031"/>
+          <text x="${(Math.max(h2, x0) + 4).toFixed(1)}" y="${y + 11}" font-size="9.6" font-weight="800" fill="#901031">${fmtPct(vh, 1)}</text>
+          <rect x="${l1.toFixed(1)}" y="${y + 16}" width="${Math.max(2, l2 - l1).toFixed(1)}" height="10" rx="2.5" fill="#b9a9ac"/>
+          <text x="${(Math.max(l2, x0) + 4).toFixed(1)}" y="${y + 24.5}" font-size="9.2" font-weight="600" fill="#57534e">${fmtPct(vl, 1)}</text>
+          <rect x="${pillX}" y="${y + 6}" width="66" height="18" rx="9" fill="${dBg}"/>
+          <text x="${pillX + 33}" y="${y + 18}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${dCol}">${dl >= 0 ? "+" : ""}${dl.toFixed(1)} pp</text>`;
+      })
+      .join("");
+    const legend = `
+      <rect x="${pl}" y="2" width="9" height="7" rx="2" fill="#901031"/><text x="${pl + 13}" y="9" font-size="9.5" font-weight="700" fill="#901031">${esc(hiLabel)}</text>
+      <rect x="${pl + 148}" y="2" width="9" height="7" rx="2" fill="#b9a9ac"/><text x="${pl + 161}" y="9" font-size="9.5" font-weight="600" fill="#57534e">${esc(loLabel)}</text>
+      <text x="${pillX + 33}" y="9" text-anchor="middle" font-size="9" font-weight="700" fill="#78716c">BRECHA Δ</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${legend}${grid}${bars}</svg>`;
+  }
+
+  function pnSvgNat2024vs2026(rec) {
+    const items = [
+      ["Total natural", rec.m24_all, rec.d26_all],
+      ["Edad 80+ años", rec.m24_80p, rec.d26_80p],
+      ["Cardiovascular", rec.m24_card, rec.d26_card],
+      ["Diabetes / Renal", rec.m24_diab, rec.d26_diab],
+      ["Neumonía / IRA", rec.m24_pneu, rec.d26_pneu],
+    ];
+    const W = 560, H = 232, pl = 122, pr = 48, pt = 34, pb = 18, cw = W - pl - pr, xMin = -15, xMax = 105;
+    const xs = (v) => pl + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * cw;
+    const x0 = xs(0);
+    const grid = [0, 25, 50, 75, 100]
+      .map((t) => `<line x1="${xs(t).toFixed(1)}" y1="${pt - 4}" x2="${xs(t).toFixed(1)}" y2="${H - pb}" stroke="${t === 0 ? "#78716c" : "#efe6e8"}" stroke-width="${t === 0 ? 1.2 : 0.8}"/>
+                   <text x="${xs(t).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#78716c">${t >= 0 ? "+" : ""}${t}%</text>`)
+      .join("");
+    const bars = items
+      .map(([lbl, v24, v26], i) => {
+        const y = pt + i * 36 + 3;
+        const a1 = v24 >= 0 ? x0 : xs(v24), a2 = v24 >= 0 ? xs(v24) : x0;
+        const b1 = v26 >= 0 ? x0 : xs(v26), b2 = v26 >= 0 ? xs(v26) : x0;
+        return `
+          <text x="${pl - 8}" y="${y + 17}" text-anchor="end" font-size="11" font-weight="700" fill="#1c1917">${lbl}</text>
+          <rect x="${a1.toFixed(1)}" y="${y + 2}" width="${Math.max(2.5, a2 - a1).toFixed(1)}" height="10.5" rx="2.5" fill="#0f766e"/>
+          <text x="${(v24 >= 0 ? a2 + 4 : a1 - 4).toFixed(1)}" y="${y + 10.5}" text-anchor="${v24 >= 0 ? "start" : "end"}" font-size="9.5" font-weight="700" fill="#0f766e">${fmtPct(v24, 1)}</text>
+          <rect x="${b1.toFixed(1)}" y="${y + 15}" width="${Math.max(2.5, b2 - b1).toFixed(1)}" height="11.5" rx="2.5" fill="#901031"/>
+          <text x="${(b2 + 4).toFixed(1)}" y="${y + 24}" font-size="9.8" font-weight="800" fill="#901031">${fmtPct(v26, 1)}</text>`;
+      })
+      .join("");
+    const legend = `
+      <rect x="${pl}" y="6" width="9" height="7" rx="2" fill="#0f766e"/>
+      <text x="${pl + 13}" y="13" font-size="9.6" font-weight="700" fill="#0f766e">Mega-brote 2024 (SE 10–17 · ${rec.m24_deng} muertes UCOD dengue)</text>
+      <rect x="${pl}" y="18" width="9" height="7" rx="2" fill="#901031"/>
+      <text x="${pl + 13}" y="25" font-size="9.6" font-weight="700" fill="#901031">Dic 2026 (SE 48–51 · ${rec.d26_deng} muertes UCOD dengue + calor + gripe)</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${legend}${grid}${bars}</svg>`;
+  }
+
+  function renderPolicyNote(AN, AUDIT, PNOTE) {
+    const host = document.getElementById("sec-policy-note-body");
+    if (!host) return;
+    if (!PNOTE || !AN) {
+      host.innerHTML = `<div class="loading-box">Nota de política no disponible temporalmente.</div>`;
+      return;
+    }
+
+    const cutDate = fmtDateShort(AUDIT?.overview?.max_fecha || AN.meta.max_fecha_raw);
+    const natAll = AN.national.postcovid_24_25.summary.ALL;
+    const lw = natAll.last_week;
+    const r12 = natAll.recent_12w;
+    const dp = AN.daily_pulse;
+    const dpNat = dp?.series?.["NAT:ALL"];
+    const dpLima = dp?.series?.["REG:LIMA METROPOLITANA"];
+
+    const stMap = Object.fromEntries((PNOTE.strata || []).map((s) => [s.tag, s]));
+    const instMap = Object.fromEntries((PNOTE.institutions || []).map((x) => [x.label, x]));
+    const limaNat = (PNOTE.nat_exp || []).find((r) => r.region.toLowerCase().includes("lima")) || PNOTE.nat_exp[0];
+    const olsTot = (PNOTE.ols || []).find((r) => r.target.includes("Total")) || PNOTE.ols[0];
+    const ageCauseRows = ["6_59", "60_79", "80p", "pneu", "card", "diab", "seps"].map((k) => stMap[k]).filter(Boolean);
+
+    let waveScale = "lima"; // lima | prov
+
+    function renderWaveCards() {
+      const blk = waveScale === "lima" ? PNOTE.waves_lima : PNOTE.waves_prov;
+      const yMax = waveScale === "lima" ? 150 : 200;
+      const colors = ["#901031", "#b45309", "#0f766e"];
+      return `<div class="pn-waves-grid">
+        ${blk.clusters
+          .map((c, idx) => {
+            const col = colors[idx % colors.length];
+            const isW3 = waveScale === "lima" && c.cluster === 3;
+            return `<article class="pn-wave-card" style="border-top:4px solid ${col};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="pn-kicker" style="color:${col};">${waveScale === "lima" ? "Oleada" : "Ola"} ${c.cluster} · n=${c.n_units} · ${fmtSigned(c.exc_12w_total)} (12s)</span>
+                ${isW3 ? `<span class="badge b-red">DESPEGUE EN NAVIDAD S52*</span>` : ""}
+              </div>
+              <h3>${esc(c.title)}</h3>
+              <div class="pn-wave-meta">S47–49: <b>${fmtPct(c.ps_late_nov, 1)}</b> → S50–51: <b style="color:${col};">${fmtPct(c.ps_mid_dec, 1)}</b> → S52* (4d): <b style="color:#901031;">${fmtPct(c.ps_se52_4d, 1)}</b></div>
+              ${pnSvgMiniWave(c, col, yMax)}
+              <div class="pn-wave-list">
+                ${(c.top_members || [])
+                  .slice(0, 6)
+                  .map((m) => `<span class="pn-chip">${esc(titleCaseTerr(m.name))} <b>${fmtPct(m.ps_se52_4d, 0)}</b></span>`)
+                  .join("")}
+              </div>
+            </article>`;
+          })
+          .join("")}
+      </div>`;
+    }
+
+    host.innerHTML = `
+      <article class="pn-hero">
+        <div class="pn-top-bar">
+          <span class="pn-kicker">NOTA DE POLÍTICA · EPISODIO DICIEMBRE 2026 · CORTE ${esc(cutDate.toUpperCase())}</span>
+          <div class="pn-actions">
+            <button type="button" class="btn" id="pn-btn-copy">Copiar enlace (#nota-politica)</button>
+            <button type="button" class="btn" id="pn-btn-print">Imprimir / PDF</button>
+            <button type="button" class="btn primary" id="pn-btn-daily">Ver Pulso diario en vivo →</button>
+          </div>
+        </div>
+        <h1>¿Por qué están muriendo más adultos mayores en diciembre y qué podemos hacer esta semana?</h1>
+        <div class="pn-salute">Carta abierta a los miembros del Ejecutivo (Presidencia, PCM, MINSA, INS, EsSalud y MEF)</div>
+        <p class="pn-prose">
+          En las últimas 12 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)}) han fallecido en el Perú <strong>${fmtInt(r12.excess)} personas más de lo esperado</strong> según el SINADEF, y la curva sigue acelerando: en la última semana cerrada (SE ${lw?.iso_week ?? 51}, <em>provisional</em>) el exceso nacional llegó a <strong>${fmtPct(lw?.p_score_pct, 1)} (${fmtSigned(lw?.excess)} defunciones)</strong>.
+          ${dp && dpNat ? `Más aún, el <strong>Pulso diario</strong> de la semana en curso (SE ${dp.open_iso_week}, ${dp.open_week_days} de 7 días al ${cutDate}) ya suma <strong>${fmtInt(dpNat.open_obs)} defunciones</strong> —superando en cinco días el total esperado para siete (${fmtInt(dpNat.open_exp7)})— con una media móvil de <strong>${fmtPct(dpNat.ma7_pct, 1)}</strong> en el país${dpLima ? ` y <strong>${fmtPct(dpLima.ma7_pct, 1)}</strong> en Lima Metropolitana` : ""}.` : ""}
+        </p>
+        <p class="pn-prose" style="margin-bottom:4px;">
+          Detectar la anomalía es solo el primer paso. Para responder con eficacia no basta con anunciar insumos: hay que precisar <strong>dónde avanza cada ola hoy, a quién está golpeando y qué la impulsa</strong>. Con ánimo constructivo compartimos los hallazgos de este análisis abierto con datos oficiales.
+        </p>
+
+        <div class="pn-kpis">
+          <div class="pn-kpi">
+            <div class="pn-kpi-lbl">Capa 1 · Piso metropolitano</div>
+            <div class="pn-kpi-val">${fmtPct(stMap.all?.ps_lo, 1)}</div>
+            <div class="pn-kpi-sub">Exceso en distritos <b>Bajo-DGE</b> (0–65 casos): noches 24–25 °C + Influenza B/A.</div>
+          </div>
+          <div class="pn-kpi">
+            <div class="pn-kpi-lbl">Capa 2 · Amplificador Alto-DGE</div>
+            <div class="pn-kpi-val">+${(stMap.all?.delta_pp ?? 26.4).toFixed(1)} pp</div>
+            <div class="pn-kpi-sub">Sube a <b>${fmtPct(stMap.all?.ps_hi, 1)}</b>. En <b>Clínicas Privadas</b> la brecha es <b>+${(instMap["Clínicas Privadas"]?.delta_pp ?? 54.7).toFixed(1)} pp</b>.</div>
+          </div>
+          <div class="pn-kpi">
+            <div class="pn-kpi-lbl">Foco etario · 80+ vs. 6–59</div>
+            <div class="pn-kpi-val">${fmtPct(stMap["80p"]?.ps_hi, 1)}</div>
+            <div class="pn-kpi-sub">En <b>80+</b> (p=${stMap["80p"]?.p_dge?.toFixed(3)}). En <b>6–59 años</b> el efecto es nulo (p=${stMap["6_59"]?.p_dge?.toFixed(3)}).</div>
+          </div>
+          <div class="pn-kpi is-alert">
+            <div class="pn-kpi-lbl">Alerta operativa · Oleada 3</div>
+            <div class="pn-kpi-val">+46% → +80%</div>
+            <div class="pn-kpi-sub">SJL, Ate, Lince, Surquillo, Pueblo Libre y San Isidro acaban de quebrar en Navidad.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1. HIPÓTESIS Y ESTRATIFICACIÓN -->
+      <section class="pn-section">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pn-kicker">1. Hipótesis de trabajo</div>
+            <h3 style="font-family:var(--serif);font-size:18px;margin:4px 0 8px;">Dengue descompensando enfermedades crónicas en adultos mayores (análogo COVID-19)</h3>
+            <p class="pn-prose" style="font-size:13.3px;margin:0;">
+              El salto simultáneo en muertes cardiovasculares, diabetes, insuficiencia renal, sepsis y neumonía en adultos mayores no es una coincidencia estadística.
+              De manera análoga a lo ocurrido durante la COVID-19 (cuando la mortalidad en diabéticos e hipertensos subió y bajó al ritmo de la ola viral), nuestra hipótesis es que <strong>el dengue —en sinergia con noches tropicales anómalas e influenza— está descompensando a adultos mayores con comorbilidades</strong>, aunque en el certificado suele consignarse la enfermedad crónica y no la infección desencadenante.
+            </p>
+          </div>
+          <div class="card">
+            <div class="pn-kicker">2. Cómo lo analizamos</div>
+            <h3 style="font-family:var(--serif);font-size:18px;margin:4px 0 8px;">Estratificar para ver lo que el promedio nacional esconde</h3>
+            <ul style="margin:0;padding-left:17px;font-size:13px;line-height:1.56;color:var(--ink-soft);">
+              <li><strong>Mortalidad natural depurada:</strong> excluimos causas violentas y eventos puntuales (como el derrumbe de Huancavelica).</li>
+              <li><strong>Patrón temporal:</strong> agrupamos las 43 principales provincias y los 34 mayores distritos de Lima + Callao según la aceleración semanal de su curva hasta el pulso navideño (21–24 dic).</li>
+              <li><strong>Residencia, institución y causas:</strong> cruzamos mortalidad por distrito de <em>residencia</em> con dengue DGE, microclima satelital ERA5-Land, institución (MINSA, EsSalud, Privados, Domicilio) y causa básica CIE-10.</li>
+              <li><strong>Control histórico:</strong> comparamos diciembre 2026 con el mega-brote de dengue de marzo–abril de 2024.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RESULTADOS: IDENTIFICAMOS TRES OLAS -->
+      <section class="pn-section">
+        <div class="pn-sec-head">
+          <div>
+            <div class="pn-kicker">3. Qué encontramos · Hallazgo principal</div>
+            <h2>Identificamos tres olas consecutivas —en el país y dentro de Lima Metropolitana</h2>
+          </div>
+          <div class="seg pn-no-print" role="tablist" aria-label="Escala de las olas">
+            <button type="button" class="active" data-pn-wscale="lima">Lima + Callao (34 dist.)</button>
+            <button type="button" data-pn-wscale="prov">Perú (43 provincias)</button>
+          </div>
+        </div>
+
+        <div class="pn-callout">
+          <strong>Ventana operativa abierta hoy:</strong> Mientras la Costa Norte y la <strong>Oleada 1 de Lima</strong> (Lima Norte, SJM y Callao) ya superaron <strong>+115%</strong>, el pulso navideño del 21 al 24 de diciembre muestra que <strong>14 distritos rezagados (Oleada 3: SJL, Ate, Lince, Surquillo, Pueblo Libre, San Isidro y La Molina)</strong> acaban de quebrar verticalmente al alza (de <strong>+46% a +80%</strong>). Todavía hay una ventana de días para reforzar sus emergencias antes de que repliquen el pico de Lima Norte.
+        </div>
+
+        <div id="pn-waves-host">${renderWaveCards()}</div>
+      </section>
+
+      <!-- 4. LAS CUATRO PRUEBAS VISUALES -->
+      <section class="pn-section">
+        <div class="pn-sec-head">
+          <div>
+            <div class="pn-kicker">Evidencia complementaria · Lima Metropolitana y Callao (n = ${PNOTE.n_districts} distritos)</div>
+            <h2>Doble piso explicativo, descarte de sesgo hospitalario y prueba de sinergia frente a 2024</h2>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="pn-kicker">Hallazgo 2 · Un doble piso explicativo, no una causa única</div>
+          <h3 style="margin:3px 0 8px;">Piso metropolitano (+34% a +46%) + amplificador donde circuló dengue (+26 a +34 pp)</h3>
+          ${pnSvgTwoLayer()}
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="pn-kicker">Hallazgo 3 · No es sesgo de hospitales públicos</div>
+            <h3 style="margin:3px 0 4px;">La brecha Alto-DGE vs. Bajo-DGE se repite en todas las redes y explota en Clínicas Privadas</h3>
+            <p class="chart-sub" style="margin-bottom:8px;">Exceso natural SE 48–51 por distrito de residencia (Top 11 vs. Bottom 11 tasa DGE SE 44–49).</p>
+            ${pnSvgPairedBars(PNOTE.institutions, "Alto-DGE (Top 11)", "Bajo-DGE (Bot 11)", 95, (r) => `80+: ${fmtPct(r.ps_hi_80, 0)} vs ${fmtPct(r.ps_lo_80, 0)}`)}
+            <div class="pn-callout is-teal" style="margin:10px 0 0;font-size:12.2px;">
+              <strong>Par vecino comparable:</strong> <b>Miraflores</b> (${PNOTE.miraflores.dge} casos DGE → <b>${fmtPct(PNOTE.miraflores.ps_all, 1)}</b> en 4 sem.) duplica a su vecino colindante <b>San Isidro</b> (${PNOTE.san_isidro.dge} casos DGE → <b>${fmtPct(PNOTE.san_isidro.ps_all, 1)}</b>), pese a compartir litoral y nivel socioeconómico.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="pn-kicker">Hallazgo 4 · Golpea a mayores de 80 años, no a jóvenes</div>
+            <h3 style="margin:3px 0 4px;">Nulo en 6–59 años; explosivo en 80+, Cardiovascular y Neumonía</h3>
+            <p class="chart-sub" style="margin-bottom:8px;">Solo <b>${PNOTE.hi_deng_share}%</b> del exceso en Alto-DGE (${PNOTE.hi_deng_ucod} actas) consigna dengue como causa básica.</p>
+            ${pnSvgPairedBars(ageCauseRows, "Alto-DGE (Top 11)", "Bajo-DGE (Bot 11)", 125, (r) => `ρ=${r.rho_dge >= 0 ? "+" : ""}${r.rho_dge.toFixed(2)} (p=${r.p_dge.toFixed(3)})`)}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="pn-kicker" style="color:var(--teal);">Hallazgo 5 · Control histórico 2024 vs. Dic 2026 (Lima)</div>
+            <h3 style="margin:3px 0 4px;">Es sinergia, no un brote ordinario de dengue</h3>
+            <p class="chart-sub" style="margin-bottom:8px;">En el mega-brote de marzo–abril 2024 Lima tuvo ${limaNat.m24_deng} muertes explícitas por dengue y <b>0%</b> de exceso en 80+, cardio o diabetes. En diciembre 2026 la colisión de DENV-3 + calor nocturno + influenza multiplica las muertes crónicas.</p>
+            ${pnSvgNat2024vs2026(limaNat)}
+          </div>
+
+          <div class="card">
+            <div class="pn-kicker">Rigor estadístico · Control multivariable y microclima ERA5-Land</div>
+            <h3 style="margin:3px 0 6px;">La tasa de dengue sigue dominando tras controlar por calor, edad y EsSalud</h3>
+            <p class="chart-sub" style="margin-bottom:10px;">
+              En una regresión conjunta sobre ${PNOTE.n_reg} distritos de Lima + Callao (R² = <strong>${olsTot.r2.toFixed(2)}</strong>), controlando simultáneamente por temperatura mínima nocturna, sensación térmica máxima, % de ≥80 años y % EsSalud, la tasa de dengue DGE aporta <strong>+${olsTot.dge_b.toFixed(1)} pp por desviación estándar (p = ${olsTot.dge_p.toFixed(3)})</strong>.
+            </p>
+            <p class="chart-sub" style="margin-bottom:10px;">
+              Al mismo tiempo, el microclima nocturno ERA5-Land explica por qué Lima Este (SJL/Ate) llegó rezagada como <strong>Oleada 3</strong>: sus noches promediaron <strong>22.7 °C</strong> (1–24 dic), entre <strong>2.0 y 2.5 °C</strong> más frescas que Lima Norte (<strong>24.7 °C</strong>, sensación máxima <strong>34.7 °C</strong>) y el litoral del Callao (<strong>25.2 °C</strong>).
+            </p>
+            <div class="pn-callout" style="margin:0;font-size:12.2px;">
+              <strong>Transparencia metodológica:</strong> la correlación ecológica es fuerte y consistente en 5 pruebas independientes, pero la confirmación causal definitiva exige la <strong>prueba clínica directa en 48–72 horas</strong> propuesta en la Ruta 1.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CUATRO RUTAS ACCIONABLES -->
+      <section class="pn-section">
+        <div class="pn-sec-head">
+          <div>
+            <div class="pn-kicker">4. De la evidencia a la decisión</div>
+            <h2>Cuatro rutas accionables en el corto plazo</h2>
+          </div>
+        </div>
+
+        <div class="pn-road-grid">
+          <article class="pn-road-card" style="--rc:#901031;">
+            <div class="pn-road-top">
+              <span class="pn-horizon">Ruta 1 · Próximas 48–72 horas</span>
+              <span class="pn-owner">INS · CDC Perú · EsSalud</span>
+            </div>
+            <h3>La prueba de oro clínica en emergencias geriátricas</h3>
+            <ul>
+              <li>Aplicar prueba simultánea de <strong>dengue (NS1/PCR) + panel viral respiratorio</strong> a 100 adultos ≥60 años que ingresen por descompensación cardíaca, diabética, renal o neumonía (aun sin fiebre clásica) en Lima Norte, SJM y Miraflores/Callao.</li>
+              <li>Auditar 50 historias clínicas de fallecidos ≥80 años por causa cardiovascular/sepsis de SE 50–51.</li>
+            </ul>
+            <div class="pn-road-impact"><strong>Resultado:</strong> en 72 horas el país sabrá con certeza clínica qué fracción del exceso es DENV-3 u otro virus oculto.</div>
+          </article>
+
+          <article class="pn-road-card" style="--rc:#b45309;">
+            <div class="pn-road-top">
+              <span class="pn-horizon">Ruta 2 · Inmediata (Días 1 a 5)</span>
+              <span class="pn-owner">MINSA · DIRIS · EsSalud · Clínicas Privadas</span>
+            </div>
+            <h3>Alerta de dengue atípico en 60+/80+ y adelanto en Oleada 3</h3>
+            <ul>
+              <li>Emitir alerta clínica a redes públicas y <strong>clínicas privadas</strong> sobre dengue atípico en mayores de 60 años con comorbilidades (manejo cauteloso de fluidos en falla cardíaca o renal y diagnóstico diferencial temprano).</li>
+              <li>Expandir <strong>esta semana</strong> el triaje geriátrico y camas UVICLIN en la <strong>Oleada 3</strong> (SJL, Ate, Lince, Surquillo, Pueblo Libre, San Isidro y La Molina) antes de que repliquen el pico de Lima Norte.</li>
+            </ul>
+            <div class="pn-road-impact"><strong>Resultado:</strong> reducir letalidad intrahospitalaria y evitar la saturación súbita en los 14 distritos que acaban de despegar.</div>
+          </article>
+
+          <article class="pn-road-card" style="--rc:#0f766e;">
+            <div class="pn-road-top">
+              <span class="pn-horizon">Ruta 3 · Próximos 7 días</span>
+              <span class="pn-owner">MINSA · SENAMHI · Municipios</span>
+            </div>
+            <h3>Escudo frente a noches tropicales (≥24 °C) e influenza</h3>
+            <ul>
+              <li>Activar alertas domiciliarias por noches ≥24 °C para adultos mayores (hidratación pautada, enfriamiento nocturno y revisión clínica de diuréticos/antihipertensivos).</li>
+              <li>Garantizar tratamiento temprano (oseltamivir) para IRAG y comunicar con transparencia que la vacunación de 6 a 20 años <strong>no reducirá la mortalidad de mayores de 60 este verano</strong>.</li>
+            </ul>
+            <div class="pn-road-impact"><strong>Resultado:</strong> reducir la Capa 1 (+34% a +46%) que golpea incluso en distritos casi sin dengue y frenar muertes domiciliarias.</div>
+          </article>
+
+          <article class="pn-road-card" style="--rc:#1e3a8a;">
+            <div class="pn-road-top">
+              <span class="pn-horizon">Ruta 4 · Decisiones presupuestales</span>
+              <span class="pn-owner">MEF · PCM · DGE</span>
+            </div>
+            <h3>Presupuesto por resultados e inteligencia sanitaria integrada</h3>
+            <ul>
+              <li>Vincular cada sol adicional de emergencia a una <strong>meta verificable de reducción de hospitalizaciones y muertes en mayores de 60 años</strong> por red y oleada.</li>
+              <li>Institucionalizar un tablero diario de alerta temprana que integre <strong>SINADEF + DGE + clima + ovitrampas</strong> para actuar semanas antes del pico, no después.</li>
+            </ul>
+            <div class="pn-road-impact"><strong>Resultado:</strong> pasar de comprar insumos a gobernar con metas sanitarias medibles y alertas anticipadas.</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. CÓMO REVISAR LOS DATOS EN 1 MINUTO -->
+      <section class="pn-section pn-no-print">
+        <div class="pn-guide-box">
+          <div style="flex:1;min-width:260px;">
+            <div class="pn-kicker">5. Explore los datos abiertos usted mismo</div>
+            <h3 style="margin:3px 0 4px;">Cómo verificar estas cifras en el Monitor en menos de 1 minuto</h3>
+            <p class="chart-sub" style="margin:0;">
+              <strong>1)</strong> En <b>Detectar</b> pulse <b>Pulso diario</b> para ver las defunciones día a día hasta el ${cutDate}. ·
+              <strong>2)</strong> En el <b>Radar</b> alterne entre <b>Regiones</b>, <b>DIRIS</b> y <b>Lima 43</b>. ·
+              <strong>3)</strong> Filtre bajo el gráfico por <b>Edad (60–79, 80+)</b>, <b>Lugar</b> o salte a <b>Causas CIE-10</b>.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn primary" id="pn-go-daily">Abrir Pulso diario →</button>
+            <button type="button" class="btn" id="pn-go-lima43">Ver Lima 43 distritos →</button>
+            <button type="button" class="btn" data-tab-jump="explicar">Ver Causas CIE-10 →</button>
+          </div>
+        </div>
+      </section>`;
+
+    // Wire wave scale toggle
+    host.querySelectorAll("[data-pn-wscale]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        waveScale = btn.dataset.pnWscale;
+        host.querySelectorAll("[data-pn-wscale]").forEach((b) => b.classList.toggle("active", b === btn));
+        const wh = document.getElementById("pn-waves-host");
+        if (wh) wh.innerHTML = renderWaveCards();
+      })
+    );
+
+    // Wire top & bottom quick actions
+    document.getElementById("pn-btn-print")?.addEventListener("click", () => window.print());
+    document.getElementById("pn-btn-copy")?.addEventListener("click", (e) => {
+      const url = `${window.location.origin}${window.location.pathname}#nota-politica`;
+      navigator.clipboard?.writeText(url).catch(() => {});
+      const btn = e.currentTarget;
+      const old = btn.textContent;
+      btn.textContent = "Enlace copiado ✓";
+      setTimeout(() => (btn.textContent = old), 1800);
+    });
+    const jumpDaily = () => {
+      OBS.activateTab?.("detectar");
+      setTimeout(() => OBS.openDailyPulse?.(), 60);
+    };
+    document.getElementById("pn-btn-daily")?.addEventListener("click", jumpDaily);
+    document.getElementById("pn-go-daily")?.addEventListener("click", jumpDaily);
+    document.getElementById("pn-go-lima43")?.addEventListener("click", () => {
+      OBS.activateTab?.("detectar");
+      setTimeout(() => document.querySelector('[data-tab="lima43"]')?.click(), 60);
+    });
+  }
+
+  /* ========================================================================= */
+  /* 7. CONNECTED 5-SPACE NAVIGATION                                           */
   /* ========================================================================= */
   function initTabs() {
-    const validTabs = ["detectar", "explorar", "explicar", "metodologia"];
+    const validTabs = ["detectar", "explorar", "explicar", "nota-politica", "metodologia"];
     const aliasMap = {
       monitor: "detectar",
       lienzo: "detectar",
@@ -2842,6 +3300,11 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       estallido: "explicar",
       atribucion: "explicar",
       causas: "explicar",
+      nota: "nota-politica",
+      politica: "nota-politica",
+      carta: "nota-politica",
+      accion: "nota-politica",
+      oleadas: "nota-politica",
       auditoria: "metodologia",
       vigilancia: "metodologia",
       bigquery: "metodologia",
@@ -2895,14 +3358,15 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261225t";
-    const [aResp, anResp, dResp, atResp, ucResp, uhResp] = await Promise.all([
+    const v = "20261226b";
+    const [aResp, anResp, dResp, atResp, ucResp, uhResp, pnResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_diff_2025_2026.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_attribution.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_cie10_ucod.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_ucod_history.json?v=${v}`, { cache: "no-store" }).catch(() => null),
+      fetch(`data/sinadef_policy_note.json?v=${v}`, { cache: "no-store" }).catch(() => null),
     ]);
     const AUDIT = await aResp.json();
     const AN = await anResp.json();
@@ -2910,13 +3374,15 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
     const ATTR = atResp && atResp.ok ? await atResp.json() : null;
     const UCOD = ucResp && ucResp.ok ? await ucResp.json() : null;
     const UHIST = uhResp && uhResp.ok ? await uhResp.json() : null;
+    const PNOTE = pnResp && pnResp.ok ? await pnResp.json() : null;
 
-    OBS.DATA = { AUDIT, AN, DIFF, ATTR, UCOD, UHIST };
+    OBS.DATA = { AUDIT, AN, DIFF, ATTR, UCOD, UHIST, PNOTE };
 
     renderHeroAndStatus(AUDIT, AN);
     renderEstallido(ATTR);
     renderCausas(UCOD, UHIST);
     renderAnomalias(AN);
+    renderPolicyNote(AN, AUDIT, PNOTE);
     renderQualityStrip(AUDIT, UCOD);
     renderPcm(AUDIT, AN);
     renderDistritos(AN);
