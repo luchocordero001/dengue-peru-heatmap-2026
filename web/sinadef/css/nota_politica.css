@@ -282,8 +282,11 @@
 #tab-nota-politica .ie-agehero {
   background: #fdf1f4; border: 1px solid #eac0cb; border-radius: 13px; padding: 18px;
 }
-#tab-nota-politica .ie-agehero strong {
+#tab-nota-politica .ie-agehero > strong {
   font-family: var(--serif); font-size: clamp(36px, 4.5vw, 48px); color: var(--nav); line-height: 1; display: block;
+}
+#tab-nota-politica .ie-agehero small strong {
+  font-weight: 700; color: var(--ink);
 }
 #tab-nota-politica .ie-agehero p { font-size: 13px; font-weight: 700; margin-top: 8px; color: var(--ink); }
 #tab-nota-politica .ie-question {
