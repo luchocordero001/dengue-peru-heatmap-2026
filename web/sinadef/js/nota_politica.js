@@ -40,8 +40,11 @@
     const dp = AN.daily_pulse;
     const dpNat = dp?.series?.["NAT:ALL"];
     const openDays = dp?.open_week_days || 5;
+    const expDaily = dpNat ? Number(dpNat.exp_daily || Math.round((dpNat.open_exp7 || 3096) / 7)) : 442;
     const rateSe51 = lw ? Math.round(lw.observed / 7) : 713;
     const rateSe52 = dpNat ? Math.round(dpNat.open_obs / Math.max(1, openDays)) : 714;
+    const excessDailySe52 = Math.round(rateSe52 - expDaily);
+    const pctDailySe52 = expDaily > 0 ? ((rateSe52 - expDaily) / expDaily) * 100 : 61.4;
     const openOver = dpNat ? dpNat.open_obs - dpNat.open_exp7 : 472;
 
     const sens = AN.baseline_sensitivity || [];
@@ -163,35 +166,24 @@
     };
 
     host.innerHTML = `
-      <!-- Barra compacta de lectura y acciones -->
-      <div class="ie-toolbar">
-        <div class="ie-toolbar-left">
-          <span class="ie-dot"></span>
-          <span>Inteligencia epidemiológica · Cinco momentos de trabajo · Corte ${esc(cutShort)}</span>
-        </div>
-        <div class="ie-toolbar-tools">
-          <div class="ie-view-toggle" role="group" aria-label="Modo de lectura">
-            <button type="button" class="active" id="ie-btn-tabs">Por momentos (1–5)</button>
-            <button type="button" id="ie-btn-full">Documento completo</button>
-          </div>
-          <button type="button" class="btn" id="ie-btn-copy">Copiar enlace</button>
-          <button type="button" class="btn" id="ie-btn-print">Imprimir / PDF</button>
-          <button type="button" class="btn primary" id="ie-btn-daily">Ver Pulso diario →</button>
-        </div>
-      </div>
-
-      <!-- Hero + 3 métricas ejecutivas -->
+      <!-- Hero compacto con controles integrados en una sola línea (sin doble cabecera ni KPIs repetidos) -->
       <section class="ie-hero">
-        <div class="ie-eyebrow"><span class="ie-dot"></span>Nota de política · Perú · Corte ${esc(cutShort)} (última semana calendario cerrada al ${esc(lastSunShort)} · registros provisionales)</div>
+        <div class="ie-hero-top">
+          <div class="ie-eyebrow"><span class="ie-dot"></span>Nota de política · Perú · Corte ${esc(cutShort)} (sem. cerrada al ${esc(lastSunShort)} · provisional)</div>
+          <div class="ie-toolbar-tools">
+            <div class="ie-view-toggle" role="group" aria-label="Modo de lectura">
+              <button type="button" class="active" id="ie-btn-tabs">Por momentos (1–5)</button>
+              <button type="button" id="ie-btn-full">Documento completo</button>
+            </div>
+            <button type="button" class="btn" id="ie-btn-copy">Copiar enlace</button>
+            <button type="button" class="btn" id="ie-btn-print">PDF</button>
+            <button type="button" class="btn primary" id="ie-btn-daily">Pulso diario →</button>
+          </div>
+        </div>
         <h1>La mortalidad ha alcanzado niveles extraordinarios en la costa peruana. <em>Todavía estamos a tiempo de anticipar la respuesta.</em></h1>
         <p class="ie-hero-lead">
-          La evidencia disponible plantea la hipótesis de una crisis sanitaria compuesta, en la que podrían estar concurriendo e interactuando el calor extremo, el dengue y la influenza. <strong>La incertidumbre sobre sus contribuciones causales no justifica postergar la respuesta.</strong> La evidencia se organiza en cinco espacios de trabajo conectados para orientar la acción pública; investigar y actuar no son fases excluyentes.
+          La evidencia disponible plantea la hipótesis de una crisis sanitaria compuesta (calor extremo, dengue e influenza). <strong>La incertidumbre sobre sus contribuciones causales no justifica postergar la respuesta.</strong> Cinco momentos conectados para pasar de la detección a la acción pública:
         </p>
-        <div class="ie-exec-metrics" aria-label="Resumen ejecutivo nacional">
-          <div><span>Últimas 12 semanas</span><strong>${fmtSigned(r12.excess)}</strong><small>Defunciones adicionales · IC 95%: ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)}</small></div>
-          <div><span>Semana ${lw?.iso_week ?? 51} · provisional</span><strong>${fmtPct(lw?.p_score_pct, 1)}</strong><small>${fmtSigned(lw?.excess)} sobre lo esperado · IC 95%: ${fmtInt(lw?.excess_lo95)}–${fmtInt(lw?.excess_hi95)}</small></div>
-          <div><span>Semana ${dp?.open_iso_week ?? 52} · ${openDays} de 7 días</span><strong>~${rateSe52}/día</strong><small>${fmtInt(dpNat?.open_obs)} registradas · registro parcial sujeto a rezago</small></div>
-        </div>
       </section>
 
       <!-- ======================== 5 MOMENTOS DE TRABAJO ======================== -->
@@ -242,19 +234,22 @@
 
             <div class="ie-grid-3" style="margin-bottom:13px;">
               <div class="ie-metric">
+                <span class="ie-metric-k">Últimas 12 semanas cerradas (al ${esc(lastSunShort)})</span>
                 <strong>${fmtSigned(r12.excess)}</strong>
-                <p>Defunciones adicionales en las últimas 12 semanas calendario cerradas.</p>
-                <small>IC 95%: ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)} · al ${esc(lastSunShort)} (base 2024–25).</small>
+                <p><b style="color:var(--nav);">${fmtPct(r12.p_score_pct, 1)} sobre lo esperado</b> · defunciones adicionales</p>
+                <small>IC 95%: ${fmtInt(r12.excess_lo95)}–${fmtInt(r12.excess_hi95)} · base 2024–25.</small>
               </div>
               <div class="ie-metric">
-                <strong>${fmtPct(lw?.p_score_pct, 1)}</strong>
-                <p>Exceso nacional en la última semana calendario cerrada (SE ${lw?.iso_week ?? 51}; registro provisional).</p>
-                <small>${fmtSigned(lw?.excess)} defunciones (IC 95%: ${fmtInt(lw?.excess_lo95)}–${fmtInt(lw?.excess_hi95)}).</small>
+                <span class="ie-metric-k">Última semana cerrada (SE ${lw?.iso_week ?? 51} · provisional)</span>
+                <strong>${fmtSigned(lw?.excess)}</strong>
+                <p><b style="color:var(--nav);">${fmtPct(lw?.p_score_pct, 1)} sobre lo esperado</b> (${fmtInt(lw?.observed)} vs. ${fmtInt(lw?.expected)})</p>
+                <small>IC 95%: ${fmtInt(lw?.excess_lo95)}–${fmtInt(lw?.excess_hi95)} · ~${rateSe51} def./día.</small>
               </div>
               <div class="ie-metric">
-                <strong>~${rateSe52}/día</strong>
-                <p>Defunciones registradas por día en los primeros ${openDays} días de SE ${dp?.open_iso_week ?? 52}.</p>
-                <small>SE ${lw?.iso_week ?? 51}: ~${rateSe51}/día. Comparación preliminar, sin inferir estabilización.</small>
+                <span class="ie-metric-k">Semana en curso (SE ${dp?.open_iso_week ?? 52} · ${openDays} de 7 días)</span>
+                <strong>${fmtSigned(excessDailySe52)}/día</strong>
+                <p><b style="color:var(--nav);">${fmtPct(pctDailySe52, 1)} sobre lo esperado diario</b> (${rateSe52} vs. ${Math.round(expDaily)}/día)</p>
+                <small>${fmtInt(dpNat?.open_obs)} registradas en ${openDays} días · preliminar, sujeta a rezago.</small>
               </div>
             </div>
 

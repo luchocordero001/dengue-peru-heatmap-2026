@@ -35,24 +35,32 @@
   background: var(--nav); color: #fff;
 }
 
-/* Hero + Executive Metrics */
-#tab-nota-politica .ie-hero { padding: 4px 0 14px; }
+/* Hero compacto con controles en una sola línea */
+#tab-nota-politica .ie-hero { padding: 2px 0 10px; }
+#tab-nota-politica .ie-hero-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 6px;
+}
 #tab-nota-politica .ie-eyebrow {
-  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--nav); display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+  font-size: 10.8px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--nav); display: flex; align-items: center; gap: 7px; margin: 0;
 }
 #tab-nota-politica .ie-dot {
   width: 8px; height: 8px; border-radius: 50%; background: var(--nav); display: inline-block; flex: none;
 }
 #tab-nota-politica .ie-hero h1 {
   font-family: var(--serif);
-  font-size: clamp(24px, 3vw, 35px);
-  line-height: 1.14; letter-spacing: -0.02em; font-weight: 700;
+  font-size: clamp(22px, 2.5vw, 31px);
+  line-height: 1.13; letter-spacing: -0.02em; font-weight: 700;
   max-width: 1080px; color: var(--ink); margin: 0;
 }
 #tab-nota-politica .ie-hero h1 em { font-style: normal; color: var(--nav); }
 #tab-nota-politica .ie-hero-lead {
-  font-size: 14.3px; color: var(--ink-soft); max-width: 1080px; margin-top: 9px; line-height: 1.56;
+  font-size: 13.8px; color: var(--ink-soft); max-width: 1080px; margin-top: 6px; line-height: 1.5;
+}
+#tab-nota-politica .ie-metric-k {
+  display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px;
 }
 #tab-nota-politica .ie-exec-metrics {
   margin-top: 13px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -79,8 +87,8 @@
 }
 #tab-nota-politica .ie-ftab {
   text-align: left; border: 1.5px solid var(--fbd); border-bottom: 1.5px solid var(--fbd);
-  background: var(--fbg); border-radius: 14px 14px 0 0;
-  padding: 11px 13px 12px; min-height: 118px; color: var(--ink);
+  background: var(--fbg); border-radius: 13px 13px 0 0;
+  padding: 9px 12px 10px; min-height: 98px; color: var(--ink);
   transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
   position: relative; opacity: 0.85; cursor: pointer;
 }
