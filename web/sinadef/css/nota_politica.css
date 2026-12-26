@@ -80,7 +80,11 @@
 }
 
 /* 5-Moment Folder Deck */
-#tab-nota-politica .ie-deck { margin-top: 10px; scroll-margin-top: 64px; }
+#tab-nota-politica .ie-deck { margin-top: 8px; scroll-margin-top: 64px; }
+#tab-nota-politica .ie-deck-title {
+  font-size: 14.5px; font-weight: 800; color: var(--ink);
+  letter-spacing: -0.01em; margin: 0 0 8px;
+}
 #tab-nota-politica .ie-folder-tabs {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px; align-items: end; position: relative; z-index: 2;
@@ -88,13 +92,13 @@
 #tab-nota-politica .ie-ftab {
   text-align: left; border: 1.5px solid var(--fbd); border-bottom: 1.5px solid var(--fbd);
   background: var(--fbg); border-radius: 13px 13px 0 0;
-  padding: 9px 12px 10px; min-height: 98px; color: var(--ink);
+  padding: 10px 13px 11px; min-height: 88px; color: var(--ink);
   transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
-  position: relative; opacity: 0.85; cursor: pointer;
+  position: relative; opacity: 0.86; cursor: pointer;
 }
 #tab-nota-politica .ie-ftab:hover { opacity: 1; transform: translateY(-2px); }
 #tab-nota-politica .ie-ftab.active {
-  opacity: 1; padding-bottom: 16px; margin-bottom: -2px;
+  opacity: 1; padding-bottom: 15px; margin-bottom: -2px;
   border-bottom-color: var(--fbg);
   box-shadow: 0 -4px 14px rgba(28, 25, 23, 0.05); z-index: 3;
 }
@@ -106,7 +110,7 @@
   margin-top: 3px; line-height: 1.15;
 }
 #tab-nota-politica .ie-fq {
-  font-size: 11.8px; color: var(--ink-soft); margin-top: 4px; line-height: 1.32; min-height: 32px;
+  font-size: 12.2px; font-weight: 600; color: var(--fc); margin-top: 5px; line-height: 1.3; min-height: 30px;
 }
 #tab-nota-politica .ie-fstat {
   font-size: 10.5px; font-weight: 800; color: var(--fc); margin-top: 6px;

@@ -199,37 +199,33 @@
       </section>
 
       <!-- ======================== 5 MOMENTOS DE TRABAJO ======================== -->
-      <section class="ie-deck" aria-label="Flujo de inteligencia epidemiológica en cinco momentos">
+      <section class="ie-deck" aria-label="De la inteligencia epidemiológica a la acción pública">
+        <div class="ie-deck-title">De la inteligencia epidemiológica a la acción pública</div>
         <div class="ie-folder-tabs" role="tablist" aria-label="Cinco momentos de trabajo">
           <button type="button" class="ie-ftab active" role="tab" aria-selected="true" data-ie-step="1" style="--fc:var(--c1);--fbg:var(--c1-bg);--fbd:var(--c1-bd)">
             <div class="ie-fnum">01</div>
             <div class="ie-ftitle">Detectar</div>
-            <div class="ie-fq">¿Qué está ocurriendo?</div>
-            <div class="ie-fstat">Señal epidemiológica</div>
+            <div class="ie-fq">¿Qué ocurre?</div>
           </button>
           <button type="button" class="ie-ftab" role="tab" aria-selected="false" data-ie-step="2" style="--fc:var(--c2);--fbg:var(--c2-bg);--fbd:var(--c2-bd)">
             <div class="ie-fnum">02</div>
             <div class="ie-ftitle">Comprender</div>
-            <div class="ie-fq">¿Cómo se configura y qué lo explica?</div>
-            <div class="ie-fstat">Diagnóstico situacional</div>
+            <div class="ie-fq">¿Cómo y por qué ocurre?</div>
           </button>
           <button type="button" class="ie-ftab" role="tab" aria-selected="false" data-ie-step="3" style="--fc:var(--c3);--fbg:var(--c3-bg);--fbd:var(--c3-bd)">
             <div class="ie-fnum">03</div>
             <div class="ie-ftitle">Orientar</div>
-            <div class="ie-fq">¿Qué decisiones debemos tomar?</div>
-            <div class="ie-fstat">Prioridades de intervención</div>
+            <div class="ie-fq">¿Qué debemos hacer?</div>
           </button>
           <button type="button" class="ie-ftab" role="tab" aria-selected="false" data-ie-step="4" style="--fc:var(--c4);--fbg:var(--c4-bg);--fbd:var(--c4-bd)">
             <div class="ie-fnum">04</div>
             <div class="ie-ftitle">Configurar</div>
             <div class="ie-fq">¿Cómo organizamos la respuesta?</div>
-            <div class="ie-fstat">Plan operativo</div>
           </button>
           <button type="button" class="ie-ftab" role="tab" aria-selected="false" data-ie-step="5" style="--fc:var(--c5);--fbg:var(--c5-bg);--fbd:var(--c5-bd)">
             <div class="ie-fnum">05</div>
             <div class="ie-ftitle">Conducir</div>
             <div class="ie-fq">¿Estamos logrando resultados?</div>
-            <div class="ie-fstat">Respuesta adaptativa</div>
           </button>
         </div>
 
