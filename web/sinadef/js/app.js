@@ -772,14 +772,14 @@
 
       const heatText = attrRow
         ? `Sensación térmica <strong>+${attrRow.delta_app_tmax}°C</strong> y mínimas nocturnas <strong>+${attrRow.delta_tmin}°C</strong> sobre el promedio 2024–25.`
-        : `Sensación térmica <strong>+8 a +10.4°C</strong> en la Costa (noches de 24–26°C). Explica <strong>45.8%</strong> del exceso en el panel 26 regiones.`;
+        : `Sensación térmica <strong>+8 a +10.4°C</strong> en la Costa (noches de 24–26°C). Se asocia con <strong>45.8%</strong> del exceso en el modelo ecológico de 26 regiones (pesos aún por confirmar clínicamente).`;
 
       const dengueText = attrRow
         ? `<strong>${fmtInt(attrRow.dengue_sinadef)}</strong> defunciones con mención de dengue (<strong>${attrRow.dengue_share_pct}%</strong> del exceso regional dic. 1–22).`
         : `Causa #1 en <strong>Lambayeque (27.6% UCOD)</strong> y en 6–20 años Costa Norte (42.3%); bajo en Lima (&lt;2%). 9.6% directo + 26.9% indirecto.`;
 
       const respText =
-        `Positividad oficial INS-CDC (WHO FluNet) saltó a <strong>17.9% en SE 48</strong> (Influenza B + A), impulsando neumonías en adultos mayores (+13.1% del exceso).`;
+        `Positividad oficial INS-CDC (WHO FluNet) saltó a <strong>17.9% en SE 48</strong> (Influenza B + A), coincidiendo con el repunte de neumonías en adultos mayores (13.1% en el modelo ecológico; requiere verificación clínica).`;
 
       const cards = [
         {
@@ -861,7 +861,7 @@
                 <span class="hyp-k">Causa UCOD #${idx + 1}</span>
                 <h4>${esc(c.short)}</h4>
                 <p><strong>${fmtInt(c.v26)}</strong> defunciones en últimas 4 sem. vs. ${fmtInt(c.base)} en línea base (<strong>${fmtSigned(c.delta)}</strong>).</p>
-                <small>${c.pct > 500 ? ">+500%" : fmtPct(c.pct, 1)} vs. 2024–2025</small>
+                <small>${c.pct > 500 ? `${fmtInt(c.base)}→${fmtInt(c.v26)} def.` : fmtPct(c.pct, 1)} vs. 2024–2025</small>
                 <button type="button" class="hyp-btn" data-open-ucod="${esc(ucodKey)}">Explorar curva CIE-10 →</button>
               </div>`
             )
@@ -2056,11 +2056,11 @@
       <div class="story-grid">
         <article class="story-card is-amber">
           <div>
-            <span class="badge b-amber">Factor #1 · Motor principal</span>
-            <div class="story-num" style="color:var(--amber);">45.8% <span style="font-size:13.5px;font-weight:700;color:var(--muted);">(${fmtSigned(2152)} muertes)</span></div>
+            <span class="badge b-amber">Factor #1 · Mayor peso ecológico</span>
+            <div class="story-num" style="color:var(--amber);">45.8% <span style="font-size:13.5px;font-weight:700;color:var(--muted);">(${fmtSigned(2164)} muertes · modelo ecológico)</span></div>
             <h3 class="story-h">Calor nocturno extremo por El Niño Costero</h3>
             <p class="story-p">
-              De Tumbes a Ica la sensación térmica subió <strong>+8 a +10.4 °C</strong> sobre lo habitual, con noches de <strong>24 a 26 °C</strong>. Sin enfriamiento nocturno, los adultos mayores de 60 y 80+ sufren descompensaciones cardíacas y pulmonares que rara vez se certifican como «golpe de calor».
+              De Tumbes a Ica la sensación térmica subió <strong>+8 a +10.4 °C</strong> sobre lo habitual, con noches cálidas persistentes. Sin enfriamiento nocturno, los adultos mayores de 60 y 80+ pueden sufrir descompensaciones cardíacas y pulmonares que rara vez se certifican como «golpe de calor». <em>Peso orientativo de panel regional, no atribución clínica definitiva.</em>
             </p>
           </div>
           <a href="#met-diario" class="story-link">Ver prueba diaria (r = +${lag1.r_natural} vs. violentas nulo) ↓</a>
@@ -2081,10 +2081,10 @@
         <article class="story-card is-cobalt">
           <div>
             <span class="badge b-blue">Factor #3 · Ola viral verificada</span>
-            <div class="story-num" style="color:var(--cobalt);">13.1% <span style="font-size:13.5px;font-weight:700;color:var(--muted);">(${fmtSigned(613)} muertes)</span></div>
+            <div class="story-num" style="color:var(--cobalt);">13.1% <span style="font-size:13.5px;font-weight:700;color:var(--muted);">(${fmtSigned(617)} muertes · modelo ecológico)</span></div>
             <h3 class="story-h">Brote atípico de Influenza B y A en verano</h3>
             <p class="story-p">
-              Los reportes oficiales del INS-CDC enviados a la <strong>OMS/OPS (FluNet)</strong> muestran que la positividad de influenza saltó a <strong>17.9% en SE 48</strong> (185 Inf. B + 105 Inf. A), explicando el repunte de <strong>+90% en neumonías</strong> aunque pocas actas consignen influenza.
+              Los reportes oficiales del INS-CDC enviados a la <strong>OMS/OPS (FluNet)</strong> muestran que la positividad de influenza saltó a <strong>17.9% en SE 48</strong> (185 Inf. B + 105 Inf. A), coincidiendo con el repunte de <strong>+91% en neumonías</strong> aunque pocas actas consignen influenza (requiere confirmación clínica).
             </p>
           </div>
           <a href="#met-flunet" class="story-link">Ver curva oficial WHO/OPS FluNet ↓</a>
@@ -2094,8 +2094,8 @@
       <div id="met-dengue-donde" class="card" style="border-top:4px solid var(--red);">
         <div class="ctrl-row">
           <div>
-            <h3 class="chart-title">No todo el país vive la misma crisis: dónde manda el dengue vs. dónde mandan calor e influenza</h3>
-            <p class="chart-sub">Causa Básica real (UCOD OMS Vol. 2) en las últimas 4 semanas completas (SE 48–51 · 2026 vs. promedio 2024–2025).</p>
+            <h3 class="chart-title">No todo el país vive la misma crisis: dónde el dengue certificado es alto vs. dónde es bajo (&lt;3%)</h3>
+            <p class="chart-sub">Causa Básica real (UCOD OMS Vol. 2) en las últimas 4 semanas completas (SE 48–51 · 2026 vs. promedio 2024–2025; incluye los 50 distritos completos de Lima y Callao).</p>
           </div>
           <a href="#bloque-causas" class="mini-pill is-link">Explorar las 48 geografías UCOD ↓</a>
         </div>
@@ -2109,7 +2109,7 @@
             </ul>
           </div>
           <div style="background:var(--amberbg);border:1px solid var(--amber-border);border-radius:11px;padding:14px 16px;">
-            <div style="font-size:11px;font-weight:800;color:var(--amber);text-transform:uppercase;">Dónde mandan el Calor extremo + Influenza B/A</div>
+            <div style="font-size:11px;font-weight:800;color:var(--amber);text-transform:uppercase;">Dónde el dengue certificado es bajo (&lt;3%) y predominan otras causas</div>
             <ul style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.62;">
               <li><strong>Lima Metropolitana (+47.2%, +1,830 muertes):</strong> Dengue = solo <strong>1.9%</strong> (36 muertes) frente a <strong>+531 neumonías</strong> y <strong>+426 cardiovasculares</strong>.</li>
               <li><strong>Callao (+51.9%) e Ica (+40.6%):</strong> Dengue = <strong>1.9% a 3.1%</strong> pese al exceso masivo; igual en distritos limeños con baja notificación de dengue.</li>
@@ -2299,7 +2299,7 @@
                 <td class="num">${fmtInt(b.ucod_2025)}</td>
                 <td class="num"><strong>${fmtInt(b.ucod_2026)}</strong></td>
                 <td class="num"><strong style="color:${b.ucod_delta >= 200 ? "var(--red)" : b.ucod_delta > 0 ? "var(--amber)" : "var(--teal)"};">${fmtSigned(b.ucod_delta)}</strong></td>
-                <td class="num">${b.ucod_pct_change > 500 ? ">+500%" : fmtPct(b.ucod_pct_change, 1)}</td>
+                <td class="num">${b.ucod_pct_change > 500 ? `${fmtInt(b.ucod_2025)}→${fmtInt(b.ucod_2026)}` : fmtPct(b.ucod_pct_change, 1)}</td>
                 <td class="num"><strong>${b.share_excess_pct}%</strong></td>
               </tr>`).join("")}
             </tbody>
@@ -2336,7 +2336,7 @@
         bHost.innerHTML = buckets
           .map((b) => {
             const st = calcSe48(terr.series[b]);
-            const pctLbl = st.base < 1 && st.v26 > 0 ? `+${st.v26} casos` : st.pct > 500 ? ">+500%" : fmtPct(st.pct, 0);
+            const pctLbl = st.base < 1 && st.v26 > 0 ? `+${st.v26} casos` : st.pct > 500 ? `${Math.round(st.base)}→${st.v26}` : fmtPct(st.pct, 0);
             return `<button type="button" class="mini-pill ${b === curBucket ? "active" : ""}" data-ub="${esc(b)}">${esc(b.split(" (")[0])} (${pctLbl})</button>`;
           })
           .join("");
@@ -2349,7 +2349,7 @@
 
         const curArr = terr.series[curBucket] || [];
         const curSt = calcSe48(curArr);
-        const pctTxt = curSt.base < 1 && curSt.v26 > 0 ? `+${curSt.v26}` : curSt.pct > 500 ? ">+500%" : fmtPct(curSt.pct, 1);
+        const pctTxt = curSt.base < 1 && curSt.v26 > 0 ? `+${curSt.v26}` : curSt.pct > 500 ? `${Math.round(curSt.base)}→${curSt.v26}` : fmtPct(curSt.pct, 1);
         scopeBar.innerHTML = `
           <div><strong>${esc(terr.label)}:</strong> ${esc(terr.desc)}</div>
           <div style="white-space:nowrap;">SE 48–51 (2026 vs. base 24–25): <strong>${fmtInt(curSt.v26)}</strong> vs. ${fmtInt(Math.round(curSt.base))} (<strong style="color:${curSt.pct >= 25 ? "var(--red)" : "var(--teal)"};">${pctTxt}</strong>)</div>`;

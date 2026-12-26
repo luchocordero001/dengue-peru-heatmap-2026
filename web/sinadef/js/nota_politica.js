@@ -95,6 +95,13 @@
     const inst = Object.fromEntries((PNOTE.institutions || []).map((x) => [x.label, x]));
     const olsTot = (PNOTE.ols || []).find((r) => r.target.includes("Total")) || { r2: 0.48, dge_b: 12.1, dge_p: 0.002 };
 
+    const inst80Counts = {
+      "EESS MINSA": "176/75 vs. 36/38",
+      "EESS EsSalud": "229/117 vs. 148/95",
+      "Clínicas Privadas": "82/50 vs. 53/41",
+      "FF.AA. / PNP / Otros": "59/30 vs. 33/27",
+      "Domicilio": "560/326 vs. 249/166",
+    };
     const instRowsHtml = (PNOTE.institutions || [])
       .map(
         (r) => `<tr>
@@ -102,7 +109,7 @@
           <td class="num"><strong>${fmtPct(r.ps_hi, 1)}</strong></td>
           <td class="num">${fmtPct(r.ps_lo, 1)}</td>
           <td class="num"><strong>${r.delta_pp >= 0 ? "+" : ""}${Number(r.delta_pp).toFixed(1)} pp</strong></td>
-          <td class="num">${fmtPct(r.ps_hi_80, 0)} vs ${fmtPct(r.ps_lo_80, 0)}</td>
+          <td class="num">${fmtPct(r.ps_hi_80, 0)} vs ${fmtPct(r.ps_lo_80, 0)}<br><span class="ie-muted-sm">(${inst80Counts[r.label] || "obs/esp"})</span></td>
         </tr>`
       )
       .join("");
@@ -141,15 +148,20 @@
         ["Aceleración reciente (señal preliminar)", "Incremento más pronunciado en el pulso parcial navideño (4 días).", "San Juan de Lurigancho, Ate, Lince, Surquillo, Pueblo Libre, San Isidro y La Molina.", "Evaluar hoy presión en emergencias y activar refuerzos preventivos esta semana."],
       ];
       const meta = isLima ? metaLima : metaPeru;
-      return (blk.clusters || []).map((c, idx) => ({
-        name: meta[idx][0],
-        n: c.n_units,
-        values: [c.ps_late_nov, c.ps_mid_dec, c.ps_se52_4d],
-        excess: c.exc_12w_total,
-        desc: meta[idx][1],
-        examples: meta[idx][2],
-        action: meta[idx][3],
-      }));
+      return (blk.clusters || []).map((c, idx) => {
+        const wv = c.mean_weekly_ps || [];
+        const ps50 = wv.length >= 11 ? wv[10] : c.ps_mid_dec;
+        const ps51 = wv.length >= 12 ? wv[11] : c.ps_se51;
+        return {
+          name: meta[idx][0],
+          n: c.n_units,
+          values: [c.ps_late_nov, ps50, ps51, c.ps_se52_4d],
+          excess: c.exc_12w_total,
+          desc: meta[idx][1],
+          examples: meta[idx][2],
+          action: meta[idx][3],
+        };
+      });
     }
 
     const datasets = {
@@ -336,20 +348,20 @@
                 </div>
                 <div class="ie-detailbox" id="ie-group-detail" aria-live="polite"></div>
                 <details>
-                  <summary>Ver cifras por periodo y acumulado de defunciones adicionales</summary>
+                  <summary>Ver cifras por semana (SE 47–49, SE 50, SE 51 y SE 52* parcial) y acumulado 12 sem.</summary>
                   <div class="inside ie-scrolltable">
                     <table>
-                      <thead><tr><th>Patrón (agrupado en SE 40–51)</th><th class="num">Territorios</th><th class="num">SE 47–49</th><th class="num">SE 50–51</th><th class="num">SE 52* (4d)</th><th class="num">Exceso 12 sem.</th></tr></thead>
+                      <thead><tr><th>Patrón (agrupado en SE 40–51)</th><th class="num">Terr.</th><th class="num">SE 47–49</th><th class="num">SE 50</th><th class="num">SE 51</th><th class="num">SE 52* (4d)</th><th class="num">Exceso 12s</th></tr></thead>
                       <tbody id="ie-trajectory-table"></tbody>
                     </table>
                   </div>
                 </details>
                 <p class="ie-source">
-                  <strong>Cautela metodológica:</strong> el agrupamiento de trayectorias se realizó exclusivamente sobre mortalidad natural de <strong>SE 40–51</strong> (patrón descriptivo, no prueba de propagación causal). El punto <strong>SE 52*</strong> corresponde a una proyección de 4 días (21–24 dic.), sin intervalos de confianza y sujeta a rezago de registro; debe leerse como señal preliminar para activar vigilancia temprana. En esta dimensión el corte de SE 52* usa cuatro días (21–24 dic.); en el Momento 1 se usan cinco (21–25 dic.). No son estimaciones directamente intercambiables.
+                  <strong>Cautelas metodológicas y conciliación con la meseta nacional:</strong> (1) El agrupamiento Ward se ejecutó desde su diseño original únicamente sobre mortalidad natural de <strong>SE 40–51</strong> (excluyendo SE 52* de la matriz de distancia; por ello los grupos y promedios de SE 40–51 son estables). (2) Al separar <strong>SE 50</strong> y <strong>SE 51</strong> con la misma ventana semanal se ve por qué el ritmo nacional luce como meseta (~713 vs. ~714/día): las 25 provincias de Sierra/Selva pasan de +19.9% en SE 51 a +15.6% en SE 52*, y en Lima Norte/SJM/Callao pasan de +115.7% a +106.1%. (3) <strong>SE 52*</strong> es un <strong>dato parcial de 4 días (21–24 dic.)</strong>, sin intervalos de confianza y sujeto a rezago (no intercambiable con el pulso de 5 días del Momento 1).
                 </p>
               </div>
               <div class="ie-notice">
-                <strong>Aceleración preliminar en Lima y Callao:</strong> en el grupo de 14 distritos de menor exceso hasta SE 51 (entre ellos San Juan de Lurigancho, Ate, Lince, Surquillo, Pueblo Libre, San Isidro y La Molina), la señal preliminar de 4 días en SE 52* sube de <strong>+37.8% a +79.5%</strong>. La señal requiere corroboración con las series de mortalidad, completitud y la demanda de emergencias antes de interpretarla como tendencia consolidada.
+                <strong>Señal débil y posible regresión a la media en 14 distritos de Lima y Callao:</strong> en el grupo de menor exceso hasta SE 51 (SJL, Ate, Lince, Surquillo, Pueblo Libre, San Isidro y La Molina, entre otros), el dato parcial de 4 días en SE 52* pasa de <strong>+46.2% en SE 51 a +79.5%</strong>. Al haber sido seleccionados por tener menor exceso previo, parte de este rebote en una ventana de 4 días puede deberse a <strong>regresión a la media</strong> y ruido muestral; conviene corroborarlo con la demanda real de emergencias antes de asumirlo como tendencia consolidada.
               </div>
             </div>
 
@@ -392,19 +404,19 @@
                       </tbody>
                     </table>
                   </div>
-                  <p class="ie-source">Mortalidad natural SE 48–51 (base 2024–25). En Perú nacional, 21–59 aporta +722 (14.5%) y 6–20 aporta +87 (1.7%). Comparar formalmente la asociación dengue-mortalidad entre edades requiere términos de interacción; distintos valores p no demuestran por sí solos diferencia entre estratos.</p>
+                  <p class="ie-source"><strong>Conciliación de totales (SE 48–51):</strong> los +1,044 en 80+ corresponden a los <strong>33 distritos mayores</strong> de Lima y Callao (mortalidad natural, promedio simple 2024–25), mientras que los +1,226 de «Explicar» incluyen los <strong>50 distritos completos</strong> de Lima y Callao (todas las causas, modelo Serfling). A nivel nacional, los +4,959 (edades 0–120, corte 25 dic.) difieren de los +4,728 del panel de «Explicar» (corte 22 dic., antes de 3 días de rezago tardío). Comparar formalmente la asociación dengue-mortalidad entre edades requiere términos de interacción.</p>
                 </div>
 
                 <div class="ie-card">
                   <h3>Desglose por red e institución (distrito de residencia, SE 48–51)</h3>
                   <div class="ie-scrolltable">
                     <table>
-                      <thead><tr><th>Lugar / Red</th><th class="num">Mayor DGE</th><th class="num">Menor DGE</th><th class="num">Brecha</th><th class="num">En 80+</th></tr></thead>
+                      <thead><tr><th>Lugar / Red</th><th class="num">Mayor DGE</th><th class="num">Menor DGE</th><th class="num">Brecha</th><th class="num">En 80+ (obs/esp)</th></tr></thead>
                       <tbody>${instRowsHtml}</tbody>
                     </table>
                   </div>
                   <p class="ie-source">
-                    <strong>Matiz en Clínicas Privadas:</strong> la brecha de +54.7 pp es amplia principalmente porque en los distritos con menos dengue su exceso es casi nulo (+3.6%); en los de mayor dengue, su exceso (+58.3%) es menor que en MINSA (+68.7%) o EsSalud (+71.3%).
+                    <strong>Matices por red:</strong> (1) En <strong>MINSA 80+</strong>, el −4% en distritos de menor dengue se apoya en un denominador reducido (<strong>36 obs. vs. 37.5 esp.</strong> frente a <strong>176 vs. 75 esp.</strong> en mayor dengue), ya que los distritos residenciales de ese grupo concentran las defunciones de 80+ en EsSalud, clínicas privadas y domicilio. (2) En <strong>Clínicas Privadas</strong>, la brecha de +54.7 pp surge del bajo exceso en distritos de menor dengue (+3.6%); en los de mayor dengue (+58.3%) es menor que en MINSA (+68.7%) o EsSalud (+71.3%).
                   </p>
                 </div>
               </div>
@@ -414,16 +426,16 @@
             <div class="ie-research-pane" data-ie-pane="causes">
               <h3 class="ie-research-heading">¿Qué mecanismos podrían explicar la anomalía?</h3>
               <div class="ie-card" style="margin-bottom:13px;">
-                <h3>La anomalía no se limita al dengue: cinco grupos de causas en nueve regiones de la costa</h3>
-                <p class="ie-muted-sm">Series de vigilancia UCOD en la costa al cierre de 2026 muestran un ascenso concurrente en cinco grandes causas:</p>
+                <h3>La anomalía no se limita al dengue: cinco grupos de causas UCOD (Perú, 1–22 dic. 2026 vs. 2025)</h3>
+                <p class="ie-muted-sm">Causa básica codificada con reglas OMS Vol. 2 (números absolutos reales; en dengue se reporta el salto absoluto por base muy pequeña en 2025, evitando topes como «+500%»):</p>
                 <div class="ie-coastal-grid">
-                  <div><strong>+500%</strong><span>Dengue</span></div>
-                  <div><strong>+115%</strong><span>Neumonía, IRA y virus respiratorios</span></div>
-                  <div><strong>+80%</strong><span>Sepsis</span></div>
-                  <div><strong>+70%</strong><span>Cardiovascular y cerebrovascular</span></div>
-                  <div><strong>+70%</strong><span>Diabetes, renal y metabólico</span></div>
+                  <div><strong>+1,242</strong><span>Neumonía / IRA (+91.1% · 1,363→2,605)</span></div>
+                  <div><strong>+964</strong><span>Cardiovascular (+48.6% · 1,985→2,949)</span></div>
+                  <div><strong>+432</strong><span>Dengue UCOD (2→434 def.)</span></div>
+                  <div><strong>+284</strong><span>Diabetes / Renal (+40.4% · 703→987)</span></div>
+                  <div><strong>+124</strong><span>Sepsis (+53.0% · 234→358)</span></div>
                 </div>
-                <p class="ie-source">No equiparar directamente con las estimaciones SE 48–51 ni sumar los porcentajes. La concurrencia sustenta investigar mecanismos compartidos, no atribuir causalidad directa.</p>
+                <p class="ie-source">Ventana nacional 1–22 de diciembre (corte SINADEF al 25 dic., tabla UCOD de «Explicar»). La concurrencia de ascensos en cinco causas sustenta investigar mecanismos compartidos, no atribuir causalidad directa.</p>
               </div>
 
               <div class="ie-grid-2" style="margin-bottom:13px;">
@@ -446,7 +458,7 @@
 
                 <div class="ie-card">
                   <h3>Escenario explicativo cuantitativo nacional (SE 48–51)</h3>
-                  <p class="ie-muted-sm" style="margin-bottom:8px;">Panel de 26 regiones sobre exceso natural (${fmtInt(decompBlk?.excess_natural || 4728)} def. en SE 48–51). Pesos orientativos del modelo ecológico de «Explicar», no fracciones atribuibles causales identificadas.</p>
+                  <p class="ie-muted-sm" style="margin-bottom:8px;">Panel de 26 regiones sobre exceso natural (${fmtInt(decompBlk?.excess_natural || 4728)} def. en SE 48–51, corte al 22 dic. —vs. 4,959 al 25 dic. en el desglose etario—). Pesos orientativos del modelo ecológico de «Explicar», no fracciones atribuibles causales identificadas.</p>
                   ${decompBarsHtml}
                   <p class="ie-source"><strong>Lectura prudente:</strong> el modelo asigna el mayor peso al calor nocturno (45.8%); el componente asociado a DGE (26.8%) no distingue subregistro, descompensaciones precipitadas por dengue o presión asistencial. No debe interpretarse como contribución causal cuantificada.</p>
                 </div>
@@ -505,11 +517,11 @@
               <div class="ie-card" style="margin-top:13px;">
                 <h3>Plausibilidad externa: tres hipótesis que admiten mecanismos compartidos</h3>
                 <div class="ie-mechanisms">
-                  <div><strong>Dengue</strong><p>Una cohorte poblacional de Singapur de 65,207 adultos con dengue confirmado observó mayor riesgo de eventos cardiovasculares nuevos durante los 30 días posteriores (OR ajustado 10.63; IC 95% 7.56–15.48).</p><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12554185/" target="_blank" rel="noopener">Estudio de cohorte</a> · No estima el aporte causal en Perú.</small></div>
+                  <div><strong>Dengue</strong><p>Una cohorte de Singapur (65,207 adultos con dengue confirmado) observó mayor riesgo cardiovascular en los 30 días posteriores: <strong>OR ajustado 2.92 para eventos cardiovasculares mayores (MACE)</strong> y 10.63 para un compuesto amplio que incluye arritmias y trombosis. En mayores de 60 años, el exceso absoluto fue de <strong>1.25 eventos por cada 100 personas</strong>.</p><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12554185/" target="_blank" rel="noopener">Estudio de cohorte (PMC12554185)</a> · Desenlace distinto al de influenza; no comparar directamente ni extrapolar a Perú.</small></div>
                   <div><strong>Estrés térmico</strong><p>La exposición a calor extremo puede agravar enfermedades cardiovasculares, respiratorias, diabéticas y renales, aun sin registro de golpe de calor.</p><small><a href="https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health" target="_blank" rel="noopener">OMS · Calor y salud</a>.</small></div>
-                  <div><strong>Influenza</strong><p>Un estudio de casos autocontrolados estimó una razón de incidencias de infarto de 6.05 (IC 95% 3.86–9.50) durante los siete días posteriores a influenza confirmada.</p><small><a href="https://www.nejm.org/doi/full/10.1056/NEJMoa1702090" target="_blank" rel="noopener">NEJM · Kwong et al.</a>; <a href="https://www.paho.org/es/documentos/actualizacion-regional-influenza-otros-virus-respiratorios-semana-epidemiologica-46-27" target="_blank" rel="noopener">OPS · SE 46 de 2026</a>.</small></div>
+                  <div><strong>Influenza</strong><p>Un estudio de casos autocontrolados estimó una razón de incidencias de <strong>infarto agudo de miocardio de 6.05</strong> (IC 95% 3.86–9.50) durante los siete días posteriores a influenza confirmada.</p><small><a href="https://www.nejm.org/doi/full/10.1056/NEJMoa1702090" target="_blank" rel="noopener">NEJM · Kwong et al.</a> (mide solo infarto en 7 días; no comparable directamente con el compuesto de 30 días de dengue); <a href="https://www.paho.org/es/documentos/actualizacion-regional-influenza-otros-virus-respiratorios-semana-epidemiologica-46-27" target="_blank" rel="noopener">OPS · SE 46 de 2026</a>.</small></div>
                 </div>
-                <p class="ie-source">Evidencia de plausibilidad biológica y epidemiológica, no validación de los pesos del escenario ecológico peruano.</p>
+                <p class="ie-source">Evidencia de plausibilidad biológica y epidemiológica con desenlaces y ventanas distintas entre sí; no valida los pesos del escenario ecológico peruano.</p>
               </div>
             </div>
 
@@ -535,7 +547,7 @@
 
             <div class="ie-card" style="margin-bottom:13px;">
               <h3>Decisión territorial: contener, anticipar y vigilar</h3>
-              <p class="ie-muted-sm">Agrupamiento descriptivo SE 40–51; proyección preliminar SE 52* al 24 dic. No constituye un ranking causal.</p>
+              <p class="ie-muted-sm">Agrupamiento descriptivo SE 40–51; dato parcial SE 52* al 24 dic. No constituye un ranking causal.</p>
               <div class="ie-priority-grid">
                 <div class="ie-priority contain"><span>Contener · ahora</span><h4>7 provincias de crisis instalada</h4><b>+2,484</b><small>Exceso 12 semanas (grupo)</small><p>Predomina costa norte. Proteger a vulnerables y sostener capacidad asistencial; ejemplos: Chiclayo, Trujillo, Piura.</p></div>
                 <div class="ie-priority anticipate"><span>Anticipar · ahora</span><h4>11 provincias en aceleración</h4><b>+3,321</b><small>Exceso 12 semanas (grupo)</small><p>Lima, Callao, Ica y otros. Preparar capacidad y observar señales anticipatorias. En Lima y Callao, 14 distritos con aceleración preliminar reciente.</p></div>
@@ -554,8 +566,8 @@
               <div class="ie-card">
                 <h3>¿Cuándo intervenir?</h3>
                 <div class="ie-orient-hl"><strong>14</strong><span>distritos con aceleración preliminar reciente</span></div>
-                <p style="font-size:13px;color:var(--ink-soft);">Estudiar la señal de +37.8% a +79.5% (pulso parcial 4 días) y verificar presión en emergencias. Preparar capacidad antes de un eventual incremento adicional.</p>
-                <p class="ie-source">La proyección es preliminar; no predice necesariamente el pico ni la saturación.</p>
+                <p style="font-size:13px;color:var(--ink-soft);">Corroborar la señal de +46.2% (SE 51) a +79.5% (dato parcial de 4 días, sujeto a posible regresión a la media) con la demanda real de emergencias y preparar capacidad preventiva.</p>
+                <p class="ie-source">El dato parcial de 4 días no predice necesariamente el pico ni la saturación.</p>
               </div>
             </div>
 
@@ -612,7 +624,7 @@
                   <div class="ie-signal-box"><strong>Justificación:</strong> el exceso es alto incluso en distritos con menor tasa notificada de dengue (+34.3%). Proteger a la población vulnerable frente al calor y la infección es pertinente aunque cambie la hipótesis causal.</div>
                   <h4>¿Qué hacer?</h4>
                   <ul>
-                    <li>Activar alertas por estrés térmico con SENAMHI y umbrales locales: ≥24 °C nocturnos como referencia operativa provisional, a validar. Promover enfriamiento, hidratación individualizada según condición clínica y evaluación médica de medicación cuando corresponda.</li>
+                    <li>Activar alertas por estrés térmico con SENAMHI usando <strong>umbrales locales por zona o anomalías respecto de lo habitual</strong> (p. ej., >percentil 90 o +3 °C sobre la normal nocturna de cada zona): un umbral fijo de 24 °C dejaría fuera a distritos prioritarios como SJL o Ate (promedio 22.7 °C en Lima Este). Promover enfriamiento, hidratación individualizada según condición clínica y evaluación médica de medicación cuando corresponda.</li>
                     <li>Con municipios y redes de salud, identificar nominalmente y contactar en domicilio a mayores de 80+ y crónicos que viven solos o con dependencia funcional; priorizar señales de alarma y referencia oportuna.</li>
                     <li>Garantizar diagnóstico y tratamiento oportuno de influenza sospechada o confirmada en adultos mayores de alto riesgo; no demorar antivirales indicados por esperar laboratorio. La vacunación de 6–20 años no sustituye la protección directa de mayores de 60.</li>
                   </ul>
@@ -626,7 +638,7 @@
                 <div class="ie-route-main">
                   <span class="ie-rtag red">2 · Anticipación territorial (1–5 días)</span>
                   <h3>Reforzar emergencias donde la mortalidad recién empieza a subir</h3>
-                  <div class="ie-signal-box"><strong>Señal preliminar:</strong> en 14 distritos de Lima y Callao el pulso parcial de 4 días pasó de +37.8% a +79.5%, mientras Costa Norte y Lima Norte sostienen crisis instalada.</div>
+                  <div class="ie-signal-box"><strong>Señal preliminar:</strong> en 14 distritos de Lima y Callao el dato parcial de 4 días pasa de +46.2% (SE 51) a +79.5% (sujeto a posible regresión a la media), mientras Costa Norte y Lima Norte sostienen crisis instalada.</div>
                   <h4>¿Qué hacer?</h4>
                   <ul>
                     <li>Emitir una alerta clínica para emergencias públicas y privadas sobre manejo de adultos mayores con enfermedades crónicas ante la posible concurrencia de calor, dengue e influenza.</li>
@@ -879,7 +891,7 @@
     /* Interactive 3-line trajectory chart (Moment 2 · Territory) */
     const colors = ["#901031", "#c26a13", "#5c6c7c"];
     const backgrounds = ["#fdf1f4", "#fff6e7", "#f2f4f7"];
-    const periods = ["SE 47–49", "SE 50–51", "SE 52* (4d)"];
+    const periods = ["SE 47–49", "SE 50", "SE 51", "SE 52* (4d)"];
     const svg = document.getElementById("ie-trajectory");
     const tooltip = document.getElementById("ie-tooltip");
     const wrap = document.getElementById("ie-plotwrap");
@@ -920,28 +932,29 @@
       svg.replaceChildren(elem("title", {}, data.title));
       if (tooltip) tooltip.hidden = true;
 
-      const xs = [72, 265, 458];
+      const xs = [68, 200, 332, 464];
       const y = (v) => 274 - v * 1.38;
       for (let v = 0; v <= 180; v += 30) {
         svg.append(
-          elem("line", { x1: 54, y1: y(v), x2: 486, y2: y(v), class: "axis" }),
-          elem("text", { x: 46, y: y(v) + 4, "text-anchor": "end" }, `${v}%`)
+          elem("line", { x1: 52, y1: y(v), x2: 492, y2: y(v), class: "axis" }),
+          elem("text", { x: 45, y: y(v) + 4, "text-anchor": "end" }, `${v}%`)
         );
       }
-      periods.forEach((p, i) => svg.append(elem("text", { x: xs[i], y: 302, "text-anchor": "middle" }, p)));
+      periods.forEach((p, i) => svg.append(elem("text", { x: xs[i], y: 302, "text-anchor": "middle", "font-weight": i >= 2 ? "700" : "500" }, p)));
 
       data.groups.forEach((g, i) => {
         const dim = active >= 0 && active !== i ? " dim" : "";
+        const solidPts = [0, 1, 2].map((j) => `${xs[j]},${y(g.values[j]).toFixed(1)}`).join(" ");
         svg.append(
-          elem("line", { x1: xs[0], y1: y(g.values[0]), x2: xs[1], y2: y(g.values[1]), stroke: colors[i], class: `series${dim}` }),
-          elem("line", { x1: xs[1], y1: y(g.values[1]), x2: xs[2], y2: y(g.values[2]), stroke: colors[i], "stroke-dasharray": "6 4", class: `series${dim}` })
+          elem("polyline", { points: solidPts, stroke: colors[i], class: `series${dim}` }),
+          elem("line", { x1: xs[2], y1: y(g.values[2]), x2: xs[3], y2: y(g.values[3]), stroke: colors[i], "stroke-dasharray": "6 4", class: `series${dim}` })
         );
         g.values.forEach((v, j) => {
           const label = `${g.name} · ${periods[j]} · ${fmtPct(v, 1)}`;
           const dot = elem("circle", {
-            cx: xs[j], cy: y(v), r: 5.5,
-            fill: j === 2 ? "#fff" : colors[i],
-            stroke: colors[i], "stroke-width": j === 2 ? "2.6" : "2",
+            cx: xs[j], cy: y(v), r: 5.2,
+            fill: j === 3 ? "#fff" : colors[i],
+            stroke: colors[i], "stroke-width": j === 3 ? "2.6" : "2",
             class: `point${dim}`, tabindex: "0", role: "img", "aria-label": label,
           });
           dot.addEventListener("mouseenter", () => showTip(label, xs[j], y(v)));
@@ -951,9 +964,9 @@
           svg.append(dot);
         });
         let dy = 0;
-        if (scale === "lima") { if (i === 0) dy = -10; if (i === 1) dy = 8; }
+        if (scale === "lima") { if (i === 0) dy = -8; if (i === 1) dy = 9; }
         svg.append(
-          elem("text", { x: 472, y: y(g.values[2]) + 4 + dy, style: `fill:${colors[i]}`, class: "direct", opacity: dim ? ".28" : "1" }, fmtPct(g.values[2], 1))
+          elem("text", { x: 476, y: y(g.values[3]) + 4 + dy, style: `fill:${colors[i]}`, class: "direct", opacity: dim ? ".28" : "1" }, fmtPct(g.values[3], 1))
         );
       });
 
@@ -966,7 +979,7 @@
         b.style.setProperty("--gcol", colors[i]);
         b.style.setProperty("--gbg", backgrounds[i]);
         b.setAttribute("aria-pressed", String(active === i));
-        b.innerHTML = `<div class="row"><strong>${esc(g.name)}</strong><b>${fmtPct(g.values[2], 1)}</b></div><p>${g.n} ${data.unit} · ${esc(g.desc)}</p>`;
+        b.innerHTML = `<div class="row"><strong>${esc(g.name)}</strong><b>${fmtPct(g.values[3], 1)}</b></div><p>${g.n} ${data.unit} · SE 51: ${fmtPct(g.values[2], 1)} → SE 52*: ${fmtPct(g.values[3], 1)} · ${esc(g.desc)}</p>`;
         b.addEventListener("click", () => { active = active === i ? -1 : i; renderTraj(); });
         groupsEl.append(b);
 
