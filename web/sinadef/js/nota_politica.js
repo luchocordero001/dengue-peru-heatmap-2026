@@ -192,9 +192,9 @@
             <button type="button" class="btn primary" id="ie-btn-daily">Pulso diario →</button>
           </div>
         </div>
-        <h1>La mortalidad ha alcanzado niveles extraordinarios en la costa peruana. <em>Todavía estamos a tiempo de anticipar la respuesta.</em></h1>
+        <h1>La mortalidad en la Costa peruana ha alcanzado niveles extraordinarios. <em>Los datos nos permiten anticipar la respuesta.</em></h1>
         <p class="ie-hero-lead">
-          La evidencia disponible plantea la hipótesis de una crisis sanitaria compuesta (calor extremo, dengue e influenza). <strong>La incertidumbre sobre sus contribuciones causales no justifica postergar la respuesta.</strong> Cinco momentos conectados para pasar de la detección a la acción pública:
+          Sabemos dónde la situación es más grave, dónde se está agravando y qué población requiere mayor protección. <strong>Es momento de convertir esta información en decisiones.</strong>
         </p>
       </section>
 
