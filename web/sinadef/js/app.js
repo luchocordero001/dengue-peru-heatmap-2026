@@ -1060,6 +1060,14 @@
     let lugar = "ALL"; // ALL | EESS | DOM
     let crossAge = "ALL"; // ALL | 0-5 .. 80+
     let crossSex = "ALL"; // ALL | MASCULINO | FEMENINO
+    let crossSeguro = "ALL"; // ALL | SIS | ESSALUD | PRIVADOS | SANIDADES
+    const SEG_LIST = [
+      { key: "SIS", label: "SIS" },
+      { key: "ESSALUD", label: "EsSalud" },
+      { key: "PRIVADOS", label: "Privados" },
+      { key: "SANIDADES", label: "Sanidades" },
+    ];
+    const SEG_LABELS = { SIS: "SIS", ESSALUD: "EsSalud", PRIVADOS: "Seguros Privados", SANIDADES: "Sanidades (FF.AA./PNP)" };
     let filterQuery = "";
     let dirisSubFilter = "ALL";
     let hmMetric = "ps";
@@ -1295,9 +1303,11 @@
       const isNat = Boolean(baseObj.isNational);
       const supportsCrossAge = tab === "reg" || tab === "diris";
       const supportsCrossSex = tab === "reg" && Boolean(AN.by_sex && AN.by_sex.length);
+      const supportsCrossSeguro = (tab === "reg" || tab === "diris") && Boolean(AN.by_seguro && AN.by_seguro.length);
       const activeAge = supportsCrossAge ? crossAge : "ALL";
       const activeSex = supportsCrossSex && activeAge === "ALL" ? crossSex : "ALL";
-      const activeLugar = activeAge === "ALL" && activeSex === "ALL" ? lugar : "ALL";
+      const activeSeguro = supportsCrossSeguro && activeAge === "ALL" && activeSex === "ALL" ? crossSeguro : "ALL";
+      const activeLugar = activeAge === "ALL" && activeSex === "ALL" && (activeSeguro === "ALL" || isNat) ? lugar : "ALL";
 
       let summ, hydratedSeries, displayTitle;
       if (isNat && activeAge !== "ALL") {
@@ -1310,6 +1320,11 @@
         summ = sexObj.summary.ALL;
         hydratedSeries = hydrateSeries(sexObj.series.ALL, ax24);
         displayTitle = `Perú nacional · ${activeSex === "MASCULINO" ? "Masculino" : "Femenino"}`;
+      } else if (isNat && activeSeguro !== "ALL") {
+        const segObj = (AN.by_seguro || []).find((s) => s.seguro === activeSeguro);
+        summ = segObj.summary[activeLugar] || segObj.summary.ALL;
+        hydratedSeries = hydrateSeries(segObj.series[activeLugar] || segObj.series.ALL, ax24);
+        displayTitle = `Perú nacional · ${SEG_LABELS[activeSeguro] || activeSeguro}${activeLugar !== "ALL" ? ` (${LUGAR_LABELS[activeLugar]})` : ""}`;
       } else if (isNat) {
         summ = AN.national.postcovid_24_25.summary[activeLugar];
         hydratedSeries =
@@ -1327,11 +1342,21 @@
         summ = cs.summary;
         hydratedSeries = hydrateSeries(cs.series, ax24);
         displayTitle = `${activeItem.title} · ${activeSex === "MASCULINO" ? "Masculino" : "Femenino"}`;
+      } else if (activeSeguro !== "ALL" && tab === "reg" && AN.region_seguro_series?.[`${activeItem.key}||${activeSeguro}`]) {
+        const csg = AN.region_seguro_series[`${activeItem.key}||${activeSeguro}`];
+        summ = csg.summary;
+        hydratedSeries = hydrateSeries(csg.series, ax24);
+        displayTitle = `${activeItem.title} · ${SEG_LABELS[activeSeguro] || activeSeguro}`;
       } else if (activeAge !== "ALL" && tab === "diris" && AN.diris_age_series[`${activeItem.key}||${activeAge}`]) {
         const ca = AN.diris_age_series[`${activeItem.key}||${activeAge}`];
         summ = ca.summary;
         hydratedSeries = hydrateSeries(ca.series, ax24);
         displayTitle = `${activeItem.title} · Edad ${activeAge} años`;
+      } else if (activeSeguro !== "ALL" && tab === "diris" && AN.diris_seguro_series?.[`${activeItem.key}||${activeSeguro}`]) {
+        const csg = AN.diris_seguro_series[`${activeItem.key}||${activeSeguro}`];
+        summ = csg.summary;
+        hydratedSeries = hydrateSeries(csg.series, ax24);
+        displayTitle = `${activeItem.title} · ${SEG_LABELS[activeSeguro] || activeSeguro}`;
       } else {
         summ = baseObj.summary[activeLugar];
         hydratedSeries = hydrateSeries(baseObj.series[activeLugar], ax24);
@@ -1343,7 +1368,7 @@
       const sEess = baseObj.summary.EESS.recent_12w;
       const sDom = baseObj.summary.DOM.recent_12w;
       const sm = statusMeta(Math.max(lw?.z_window ?? 0, r12.z_window));
-      const isPlainNational = isNat && activeAge === "ALL" && activeSex === "ALL" && activeLugar === "ALL";
+      const isPlainNational = isNat && activeAge === "ALL" && activeSex === "ALL" && activeSeguro === "ALL" && activeLugar === "ALL";
 
       // Update shared observatory context so bottom dynamic block + other tabs stay in sync!
       OBS.selectedContext = {
@@ -1518,11 +1543,11 @@
             <div class="chart-area" id="anom-chart-host"></div>
             <div class="legend" id="anom-chart-legend"></div>
 
-            <!-- ÚNICO LUGAR DE DESAGREGACIÓN: EDAD · SEXO · LUGAR · CAUSA -->
+            <!-- ÚNICO LUGAR DE DESAGREGACIÓN: EDAD · SEXO · SEGURO · LUGAR · CAUSA -->
             <div class="disagg-row">
               <span class="disagg-lbl">Edad:</span>
               ${supportsCrossAge ? `
-                <button type="button" class="mini-pill ${activeAge === "ALL" && activeSex === "ALL" && activeLugar === "ALL" ? "active" : ""}" data-ca="ALL">Todas</button>
+                <button type="button" class="mini-pill ${activeAge === "ALL" && activeSex === "ALL" && activeSeguro === "ALL" && activeLugar === "ALL" ? "active" : ""}" data-ca="ALL">Todas</button>
                 ${AGE_LIST.map((g) => `<button type="button" class="mini-pill ${activeAge === g ? "active" : ""}" data-ca="${g}">${g}</button>`).join("")}
               ` : `<span style="font-size:11.5px;color:var(--muted);">Disponible por región/DIRIS</span>`}
               ${supportsCrossSex ? `
@@ -1530,10 +1555,15 @@
                 <span class="disagg-lbl">Sexo:</span>
                 ${SEX_LIST.map((sx) => `<button type="button" class="mini-pill ${activeSex === sx.key ? "active" : ""}" data-cs="${sx.key}">${sx.label}</button>`).join("")}
               ` : ""}
+              ${supportsCrossSeguro ? `
+                <span style="color:var(--line);margin:0 3px;">|</span>
+                <span class="disagg-lbl">Seguro:</span>
+                ${SEG_LIST.map((sg) => `<button type="button" class="mini-pill ${activeSeguro === sg.key ? "active" : ""}" data-cseg="${sg.key}">${sg.label}</button>`).join("")}
+              ` : ""}
               <span style="color:var(--line);margin:0 3px;">|</span>
               <span class="disagg-lbl">Lugar:</span>
               ${["ALL", "EESS", "DOM"]
-                .map((lk) => `<button type="button" class="mini-pill is-teal ${activeLugar === lk && activeAge === "ALL" && activeSex === "ALL" ? "active" : ""}" data-lg="${lk}">${LUGAR_LABELS[lk]}</button>`)
+                .map((lk) => `<button type="button" class="mini-pill is-teal ${activeLugar === lk && activeAge === "ALL" && activeSex === "ALL" && (activeSeguro === "ALL" || isNat) ? "active" : ""}" data-lg="${lk}">${LUGAR_LABELS[lk]}</button>`)
                 .join("")}
               <span style="color:var(--line);margin:0 3px;">|</span>
               <button type="button" class="mini-pill is-link" id="btn-jump-cause">CIE-10 →</button>
@@ -1836,6 +1866,7 @@
           filterQuery = "";
           crossAge = "ALL";
           crossSex = "ALL";
+          crossSeguro = "ALL";
           if (period === 2019) period = 156;
           const nl = getActiveList();
           selKey = nl[0]?.key || "";
@@ -1879,6 +1910,7 @@
           lugar = b.dataset.lg;
           crossAge = "ALL";
           crossSex = "ALL";
+          if (!isNat) crossSeguro = "ALL";
           draw();
         })
       );
@@ -1886,6 +1918,7 @@
         b.addEventListener("click", () => {
           crossAge = b.dataset.ca;
           crossSex = "ALL";
+          crossSeguro = "ALL";
           if (crossAge !== "ALL") lugar = "ALL";
           draw();
         })
@@ -1894,7 +1927,17 @@
         b.addEventListener("click", () => {
           crossSex = crossSex === b.dataset.cs ? "ALL" : b.dataset.cs;
           crossAge = "ALL";
+          crossSeguro = "ALL";
           if (crossSex !== "ALL") lugar = "ALL";
+          draw();
+        })
+      );
+      host.querySelectorAll("[data-cseg]").forEach((b) =>
+        b.addEventListener("click", () => {
+          crossSeguro = crossSeguro === b.dataset.cseg ? "ALL" : b.dataset.cseg;
+          crossAge = "ALL";
+          crossSex = "ALL";
+          if (crossSeguro !== "ALL" && !isNat) lugar = "ALL";
           draw();
         })
       );
@@ -3509,14 +3552,15 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261226c";
-    const [aResp, anResp, dResp, atResp, ucResp, uhResp, pnResp] = await Promise.all([
+    const v = "20261227d";
+    const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_diff_2025_2026.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_attribution.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_cie10_ucod.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_ucod_history.json?v=${v}`, { cache: "no-store" }).catch(() => null),
+      fetch(`data/sinadef_ucod_seguro.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_policy_note.json?v=${v}`, { cache: "no-store" }).catch(() => null),
     ]);
     const AUDIT = await aResp.json();
@@ -3525,6 +3569,10 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
     const ATTR = atResp && atResp.ok ? await atResp.json() : null;
     const UCOD = ucResp && ucResp.ok ? await ucResp.json() : null;
     const UHIST = uhResp && uhResp.ok ? await uhResp.json() : null;
+    const USEG = usegResp && usegResp.ok ? await usegResp.json() : null;
+    if (UHIST && USEG && USEG.territories) {
+      UHIST.by_seguro = USEG.territories;
+    }
     const PNOTE = pnResp && pnResp.ok ? await pnResp.json() : null;
 
     OBS.DATA = { AUDIT, AN, DIFF, ATTR, UCOD, UHIST, PNOTE };

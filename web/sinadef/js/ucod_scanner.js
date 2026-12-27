@@ -87,10 +87,18 @@
     return fmtPct(item.pct, Math.abs(item.pct) >= 100 ? 0 : 1);
   }
 
+  const SEG_LABELS = {
+    ALL: "Todos",
+    SIS: "SIS",
+    ESSALUD: "EsSalud",
+    PRIVADOS: "Privados",
+    SANIDADES: "Sanidades",
+  };
+
   /**
    * Motor estadístico unificado sobre los 12 bloques UCOD (100% de defunciones).
    */
-  function analyzeTerritory(UHIST, terrKey, winWeeks) {
+  function analyzeTerritory(UHIST, terrKey, winWeeks, segKey) {
     const axes = UHIST.axes || [];
     const n = axes.length;
     const resolvedKey = UHIST.territories[terrKey]
@@ -98,7 +106,17 @@
       : UHIST.territories.COSTA_9
         ? "COSTA_9"
         : "NACIONAL";
-    const terr = UHIST.territories[resolvedKey];
+    const baseTerr = UHIST.territories[resolvedKey];
+    const activeSeg = segKey && segKey !== "ALL" && UHIST.by_seguro?.[resolvedKey]?.[segKey] ? segKey : "ALL";
+    const segPayload = activeSeg !== "ALL" ? UHIST.by_seguro[resolvedKey][activeSeg] : null;
+    const terr = segPayload
+      ? {
+          ...baseTerr,
+          label: `${baseTerr.label} · ${SEG_LABELS[activeSeg] || activeSeg}`,
+          series: segPayload.series,
+          dengue_audit: segPayload.dengue_audit,
+        }
+      : baseTerr;
     const buckets = UHIST.buckets || Object.keys(terr.series || {});
     const wCount = Math.max(1, Math.min(winWeeks || 4, n));
 
@@ -555,7 +573,7 @@
 
     const shareDenom = res.allStats.delta > 0 ? res.allStats.delta : posTotal;
     let out = `
-      <text x="${x1 - 14}" y="26" text-anchor="end" font-size="11" font-weight="800" fill="#78716c" letter-spacing="0.06em">EXCESO · ${esc(res.terrLabel.toUpperCase())}</text>
+      <text x="14" y="26" text-anchor="start" font-size="10.5" font-weight="800" fill="#78716c" letter-spacing="0.05em">EXCESO · ${esc(res.terrLabel.toUpperCase())}</text>
       <text x="${x2 + w2 / 2}" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#78716c" letter-spacing="0.06em">BLOQUES EPIDEMIOLÓGICOS</text>
       <text x="${x3 + w3 + 12}" y="26" text-anchor="start" font-size="11" font-weight="800" fill="#78716c" letter-spacing="0.06em">CAUSA BÁSICA (UCOD OMS VOL. 2)</text>`;
 
@@ -796,8 +814,8 @@
   /**
    * Exportador editorial PNG 16:9 (1920x1080) adaptado a la vista activa (curvas | sankey | anatomia).
    */
-  function exportScannerPng(UHIST, terrKey, winWeeks, cutLabel, activeView, container) {
-    const res = analyzeTerritory(UHIST, terrKey, winWeeks);
+  function exportScannerPng(UHIST, terrKey, winWeeks, cutLabel, activeView, container, segKey) {
+    const res = analyzeTerritory(UHIST, terrKey, winWeeks, segKey);
     const syn = buildSynthesis(res);
     const W = 1920;
     const H = 1080;
@@ -1204,6 +1222,7 @@
     let curTerr = UHIST.territories[opts.defaultTerritory] ? opts.defaultTerritory : "COSTA_9";
     let curWin = opts.defaultWeeks || 4;
     let curView = opts.defaultView || "curves"; // "curves" | "sankey" | "anatomy"
+    let curSeguro = "ALL"; // ALL | SIS | ESSALUD | PRIVADOS | SANIDADES
 
     const macroKeys = isCompact
       ? ["COSTA_9", "LIMA_CALLAO", "NACIONAL", "SIERRA_SELVA_17"].filter((k) => UHIST.territories[k])
@@ -1215,7 +1234,9 @@
     }
 
     function render() {
-      const res = analyzeTerritory(UHIST, curTerr, curWin);
+      const hasSeg = Boolean(UHIST.by_seguro && UHIST.by_seguro[curTerr]);
+      if (!hasSeg && curSeguro !== "ALL") curSeguro = "ALL";
+      const res = analyzeTerritory(UHIST, curTerr, curWin, curSeguro);
       const syn = buildSynthesis(res);
       const seriesMap = { __NAT__: res.natSeries };
       res.allItems.forEach((it) => (seriesMap[it.bucket] = it.series));
@@ -1470,6 +1491,16 @@
                   : ""
               }
             </div>
+            ${
+              hasSeg
+                ? `<div class="uscan-pills" role="group" aria-label="Filtrar por tipo de seguro" style="border-left:1px solid #e2d8da;padding-left:8px;">
+                    <span style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#78716c;margin-right:2px;">Seguro:</span>
+                    ${["ALL", "SIS", "ESSALUD", "PRIVADOS", "SANIDADES"]
+                      .map((sk) => `<button type="button" class="uscan-pill ${curSeguro === sk ? "active" : ""}" data-uscan-seg="${sk}">${esc(SEG_LABELS[sk])}</button>`)
+                      .join("")}
+                  </div>`
+                : ""
+            }
           </div>
 
           ${bodyHtml}
@@ -1504,6 +1535,13 @@
         });
       });
 
+      container.querySelectorAll("[data-uscan-seg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          curSeguro = btn.dataset.uscanSeg || "ALL";
+          render();
+        });
+      });
+
       container.querySelector("[data-uscan-reg]")?.addEventListener("change", (e) => {
         if (e.target.value && UHIST.territories[e.target.value]) {
           curTerr = e.target.value;
@@ -1521,7 +1559,7 @@
       });
 
       container.querySelector("[data-uscan-png]")?.addEventListener("click", () => {
-        exportScannerPng(UHIST, curTerr, curWin, cutLabel, curView, container);
+        exportScannerPng(UHIST, curTerr, curWin, cutLabel, curView, container, curSeguro);
       });
 
       container.querySelector("[data-uscan-open-full]")?.addEventListener("click", () => {
