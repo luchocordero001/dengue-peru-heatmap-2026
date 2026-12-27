@@ -1063,6 +1063,10 @@
     let filterQuery = "";
     let dirisSubFilter = "ALL";
     let hmMetric = "ps";
+    let hmScope = "regiones"; // regiones | urbanidad | lima_dist | diris | lima_metro | lima_callao | ciudades
+    let hmWin = "4w";         // 12w | 8w | 4w | 1w
+    let hmSort = "pct";       // pct | exc | z | age80 | eess | dom
+    let hmSearch = "";
 
     const obsCount24 = ax24.filter((a) => !a[3]).length;
     function getWindowStats(itemObj, lk, win) {
@@ -1639,52 +1643,108 @@
         );
       }
 
-      // Render Explorar matrix synced
+      // Render Explorar multi-territory & multi-window matrix
       if (matHost) {
+        const em = AN.excess_matrix;
+        const scopeMeta = em?.scopes?.find((s) => s.id === hmScope) || { id: "regiones", label: "Regiones (26)", col_title: "Región (26)" };
+        const winMeta = em?.windows?.find((w) => w.id === hmWin) || { id: "12w", label: "Últ. 12 sem." };
+        const winShortHdr = hmWin === "1w" ? "Últ. sem." : hmWin === "4w" ? "4 sem." : hmWin === "8w" ? "8 sem." : "12 sem.";
+        const rawRows = em?.rows?.[hmScope] || [];
+
+        const getSortVal = (r) => {
+          const wObj = r.w?.[hmWin] || {};
+          const cAll = wObj.ALL || [0, 0, 0, 0, 0];
+          const c80 = wObj["80+"] || [0, 0, 0, 0, 0];
+          const cEe = wObj.EESS || [0, 0, 0, 0, 0];
+          const cDo = wObj.DOM || [0, 0, 0, 0, 0];
+          if (hmSort === "exc") return cAll[1];
+          if (hmSort === "z") return cAll[2];
+          if (hmSort === "age80") return hmMetric === "ps" ? c80[0] : c80[1];
+          if (hmSort === "eess") return hmMetric === "ps" ? cEe[0] : cEe[1];
+          if (hmSort === "dom") return hmMetric === "ps" ? cDo[0] : cDo[1];
+          return cAll[0];
+        };
+
+        const qLow = hmSearch.trim().toLowerCase();
+        const filteredRows = rawRows.filter((r) => !qLow || `${r.label} ${r.sub || ""}`.toLowerCase().includes(qLow));
+        const pinnedRows = filteredRows.filter((r) => r.pinned);
+        const bodyRows = filteredRows.filter((r) => !r.pinned).sort((a, b) => getSortVal(b) - getSortVal(a));
+        const orderedRows = [...pinnedRows, ...bodyRows];
+
+        const renderMatCell = (arr, row, lg, age, isTotal) => {
+          if (!arr) return `<td class="hm-cell">—</td>`;
+          const [ps, exc, z, obs, exp] = arr;
+          const mainTxt = hmMetric === "ps" ? fmtPct(ps, 1) : fmtSigned(exc);
+          const subTxt = hmMetric === "ps" ? `${fmtSigned(exc)} · Z=${z}` : `${fmtPct(ps, 1)} · Z=${z}`;
+          const tip = `${titleCaseTerr(row.label)} · ${lg === "ALL" ? (age === "ALL" ? "Total" : age + " años") : lg} (${winMeta.label}): ${fmtInt(obs)} obs. vs. ${fmtInt(exp)} esp. (${fmtSigned(exc)} · ${fmtPct(ps, 1)} · Z=${z})`;
+          const canJump = Boolean(row.jump_tab && row.jump_key && (age === "ALL" || row.jump_tab === "reg" || row.jump_tab === "diris"));
+          return `<td class="hm-cell" style="${cellStyle(ps, z)}${canJump ? "" : "cursor:default;"}${isTotal ? "font-weight:800;" : ""}" title="${esc(tip)}" ${canJump ? `data-jump-tab="${esc(row.jump_tab)}" data-jump-key="${esc(row.jump_key)}" data-jump-lg="${lg}" data-jump-age="${age}"` : ""}>
+            ${mainTxt}<span class="hm-sub">${subTxt}</span>
+          </td>`;
+        };
+
         matHost.innerHTML = `
         <div class="card">
-          <div class="ctrl-row">
+          <div class="ctrl-row" style="margin-bottom:8px;">
             <div>
-              <h3 class="chart-title">Matriz de exceso: 26 Regiones × Lugar y Grupo de edad</h3>
-              <p class="chart-sub">Últimas 12 semanas completas (${esc(AN.meta.anomaly_window)}). Haz clic en cualquier celda para abrir esa curva exacta en Detectar.</p>
+              <h3 class="chart-title">Matriz de exceso: ${esc(scopeMeta.label)} × Lugar y Grupo de edad</h3>
+              <p class="chart-sub">Ventana: <strong>${esc(winMeta.label)}</strong> (corte ${esc(AN.meta.last_complete_sunday)}). Cambia la 1.ª columna o la ventana temporal arriba; haz clic en una celda para abrir su curva.</p>
             </div>
-            <div class="pill-group">
-              <button type="button" class="pill-btn ${hmMetric === "ps" ? "active" : ""}" data-hm="ps">P-score (%)</button>
-              <button type="button" class="pill-btn ${hmMetric === "exc" ? "active" : ""}" data-hm="exc">Exceso (muertes)</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div class="pill-group" role="group" aria-label="Ventana temporal de la matriz">
+                ${(em?.windows || [])
+                  .map((w) => `<button type="button" class="pill-btn ${hmWin === w.id ? "active" : ""}" data-hm-win="${w.id}">${esc(w.label)}</button>`)
+                  .join("")}
+              </div>
+              <div class="pill-group" role="group" aria-label="Métrica de la matriz">
+                <button type="button" class="pill-btn ${hmMetric === "ps" ? "active" : ""}" data-hm="ps">P-score (%)</button>
+                <button type="button" class="pill-btn ${hmMetric === "exc" ? "active" : ""}" data-hm="exc">Exceso (muertes)</button>
+              </div>
             </div>
           </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;padding:8px 10px;margin-bottom:10px;background:#faf7f7;border:1px solid #ebe2e4;border-radius:10px;">
+            <div class="pill-group" role="tablist" aria-label="Territorio de la primera columna" style="flex-wrap:wrap;">
+              ${(em?.scopes || [])
+                .map((s) => `<button type="button" class="pill-btn ${hmScope === s.id ? "active" : ""}" data-hm-scope="${s.id}">${esc(s.label)}</button>`)
+                .join("")}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="search" id="hm-search-inp" value="${esc(hmSearch)}" placeholder="Filtrar fila…" style="font-family:inherit;font-size:12px;padding:5px 9px;border:1px solid #d6ccce;border-radius:7px;width:145px;background:#fff;" />
+              <select id="hm-sort-sel" class="select-input" aria-label="Ordenar matriz por" style="font-size:12px;padding:5px 8px;">
+                <option value="pct" ${hmSort === "pct" ? "selected" : ""}>Orden: % exceso</option>
+                <option value="exc" ${hmSort === "exc" ? "selected" : ""}>Orden: +muertes</option>
+                <option value="z" ${hmSort === "z" ? "selected" : ""}>Orden: Z-score</option>
+                <option value="age80" ${hmSort === "age80" ? "selected" : ""}>Orden: 80+ años</option>
+                <option value="eess" ${hmSort === "eess" ? "selected" : ""}>Orden: EESS</option>
+                <option value="dom" ${hmSort === "dom" ? "selected" : ""}>Orden: Domicilio</option>
+              </select>
+            </div>
+          </div>
+
           <div class="hm-wrap">
             <table class="hm-tbl">
               <thead>
                 <tr>
-                  <th>Región (26)</th>
-                  <th>Total 12s</th>
+                  <th>${esc(scopeMeta.col_title)}</th>
+                  <th>Total (${esc(winShortHdr)})</th>
                   <th>EESS</th>
                   <th>Domicilio</th>
                   ${AGE_LIST.map((g) => `<th>${g} años</th>`).join("")}
                 </tr>
               </thead>
               <tbody>
-                ${AN.region_age_matrix
+                ${orderedRows
                   .map((row) => {
-                    const fmtCell = (c) => (hmMetric === "ps" ? fmtPct(c.p_score_pct, 1) : fmtSigned(c.excess));
-                    return `<tr>
-                      <td>${esc(titleCaseTerr(row.region))}</td>
-                      <td class="hm-cell" style="${cellStyle(row.all_12w.p_score_pct, row.all_12w.z_window)}" data-jump-reg="${esc(row.region)}" data-jump-lg="ALL" data-jump-age="ALL">
-                        ${fmtCell(row.all_12w)}<span class="hm-sub">Z=${row.all_12w.z_window}</span>
-                      </td>
-                      <td class="hm-cell" style="${cellStyle(row.eess_12w.p_score_pct, row.eess_12w.z_window)}" data-jump-reg="${esc(row.region)}" data-jump-lg="EESS" data-jump-age="ALL">
-                        ${fmtCell(row.eess_12w)}<span class="hm-sub">${fmtSigned(row.eess_12w.excess)}</span>
-                      </td>
-                      <td class="hm-cell" style="${cellStyle(row.dom_12w.p_score_pct, row.dom_12w.z_window)}" data-jump-reg="${esc(row.region)}" data-jump-lg="DOM" data-jump-age="ALL">
-                        ${fmtCell(row.dom_12w)}<span class="hm-sub">${fmtSigned(row.dom_12w.excess)}</span>
-                      </td>
-                      ${AGE_LIST.map((g) => {
-                        const c = row.by_age[g];
-                        return `<td class="hm-cell" style="${cellStyle(c.p_score_pct, c.z_window)}" data-jump-reg="${esc(row.region)}" data-jump-lg="ALL" data-jump-age="${g}">
-                          ${fmtCell(c)}<span class="hm-sub">Z=${c.z_window}</span>
-                        </td>`;
-                      }).join("")}
+                    const wObj = row.w?.[hmWin] || {};
+                    const dispLbl = row.pinned || /^[AB]\d/.test(row.key) || hmScope === "ciudades" || row.label.includes("DIRIS") ? row.label : titleCaseTerr(row.label);
+                    const subTag = row.sub ? `<span style="display:block;font-size:10px;font-weight:600;color:#78716c;">${esc(row.sub)}</span>` : "";
+                    return `<tr style="${row.pinned ? "background:#fdf6f7;border-bottom:2px solid #e7cfd5;" : ""}">
+                      <td style="${row.pinned ? "font-weight:800;color:#901031;" : ""}">${esc(dispLbl)}${subTag}</td>
+                      ${renderMatCell(wObj.ALL, row, "ALL", "ALL", true)}
+                      ${renderMatCell(wObj.EESS, row, "EESS", "ALL", false)}
+                      ${renderMatCell(wObj.DOM, row, "DOM", "ALL", false)}
+                      ${AGE_LIST.map((g) => renderMatCell(wObj[g], row, "ALL", g, false)).join("")}
                     </tr>`;
                   })
                   .join("")}
@@ -1699,15 +1759,49 @@
             draw();
           })
         );
-        matHost.querySelectorAll("[data-jump-reg]").forEach((td) =>
+        matHost.querySelectorAll("[data-hm-win]").forEach((b) =>
+          b.addEventListener("click", () => {
+            hmWin = b.dataset.hmWin;
+            draw();
+          })
+        );
+        matHost.querySelectorAll("[data-hm-scope]").forEach((b) =>
+          b.addEventListener("click", () => {
+            hmScope = b.dataset.hmScope;
+            hmSearch = "";
+            draw();
+          })
+        );
+        const sortSel = matHost.querySelector("#hm-sort-sel");
+        if (sortSel) {
+          sortSel.addEventListener("change", (e) => {
+            hmSort = e.target.value;
+            draw();
+          });
+        }
+        const srchInp = matHost.querySelector("#hm-search-inp");
+        if (srchInp) {
+          srchInp.addEventListener("input", (e) => {
+            const pos = e.target.selectionStart;
+            hmSearch = e.target.value;
+            draw();
+            const again = matHost.querySelector("#hm-search-inp");
+            if (again) {
+              again.focus();
+              try { again.setSelectionRange(pos, pos); } catch (_) {}
+            }
+          });
+        }
+        matHost.querySelectorAll("[data-jump-tab]").forEach((td) =>
           td.addEventListener("click", () => {
-            tab = "reg";
+            tab = td.dataset.jumpTab;
             filterQuery = "";
-            selKey = td.dataset.jumpReg;
-            lugar = td.dataset.jumpLg;
-            crossAge = td.dataset.jumpAge;
+            selKey = td.dataset.jumpKey;
+            lugar = td.dataset.jumpLg || "ALL";
+            crossAge = td.dataset.jumpAge || "ALL";
             crossSex = "ALL";
             chartMode = "curve";
+            radarWin = hmWin === "1w" ? 1 : hmWin === "4w" ? 4 : 12;
             draw();
             OBS.activateTab?.("detectar");
           })
