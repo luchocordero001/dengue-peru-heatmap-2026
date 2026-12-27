@@ -1055,7 +1055,7 @@
     let sortBy = "pct"; // pct (default matches bars!) | excess | z | name
     let chartMode = "curve"; // curve | weekly | daily
     let dailyDays = 45; // 45 | 21
-    let explorarView = "contrib"; // contrib | heat | cum
+    let explorarView = "covid"; // covid | contrib | heat | cum
     let period = 156; // 156 | 52 | 12 | 2019
     let lugar = "ALL"; // ALL | EESS | DOM
     let crossAge = "ALL"; // ALL | 0-5 .. 80+
@@ -1505,7 +1505,7 @@
                   <button type="button" class="${period === 156 ? "active" : ""}" data-period="156">3 años</button>
                   <button type="button" class="${period === 52 ? "active" : ""}" data-period="52">1 año</button>
                   <button type="button" class="${period === 12 ? "active" : ""}" data-period="12">12 semanas</button>
-                  ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–26 (COVID)</button>` : ""}
+                  ${isNat && activeAge === "ALL" && activeSex === "ALL" && chartMode === "curve" ? `<button type="button" class="${period === 2019 ? "active" : ""}" data-period="2019">2019–26 (COVID)</button><button type="button" data-jump-covid-cmp="1" title="Superponer Olas COVID-19 (2020–2022) y 2026 por mismo time-slice">Superponer COVID ↗</button>` : ""}
                 `}
               </div>
             </div>
@@ -1590,17 +1590,26 @@
                <span class="key"><i class="exp"></i> Bajo lo esperado</span>`;
       }
 
-      // Render the 3 moved views inside Explorar (#sec-explorar-views)
+      // Render the complementary views inside Explorar (#sec-explorar-views)
       const expViewsHost = document.getElementById("sec-explorar-views");
       if (expViewsHost) {
+        const expTitle =
+          explorarView === "covid"
+            ? "Comparativa histórica por time-slice: Olas COVID-19 (2020–2022) vs. Brote actual (2026)"
+            : "Vistas complementarias: contribución, mapa de calor y exceso acumulado";
+        const expSub =
+          explorarView === "covid"
+            ? "Superposición semanal alineada al inicio de cada ola (t0) o al mismo calendario (Nov–Feb) para comparar pendiente, pico y acumulado."
+            : `Herramientas de exploración territorial para ${esc(displayTitle)} y las 26 regiones. Haz clic en una región para volver a su curva.`;
         expViewsHost.innerHTML = `
           <div class="card">
             <div class="ctrl-row">
               <div>
-                <h3 class="chart-title">Vistas complementarias: contribución, mapa de calor y exceso acumulado</h3>
-                <p class="chart-sub">Herramientas de exploración territorial para ${esc(displayTitle)} y las 26 regiones. Haz clic en una región para volver a su curva.</p>
+                <h3 class="chart-title">${expTitle}</h3>
+                <p class="chart-sub">${expSub}</p>
               </div>
               <div class="pill-group" role="tablist">
+                <button type="button" class="pill-btn ${explorarView === "covid" ? "active" : ""}" data-exv="covid">vs. Olas COVID (superpuesto)</button>
                 <button type="button" class="pill-btn ${explorarView === "contrib" ? "active" : ""}" data-exv="contrib">Contribución territorial</button>
                 <button type="button" class="pill-btn ${explorarView === "heat" ? "active" : ""}" data-exv="heat">Mapa de calor (12 sem.)</button>
                 <button type="button" class="pill-btn ${explorarView === "cum" ? "active" : ""}" data-exv="cum">Exceso acumulado</button>
@@ -1612,7 +1621,9 @@
 
         const evBody = document.getElementById("explorar-view-body");
         const evLeg = document.getElementById("explorar-view-legend");
-        if (explorarView === "contrib") {
+        if (explorarView === "covid" && window.renderCovidTimeSlice) {
+          window.renderCovidTimeSlice(evBody, evLeg, AN);
+        } else if (explorarView === "contrib") {
           renderContribMode(evBody, evLeg);
         } else if (explorarView === "heat") {
           renderHeatMode(evBody, evLeg);
@@ -1739,6 +1750,13 @@
         b.addEventListener("click", () => {
           period = Number(b.dataset.period);
           draw();
+        })
+      );
+      host.querySelectorAll("[data-jump-covid-cmp]").forEach((b) =>
+        b.addEventListener("click", () => {
+          explorarView = "covid";
+          draw();
+          OBS.activateTab?.("explorar", "explorar-vistas");
         })
       );
       host.querySelectorAll("[data-ddays]").forEach((b) =>
