@@ -1063,7 +1063,8 @@
     let filterQuery = "";
     let dirisSubFilter = "ALL";
     let hmMetric = "ps";
-    let hmScope = "regiones"; // regiones | urbanidad | lima_dist | diris | lima_metro | lima_callao | ciudades
+    let hmScope = "regiones"; // regiones | urbanidad | lima_dist | diris | lima_metro | lima_callao | ciudades | seguro
+    let hmSegArea = "peru";   // peru | costa | lima
     let hmWin = "4w";         // 12w | 8w | 4w | 1w
     let hmSort = "pct";       // pct | exc | z | age80 | eess | dom
     let hmSearch = "";
@@ -1649,7 +1650,9 @@
         const scopeMeta = em?.scopes?.find((s) => s.id === hmScope) || { id: "regiones", label: "Regiones (26)", col_title: "Región (26)" };
         const winMeta = em?.windows?.find((w) => w.id === hmWin) || { id: "12w", label: "Últ. 12 sem." };
         const winShortHdr = hmWin === "1w" ? "Últ. sem." : hmWin === "4w" ? "4 sem." : hmWin === "8w" ? "8 sem." : "12 sem.";
-        const rawRows = em?.rows?.[hmScope] || [];
+        const segAreaLbl = hmSegArea === "lima" ? "Lima Metropolitana" : hmSegArea === "costa" ? "Costa (9 reg.)" : "Perú nacional";
+        const rowsKey = hmScope === "seguro" ? `seguro_${hmSegArea}` : hmScope;
+        const rawRows = em?.rows?.[rowsKey] || [];
 
         const getSortVal = (r) => {
           const wObj = r.w?.[hmWin] || {};
@@ -1687,7 +1690,7 @@
         <div class="card">
           <div class="ctrl-row" style="margin-bottom:8px;">
             <div>
-              <h3 class="chart-title">Matriz de exceso: ${esc(scopeMeta.label)} × Lugar y Grupo de edad</h3>
+              <h3 class="chart-title">Matriz de exceso: ${esc(scopeMeta.label)}${hmScope === "seguro" ? ` (${esc(segAreaLbl)})` : ""} × Lugar y Grupo de edad</h3>
               <p class="chart-sub">Ventana: <strong>${esc(winMeta.label)}</strong> (corte ${esc(AN.meta.last_complete_sunday)}). Cambia la 1.ª columna o la ventana temporal arriba; haz clic en una celda para abrir su curva.</p>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -1710,6 +1713,12 @@
                 .join("")}
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${hmScope === "seguro" ? `
+                <div class="pill-group" role="group" aria-label="Ámbito territorial para Tipo de seguro">
+                  <button type="button" class="pill-btn ${hmSegArea === "peru" ? "active" : ""}" data-hm-seg="peru">Perú</button>
+                  <button type="button" class="pill-btn ${hmSegArea === "costa" ? "active" : ""}" data-hm-seg="costa">Costa (9 reg.)</button>
+                  <button type="button" class="pill-btn ${hmSegArea === "lima" ? "active" : ""}" data-hm-seg="lima">Lima Metro</button>
+                </div>` : ""}
               <input type="search" id="hm-search-inp" value="${esc(hmSearch)}" placeholder="Filtrar fila…" style="font-family:inherit;font-size:12px;padding:5px 9px;border:1px solid #d6ccce;border-radius:7px;width:145px;background:#fff;" />
               <select id="hm-sort-sel" class="select-input" aria-label="Ordenar matriz por" style="font-size:12px;padding:5px 8px;">
                 <option value="pct" ${hmSort === "pct" ? "selected" : ""}>Orden: % exceso</option>
@@ -1737,7 +1746,7 @@
                 ${orderedRows
                   .map((row) => {
                     const wObj = row.w?.[hmWin] || {};
-                    const dispLbl = row.pinned || /^[AB]\d/.test(row.key) || hmScope === "ciudades" || row.label.includes("DIRIS") ? row.label : titleCaseTerr(row.label);
+                    const dispLbl = row.pinned || /^[AB]\d/.test(row.key) || hmScope === "ciudades" || hmScope === "seguro" || row.label.includes("DIRIS") ? row.label : titleCaseTerr(row.label);
                     const subTag = row.sub ? `<span style="display:block;font-size:10px;font-weight:600;color:#78716c;">${esc(row.sub)}</span>` : "";
                     return `<tr style="${row.pinned ? "background:#fdf6f7;border-bottom:2px solid #e7cfd5;" : ""}">
                       <td style="${row.pinned ? "font-weight:800;color:#901031;" : ""}">${esc(dispLbl)}${subTag}</td>
@@ -1769,6 +1778,12 @@
           b.addEventListener("click", () => {
             hmScope = b.dataset.hmScope;
             hmSearch = "";
+            draw();
+          })
+        );
+        matHost.querySelectorAll("[data-hm-seg]").forEach((b) =>
+          b.addEventListener("click", () => {
+            hmSegArea = b.dataset.hmSeg;
             draw();
           })
         );
