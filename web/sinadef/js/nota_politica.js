@@ -421,17 +421,17 @@
             <!-- Sub-panel 2C: Causas e hipótesis -->
             <div class="ie-research-pane" data-ie-pane="causes">
               <h3 class="ie-research-heading">¿Qué mecanismos podrían explicar la anomalía?</h3>
-              <div class="ie-card" style="margin-bottom:13px;">
-                <h3>La anomalía no se limita al dengue: cinco grupos de causas UCOD (Perú, 1–22 dic. 2026 vs. 2025)</h3>
-                <p class="ie-muted-sm">Causa básica codificada con reglas OMS Vol. 2 (números absolutos reales; en dengue se reporta el salto absoluto por base muy pequeña en 2025, evitando topes como «+500%»):</p>
-                <div class="ie-coastal-grid">
-                  <div><strong>+1,242</strong><span>Neumonía / IRA (+91.1% · 1,363→2,605)</span></div>
-                  <div><strong>+964</strong><span>Cardiovascular (+48.6% · 1,985→2,949)</span></div>
-                  <div><strong>+432</strong><span>Dengue UCOD (2→434 def.)</span></div>
-                  <div><strong>+284</strong><span>Diabetes / Renal (+40.4% · 703→987)</span></div>
-                  <div><strong>+124</strong><span>Sepsis (+53.0% · 234→358)</span></div>
+              <div id="ie-ucod-mosaic-host">
+                <div class="ie-card" style="margin-bottom:13px;">
+                  <h3>La anomalía no se limita al dengue: cinco grupos de causas UCOD (Perú, 1–22 dic. 2026 vs. 2025)</h3>
+                  <div class="ie-coastal-grid">
+                    <div><strong>+1,242</strong><span>Neumonía / IRA (+91.1% · 1,363→2,605)</span></div>
+                    <div><strong>+964</strong><span>Cardiovascular (+48.6% · 1,985→2,949)</span></div>
+                    <div><strong>+432</strong><span>Dengue UCOD (2→434 def.)</span></div>
+                    <div><strong>+284</strong><span>Diabetes / Renal (+40.4% · 703→987)</span></div>
+                    <div><strong>+124</strong><span>Sepsis (+53.0% · 234→358)</span></div>
+                  </div>
                 </div>
-                <p class="ie-source">Ventana nacional 1–22 de diciembre (corte SINADEF al 25 dic., tabla UCOD de «Explicar»). La concurrencia de ascensos en cinco causas sustenta investigar mecanismos compartidos, no atribuir causalidad directa.</p>
               </div>
 
               <div class="ie-grid-2" style="margin-bottom:13px;">
@@ -1000,5 +1000,24 @@
     document.getElementById("ie-tab-peru")?.addEventListener("click", () => { scale = "peru"; active = -1; renderTraj(); });
     document.getElementById("ie-tab-lima")?.addEventListener("click", () => { scale = "lima"; active = -1; renderTraj(); });
     renderTraj();
+
+    // Mosaico automático de causas CIE-10 (Opción A embebida en Momento 2 · Causas e hipótesis)
+    const mosaicHost = document.getElementById("ie-ucod-mosaic-host");
+    if (mosaicHost && window.SinadefUcodScanner && OBS?.DATA?.UHIST) {
+      window.SinadefUcodScanner.mount(mosaicHost, OBS.DATA.UHIST, {
+        mode: "compact",
+        defaultTerritory: "COSTA_9",
+        defaultWeeks: 4,
+        cutLabel: cutShort,
+        onOpenFull: (tKey, winWeeks) => {
+          OBS.activateTab?.("explicar", "bloque-scanner");
+          setTimeout(() => OBS.syncUcodTerritory?.(tKey, { forceScanner: true, winWeeks }), 60);
+        },
+        onSelectCause: (tKey, bucket) => {
+          OBS.activateTab?.("explicar", "bloque-causas");
+          setTimeout(() => OBS.selectUcodCause?.(tKey, bucket), 60);
+        },
+      });
+    }
   };
 })();

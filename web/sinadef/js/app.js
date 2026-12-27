@@ -2356,10 +2356,34 @@
         renderUcodHistoryChart(document.getElementById("uh-chart-host"), UHIST.axes, curArr, `${terr.label} · ${curBucket}`);
       };
 
-      OBS.syncUcodTerritory = (terrKey) => {
+      OBS.selectUcodCause = (terrKey, bucket) => {
+        if (terrKey && UHIST.territories[terrKey]) curTerr = terrKey;
+        if (bucket && buckets.includes(bucket)) curBucket = bucket;
+        drawUH();
+      };
+
+      const scannerHost = document.getElementById("sec-ucod-scanner-body");
+      if (scannerHost && window.SinadefUcodScanner) {
+        const cutLbl = OBS.DATA?.AN?.meta?.data_cut || "25 dic. 2026";
+        OBS.ucodScannerCtrl = window.SinadefUcodScanner.mount(scannerHost, UHIST, {
+          mode: "full",
+          defaultTerritory: "COSTA_9",
+          defaultWeeks: 4,
+          cutLabel: cutLbl,
+          onSelectCause: (tKey, bucket) => {
+            OBS.selectUcodCause(tKey, bucket);
+            document.getElementById("bloque-causas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          },
+        });
+      }
+
+      OBS.syncUcodTerritory = (terrKey, opts) => {
         if (UHIST.territories[terrKey]) {
           curTerr = terrKey;
           drawUH();
+          if (OBS.ucodScannerCtrl && (opts?.forceScanner || terrKey !== "NACIONAL")) {
+            OBS.ucodScannerCtrl.setTerritory(terrKey, opts?.winWeeks);
+          }
         }
       };
 
