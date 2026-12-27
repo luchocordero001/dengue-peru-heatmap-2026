@@ -2382,7 +2382,7 @@
           curTerr = terrKey;
           drawUH();
           if (OBS.ucodScannerCtrl && (opts?.forceScanner || terrKey !== "NACIONAL")) {
-            OBS.ucodScannerCtrl.setTerritory(terrKey, opts?.winWeeks);
+            OBS.ucodScannerCtrl.setTerritory(terrKey, opts?.winWeeks, opts?.viewName);
           }
         }
       };

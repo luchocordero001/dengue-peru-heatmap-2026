@@ -1,5 +1,5 @@
 /* ========================================================================= */
-/* ESCÁNER AUTOMÁTICO DE CAUSAS EN ANOMALÍA (1 -> N · CIE-10 UCOD)           */
+/* ESCÁNER AUTOMÁTICO DE CAUSAS CIE-10 (1 -> N · SANKEY · ESCALERA/ANATOMÍA) */
 /* Estrictamente encapsulado bajo .uscan-* para convivir con app.css e ie-*  */
 /* ========================================================================= */
 
@@ -27,7 +27,7 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px 14px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .uscan-eyebrow {
@@ -110,6 +110,49 @@
   background: #720c27;
   border-color: #720c27;
   color: #ffffff;
+}
+
+/* Selector de modo visual (Curvas | Sankey | Escalera + Anatomía) */
+.uscan-viewbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.uscan-view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: #efe6e8;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 3px;
+}
+
+.uscan-view-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #44403c;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.uscan-view-btn:hover {
+  color: #901031;
+}
+
+.uscan-view-btn.active {
+  background: #ffffff;
+  color: #901031;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.1);
 }
 
 .uscan-toolbar {
@@ -197,7 +240,7 @@
 }
 
 /* ========================================================================= */
-/* NIVEL 1 (EL "1" DE 1 -> N): CURVA AGREGADA + SÍNTESIS EDITORIAL           */
+/* VISTA A: CURVAS SINCRONIZADAS (1 -> N)                                    */
 /* ========================================================================= */
 
 .uscan-macro {
@@ -277,13 +320,12 @@
 }
 
 .uscan-syn-p {
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 12.3px;
+  line-height: 1.46;
   color: #44403c;
   margin: 0;
 }
 
-/* Barra de proporción Dengue vs. resto de causas clínicas */
 .uscan-split-box {
   background: #ffffff;
   border: 1px solid #ead8dc;
@@ -296,7 +338,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 6px;
-  font-size: 11.2px;
+  font-size: 11px;
   margin-bottom: 5px;
   flex-wrap: wrap;
 }
@@ -309,19 +351,10 @@
   display: flex;
 }
 
-.uscan-split-deng {
-  background: #901031;
-  height: 100%;
-  transition: width 0.25s ease;
-}
+.uscan-split-deng { background: #901031; height: 100%; transition: width 0.25s ease; }
+.uscan-split-other { background: #c84b31; height: 100%; transition: width 0.25s ease; }
+.uscan-split-rest { background: #8b95a3; height: 100%; transition: width 0.25s ease; }
 
-.uscan-split-other {
-  background: #236e73;
-  height: 100%;
-  transition: width 0.25s ease;
-}
-
-/* Banner de síntesis compacto (para Nota de política) */
 .uscan-compact-banner {
   background: #fdf6f7;
   border: 1px solid #eccfd5;
@@ -341,7 +374,6 @@
   border-left-color: #177b75;
 }
 
-/* Conector visual del zoom (1 -> N) */
 .uscan-connector {
   display: flex;
   align-items: center;
@@ -377,10 +409,6 @@
   color: #105a55;
   border-color: #c2e2dc;
 }
-
-/* ========================================================================= */
-/* NIVEL 2 (EL "N" DE 1 -> N): MOSAICO DE CURVAS SINCRONIZADAS               */
-/* ========================================================================= */
 
 .uscan-grid {
   display: grid;
@@ -472,18 +500,8 @@
   flex-wrap: wrap;
 }
 
-.uscan-svg-wrap {
-  position: relative;
-  width: 100%;
-  margin-top: 2px;
-}
-
-.uscan-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
+.uscan-svg-wrap { position: relative; width: 100%; margin-top: 2px; }
+.uscan-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
 .uscan-tip {
   position: absolute;
@@ -508,24 +526,10 @@
   text-align: center;
   color: #105a55;
 }
+.uscan-empty strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.uscan-empty p { font-size: 12.8px; color: #3f5755; margin: 0 auto 10px; max-width: 560px; }
 
-.uscan-empty strong {
-  display: block;
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-
-.uscan-empty p {
-  font-size: 12.8px;
-  color: #3f5755;
-  margin: 0 auto 10px;
-  max-width: 560px;
-}
-
-/* ========================================================================= */
-/* NIVEL 3: FALSACIÓN INTERNA (CONTROL NEGATIVO, FRAGILIDAD, CERTIFICACIÓN)  */
-/* ========================================================================= */
-
+/* Falsación interna */
 .uscan-fals-head {
   display: flex;
   justify-content: space-between;
@@ -562,10 +566,7 @@
   cursor: pointer;
   transition: border-color 0.14s;
 }
-
-.uscan-fals-card:hover {
-  border-color: #177b75;
-}
+.uscan-fals-card:hover { border-color: #177b75; }
 
 .uscan-badge {
   display: inline-block;
@@ -577,43 +578,350 @@
   border-radius: 5px;
   align-self: flex-start;
 }
+.uscan-badge.is-ctrl { background: #e6f4f1; color: #0f5f59; border: 1px solid #bfe2da; }
+.uscan-badge.is-mod  { background: #fef5e7; color: #9a5b13; border: 1px solid #f0d7b0; }
+.uscan-badge.is-cert { background: #f1eff7; color: #4c3a7a; border: 1px solid #d9d2ec; }
 
-.uscan-badge.is-ctrl {
-  background: #e6f4f1;
-  color: #0f5f59;
-  border: 1px solid #bfe2da;
+.uscan-fals-name { font-size: 12px; font-weight: 800; color: #1c1917; line-height: 1.2; }
+.uscan-fals-stat { font-size: 11.5px; color: #44403c; font-weight: 600; }
+.uscan-fals-note { font-size: 10.6px; color: #78716c; line-height: 1.35; }
+
+/* ========================================================================= */
+/* VISTA B: FLUJO PROPORCIONAL (SANKEY)                                      */
+/* ========================================================================= */
+
+.uscan-sankey-box {
+  background: #fcfbfa;
+  border: 1px solid #e7e0e1;
+  border-radius: 12px;
+  padding: 12px 14px 8px;
 }
 
-.uscan-badge.is-mod {
-  background: #fef5e7;
-  color: #9a5b13;
-  border: 1px solid #f0d7b0;
+.uscan-sankey-svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
-.uscan-badge.is-cert {
-  background: #f1eff7;
-  color: #4c3a7a;
-  border: 1px solid #d9d2ec;
+.uscan-sankey-note {
+  margin-top: 8px;
+  font-size: 11.3px;
+  color: #57534e;
+  line-height: 1.42;
 }
 
-.uscan-fals-name {
-  font-size: 12px;
+/* ========================================================================= */
+/* VISTA C: ESCALERA DE AUDITORÍA DENGUE + ANATOMÍA COMPLETA                 */
+/* ========================================================================= */
+
+.uscan-anat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.38fr);
+  gap: 15px;
+  align-items: stretch;
+}
+
+.uscan-anat-panel {
+  background: #fcfbfa;
+  border: 1px solid #e6dfe0;
+  border-radius: 12px;
+  padding: 14px 16px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.uscan-ap-k {
+  font-size: 10.2px;
   font-weight: 800;
-  color: #1c1917;
-  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #78716c;
 }
 
-.uscan-fals-stat {
-  font-size: 11.5px;
-  color: #44403c;
+.uscan-ap-h {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 3px 0 3px;
+  color: #1c1917;
+}
+
+.uscan-ap-sub {
+  font-size: 11.8px;
+  color: #57534e;
+  margin: 0 0 11px;
+  line-height: 1.4;
+}
+
+.uscan-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.uscan-lstep {
+  background: #ffffff;
+  border: 1px solid #eadfe1;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.uscan-lstep.is-final {
+  background: #fdf1f4;
+  border-color: #eccad3;
+  border-left: 4px solid #901031;
+}
+
+.uscan-lstep-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.uscan-lstep-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #57534e;
+}
+.uscan-lstep.is-final .uscan-lstep-tag { color: #901031; }
+
+.uscan-lstep-mult {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f0e6e8;
+  color: #901031;
+}
+.uscan-lstep.is-final .uscan-lstep-mult { background: #901031; color: #ffffff; }
+
+.uscan-lstep-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 3px 0 5px;
+}
+
+.uscan-lstep-num {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: #1c1917;
+}
+.uscan-lstep.is-final .uscan-lstep-num { color: #901031; font-size: 32px; }
+
+.uscan-lstep-desc {
+  font-size: 11.6px;
+  color: #57534e;
+  line-height: 1.35;
+}
+
+.uscan-ltrack {
+  height: 7px;
+  background: #ece5e6;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.uscan-lfill { height: 100%; border-radius: 999px; }
+
+.uscan-larrow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #901031;
+  margin: -4px 0;
+}
+
+.uscan-bridge {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #1f2930;
+  color: #f8fafc;
+}
+
+.uscan-bridge-k {
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #fda4af;
+}
+
+.uscan-bridge-big {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 4px 0 4px;
+}
+
+.uscan-bridge-big strong {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 28px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.uscan-bridge-big span {
+  font-size: 12px;
+  color: #e2e8f0;
   font-weight: 600;
 }
 
-.uscan-fals-note {
-  font-size: 10.6px;
-  color: #78716c;
-  line-height: 1.35;
+.uscan-bridge p {
+  font-size: 11.2px;
+  color: #cbd5e1;
+  margin: 0;
+  line-height: 1.4;
 }
+
+.uscan-tot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.uscan-tot-head > div:first-child { min-width: 0; flex: 1; }
+
+.uscan-tot-kpi {
+  text-align: right;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: #fdf1f4;
+  border: 1px solid #eccad3;
+}
+.uscan-tot-kpi.is-calm { background: #eef8f6; border-color: #bfe2da; }
+.uscan-tot-kpi strong {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 29px;
+  line-height: 1;
+  color: #901031;
+  display: block;
+}
+.uscan-tot-kpi.is-calm strong { color: #0f5f59; }
+.uscan-tot-kpi span { font-size: 11px; font-weight: 700; color: #57534e; }
+
+.uscan-stk-wrap {
+  background: #ffffff;
+  border: 1px solid #ebe2e4;
+  border-radius: 9px;
+  padding: 9px 10px;
+  margin-bottom: 11px;
+}
+
+.uscan-stk-bar {
+  height: 20px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  background: #e5dcde;
+}
+
+.uscan-stk-seg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.uscan-stk-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 7px;
+  font-size: 10.8px;
+  color: #57534e;
+}
+
+.uscan-crow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.uscan-crow {
+  display: grid;
+  grid-template-columns: 206px minmax(0, 1fr) 144px;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.uscan-crow:hover { background: #f4eef0; }
+.uscan-crow.is-dengue { background: #fdf1f4; border: 1px solid #eccad3; padding: 4px 6px; }
+.uscan-crow.is-ctrl { margin-top: 4px; padding-top: 7px; border-top: 1px dashed #d5cdcf; }
+
+.uscan-cname {
+  font-size: 11.6px;
+  font-weight: 700;
+  color: #1c1917;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.uscan-ctag {
+  font-size: 8.8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 1px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.uscan-ctag.t-deng { background: #901031; color: #fff; }
+.uscan-ctag.t-ctrl { background: #e6f4f1; color: #0f5f59; }
+.uscan-ctag.t-cert { background: #f1eff7; color: #4c3a7a; }
+.uscan-ctag.t-mod  { background: #fef5e7; color: #9a5b13; }
+
+.uscan-ctrack {
+  height: 14px;
+  background: #eee9eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.uscan-cfill { height: 100%; border-radius: 4px; }
+
+.uscan-cvals {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.uscan-cexc { font-size: 12.2px; font-weight: 800; color: #1c1917; }
+.uscan-crow.is-dengue .uscan-cexc { color: #901031; }
+.uscan-cpct { font-size: 10.5px; font-weight: 700; color: #78716c; min-width: 44px; text-align: right; }
+.uscan-cshr {
+  font-size: 10.2px;
+  font-weight: 800;
+  color: #57534e;
+  background: #f0eaec;
+  padding: 1px 4px;
+  border-radius: 4px;
+  min-width: 35px;
+  text-align: center;
+}
+.uscan-crow.is-dengue .uscan-cshr { background: #f8d7e0; color: #901031; }
 
 /* Pie metodológico + leyenda */
 .uscan-foot {
@@ -644,13 +952,8 @@
   color: #57534e;
 }
 
-.uscan-sw {
-  display: inline-block;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-}
-
+.uscan-sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.uscan-sw-sq { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 .uscan-sw-band {
   display: inline-block;
   width: 11px;
@@ -659,7 +962,6 @@
   background: rgba(144, 16, 49, 0.16);
   border: 1px solid rgba(144, 16, 49, 0.35);
 }
-
 .uscan-sw-dash {
   display: inline-block;
   width: 15px;
@@ -669,25 +971,22 @@
 
 @media (max-width: 980px) {
   .uscan-macro,
-  .uscan-compact-banner {
+  .uscan-compact-banner,
+  .uscan-anat-grid {
     grid-template-columns: 1fr;
   }
   .uscan-grid,
   .uscan-fals-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .uscan-crow {
+    grid-template-columns: 165px minmax(0, 1fr) 130px;
+  }
 }
 
 @media (max-width: 620px) {
-  .uscan-wrap {
-    padding: 13px 12px;
-  }
+  .uscan-wrap { padding: 13px 12px; }
   .uscan-grid,
-  .uscan-fals-grid {
-    grid-template-columns: 1fr;
-  }
-  .uscan-connector-pill {
-    white-space: normal;
-    text-align: center;
-  }
+  .uscan-fals-grid { grid-template-columns: 1fr; }
+  .uscan-connector-pill { white-space: normal; text-align: center; }
 }

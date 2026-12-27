@@ -1009,9 +1009,9 @@
         defaultTerritory: "COSTA_9",
         defaultWeeks: 4,
         cutLabel: cutShort,
-        onOpenFull: (tKey, winWeeks) => {
+        onOpenFull: (tKey, winWeeks, viewName) => {
           OBS.activateTab?.("explicar", "bloque-scanner");
-          setTimeout(() => OBS.syncUcodTerritory?.(tKey, { forceScanner: true, winWeeks }), 60);
+          setTimeout(() => OBS.syncUcodTerritory?.(tKey, { forceScanner: true, winWeeks, viewName }), 60);
         },
         onSelectCause: (tKey, bucket) => {
           OBS.activateTab?.("explicar", "bloque-causas");
