@@ -2746,7 +2746,7 @@
               <thead>
                 <tr>
                   <th>Línea base / especificación</th>
-                  <th class="num">Últ. sem. (SE 51, prov.)</th>
+                  <th class="num">Últ. sem. (SE ${AN.national?.postcovid_24_25?.summary?.ALL?.last_week?.iso_week ?? 52}, prov.)</th>
                   <th class="num">Últimas 12 sem. (IC 95%)</th>
                   <th class="num">Año 2026</th>
                 </tr>
@@ -3232,7 +3232,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
         <div class="pn-salute">Carta abierta a los miembros del Ejecutivo (Presidencia, PCM, MINSA, INS, EsSalud y MEF)</div>
         <p class="pn-prose">
           En las últimas 12 semanas completas (al ${fmtDateShort(AN.meta.last_complete_sunday)}) han fallecido en el Perú <strong>${fmtInt(r12.excess)} personas más de lo esperado</strong> según el SINADEF, y la curva sigue acelerando: en la última semana cerrada (SE ${lw?.iso_week ?? 51}, <em>provisional</em>) el exceso nacional llegó a <strong>${fmtPct(lw?.p_score_pct, 1)} (${fmtSigned(lw?.excess)} defunciones)</strong>.
-          ${dp && dpNat ? `Más aún, el <strong>Pulso diario</strong> de la semana en curso (SE ${dp.open_iso_week}, ${dp.open_week_days} de 7 días al ${cutDate}) ya suma <strong>${fmtInt(dpNat.open_obs)} defunciones</strong> —superando en cinco días el total esperado para siete (${fmtInt(dpNat.open_exp7)})— con una media móvil de <strong>${fmtPct(dpNat.ma7_pct, 1)}</strong> en el país${dpLima ? ` y <strong>${fmtPct(dpLima.ma7_pct, 1)}</strong> en Lima Metropolitana` : ""}.` : ""}
+          ${dp && dp.open_week_days > 0 && dpNat ? `Más aún, el <strong>Pulso diario</strong> de la semana en curso (SE ${dp.open_iso_week}, ${dp.open_week_days} de 7 días al ${cutDate}) ya suma <strong>${fmtInt(dpNat.open_obs)} defunciones</strong> —superando en cinco días el total esperado para siete (${fmtInt(dpNat.open_exp7)})— con una media móvil de <strong>${fmtPct(dpNat.ma7_pct, 1)}</strong> en el país${dpLima ? ` y <strong>${fmtPct(dpLima.ma7_pct, 1)}</strong> en Lima Metropolitana` : ""}.` : ""}
         </p>
         <p class="pn-prose" style="margin-bottom:4px;">
           Detectar la anomalía es solo el primer paso. Para responder con eficacia no basta con anunciar insumos: hay que precisar <strong>dónde avanza cada ola hoy, a quién está golpeando y qué la impulsa</strong>. Con ánimo constructivo compartimos los hallazgos de este análisis abierto con datos oficiales.
@@ -3552,7 +3552,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261227d";
+    const v = "20261228a";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),

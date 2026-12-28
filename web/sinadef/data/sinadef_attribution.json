@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T08:42:05",
+  "generated_at": "2026-12-28T08:28:44",
   "sources": {
     "sinadef": "REUNIS MINSA (corte 2026-12-23, analizado 2024-01-01..2026-12-22)",
     "weather": "Open-Meteo ERA5/Archive (26 capitales regionales, 2024-01-01..2026-12-23)",
@@ -20,42 +20,42 @@
     {
       "predictor": "delta_app_tmax",
       "label": "Anomalía Sensación Térmica Máx (ΔAppT °C, Open-Meteo)",
-      "spearman_rho": 0.819,
-      "spearman_p": 3.212e-07,
-      "pearson_r": 0.841,
-      "pearson_p": 7.643e-08
+      "spearman_rho": 0.803,
+      "spearman_p": 7.838e-07,
+      "pearson_r": 0.838,
+      "pearson_p": 9.434e-08
     },
     {
       "predictor": "delta_tmin",
       "label": "Anomalía Temp. Mínima Nocturna (ΔTmin °C, Open-Meteo)",
-      "spearman_rho": 0.718,
-      "spearman_p": 3.62e-05,
-      "pearson_r": 0.774,
-      "pearson_p": 3.442e-06
+      "spearman_rho": 0.713,
+      "spearman_p": 4.364e-05,
+      "pearson_r": 0.771,
+      "pearson_p": 3.959e-06
     },
     {
       "predictor": "delta_tmax",
       "label": "Anomalía Temp. Máxima Diurna (ΔTmax °C, Open-Meteo)",
-      "spearman_rho": 0.725,
-      "spearman_p": 2.846e-05,
-      "pearson_r": 0.759,
-      "pearson_p": 7.085e-06
+      "spearman_rho": 0.713,
+      "spearman_p": 4.398e-05,
+      "pearson_r": 0.757,
+      "pearson_p": 7.758e-06
     },
     {
       "predictor": "dengue_sinadef",
       "label": "Muertes con Dengue explícito A–F (SINADEF)",
-      "spearman_rho": 0.572,
-      "spearman_p": 0.002274,
-      "pearson_r": 0.755,
-      "pearson_p": 8.335e-06
+      "spearman_rho": 0.566,
+      "spearman_p": 0.002586,
+      "pearson_r": 0.753,
+      "pearson_p": 8.862e-06
     },
     {
       "predictor": "dge_se44_49",
       "label": "Casos Dengue recientes SE 44–49 (CDC/DGE)",
-      "spearman_rho": 0.332,
-      "spearman_p": 0.09762,
-      "pearson_r": 0.66,
-      "pearson_p": 0.0002412
+      "spearman_rho": 0.33,
+      "spearman_p": 0.09984,
+      "pearson_r": 0.658,
+      "pearson_p": 0.0002551
     }
   ],
   "flunet_2026_se35_48": [
@@ -216,31 +216,31 @@
   ],
   "panel_model": {
     "n_region_weeks": 3978,
-    "deviance_baseline": 9596.9,
+    "deviance_baseline": 9596.5,
     "deviance_dengue_only": 8643.4,
-    "deviance_heat_only": 8492.3,
-    "deviance_flunet_only": 8964.7,
-    "deviance_full": 8127.9,
+    "deviance_heat_only": 8491.1,
+    "deviance_flunet_only": 8964.1,
+    "deviance_full": 8127.2,
     "phi_overdispersion": 1.99,
     "coefficients": [
       {
         "variable": "thermal_ma",
         "label": "Exceso térmico fisiológico > P95 regional (AppT + Tmin nocturna, +1 °C)",
-        "beta": 0.0906,
+        "beta": 0.0907,
         "rr": 1.0949,
         "rr_ci95_lo": 1.0792,
-        "rr_ci95_hi": 1.1108,
-        "z_qp": 12.29,
+        "rr_ci95_hi": 1.1109,
+        "z_qp": 12.3,
         "p_qp": 0.0
       },
       {
         "variable": "dge_rate_ma",
         "label": "Intensidad del brote de Dengue DGE (rezago 1–2 sem., por muerte basal)",
-        "beta": 0.0154,
+        "beta": 0.0153,
         "rr": 1.0155,
         "rr_ci95_lo": 1.0129,
         "rr_ci95_hi": 1.018,
-        "z_qp": 12.1,
+        "z_qp": 12.09,
         "p_qp": 0.0
       },
       {
@@ -250,8 +250,8 @@
         "rr": 1.0014,
         "rr_ci95_lo": 0.999,
         "rr_ci95_hi": 1.0038,
-        "z_qp": 1.13,
-        "p_qp": 0.257
+        "z_qp": 1.15,
+        "p_qp": 0.249
       },
       {
         "variable": "inf_coast_ma",
@@ -260,28 +260,28 @@
         "rr": 1.0033,
         "rr_ci95_lo": 1.0005,
         "rr_ci95_hi": 1.0061,
-        "z_qp": 2.31,
-        "p_qp": 0.0209
+        "z_qp": 2.29,
+        "p_qp": 0.0219
       }
     ]
   },
   "decomposition_se48_51": {
     "window": "SE 48–51 2026 (23 nov – 22 dic)",
-    "observed_natural": 16981,
-    "expected_baseline": 12245,
-    "excess_natural": 4736,
+    "observed_natural": 16986,
+    "expected_baseline": 12246,
+    "excess_natural": 4740,
     "components": [
       {
         "key": "heat_el_nino",
         "label": "Estrés térmico extremo El Niño Costero (>P95 AppT + Tmin)",
-        "deaths": 2168,
+        "deaths": 2170,
         "pct": 45.8
       },
       {
         "key": "flunet_irag",
         "label": "Ola viral Influenza B + A (WHO/OPS FluNet INS-CDC, positividad 17.9%)",
-        "deaths": 618,
-        "pct": 13.0
+        "deaths": 619,
+        "pct": 13.1
       },
       {
         "key": "dengue_direct",
@@ -292,13 +292,13 @@
       {
         "key": "dengue_indirect",
         "label": "Dengue indirecto / subregistro / saturación hospitalaria (DGE)",
-        "deaths": 1268,
-        "pct": 26.8
+        "deaths": 1267,
+        "pct": 26.7
       },
       {
         "key": "residual_other",
         "label": "Residuo no explicado (otros factores locales)",
-        "deaths": 232,
+        "deaths": 234,
         "pct": 4.9
       }
     ],
@@ -306,21 +306,21 @@
   },
   "decomposition_se40_51": {
     "window": "SE 40–51 2026 (Últimas 12 sem.)",
-    "observed_natural": 43538,
-    "expected_baseline": 36781,
-    "excess_natural": 6757,
+    "observed_natural": 43543,
+    "expected_baseline": 36782,
+    "excess_natural": 6761,
     "components": [
       {
         "key": "heat_el_nino",
         "label": "Estrés térmico extremo El Niño Costero (>P95 AppT + Tmin)",
-        "deaths": 3069,
+        "deaths": 3072,
         "pct": 45.4
       },
       {
         "key": "flunet_irag",
         "label": "Ola viral Influenza B + A (WHO/OPS FluNet INS-CDC, positividad 17.9%)",
-        "deaths": 1239,
-        "pct": 18.3
+        "deaths": 1242,
+        "pct": 18.4
       },
       {
         "key": "dengue_direct",
@@ -331,13 +331,13 @@
       {
         "key": "dengue_indirect",
         "label": "Dengue indirecto / subregistro / saturación hospitalaria (DGE)",
-        "deaths": 2332,
+        "deaths": 2331,
         "pct": 34.5
       },
       {
         "key": "residual_other",
         "label": "Residuo no explicado (otros factores locales)",
-        "deaths": -481,
+        "deaths": -480,
         "pct": -7.1
       }
     ],
@@ -346,14 +346,14 @@
   "regional_attribution_se48_51": [
     {
       "region": "LIMA METROPOLITANA",
-      "obs_natural": 5601,
+      "obs_natural": 5603,
       "expected": 3976,
-      "excess": 1625,
-      "attr_heat": 950,
+      "excess": 1627,
+      "attr_heat": 951,
       "attr_flunet_irag": 267,
       "attr_dengue_direct": 36,
       "attr_dengue_indirect": 231,
-      "attr_residual": 141,
+      "attr_residual": 142,
       "mean_app_anom": 7.59,
       "mean_tmin_anom": 6.82
     },
@@ -372,27 +372,27 @@
     },
     {
       "region": "LA LIBERTAD",
-      "obs_natural": 1432,
+      "obs_natural": 1431,
       "expected": 719,
-      "excess": 713,
+      "excess": 712,
       "attr_heat": 269,
       "attr_flunet_irag": 56,
       "attr_dengue_direct": 113,
-      "attr_dengue_indirect": 250,
-      "attr_residual": 26,
+      "attr_dengue_indirect": 249,
+      "attr_residual": 25,
       "mean_app_anom": 9.6,
       "mean_tmin_anom": 8.04
     },
     {
       "region": "PIURA",
-      "obs_natural": 1157,
+      "obs_natural": 1158,
       "expected": 715,
-      "excess": 442,
+      "excess": 443,
       "attr_heat": 28,
       "attr_flunet_irag": 48,
       "attr_dengue_direct": 36,
       "attr_dengue_indirect": 193,
-      "attr_residual": 136,
+      "attr_residual": 137,
       "mean_app_anom": 3.17,
       "mean_tmin_anom": 5.39
     },
@@ -417,7 +417,7 @@
       "attr_heat": 169,
       "attr_flunet_irag": 33,
       "attr_dengue_direct": 30,
-      "attr_dengue_indirect": 88,
+      "attr_dengue_indirect": 87,
       "attr_residual": -73,
       "mean_app_anom": 9.61,
       "mean_tmin_anom": 8.95
@@ -476,27 +476,27 @@
     },
     {
       "region": "AYACUCHO",
-      "obs_natural": 228,
+      "obs_natural": 227,
       "expected": 191,
-      "excess": 37,
+      "excess": 36,
       "attr_heat": 28,
-      "attr_flunet_irag": 3,
+      "attr_flunet_irag": 4,
       "attr_dengue_direct": 0,
       "attr_dengue_indirect": 0,
-      "attr_residual": 5,
+      "attr_residual": 4,
       "mean_app_anom": 4.65,
       "mean_tmin_anom": 1.88
     },
     {
       "region": "PUNO",
-      "obs_natural": 539,
+      "obs_natural": 540,
       "expected": 507,
-      "excess": 32,
+      "excess": 33,
       "attr_heat": 37,
       "attr_flunet_irag": 9,
       "attr_dengue_direct": 0,
       "attr_dengue_indirect": 0,
-      "attr_residual": -13,
+      "attr_residual": -12,
       "mean_app_anom": 1.66,
       "mean_tmin_anom": 0.96
     },
@@ -528,9 +528,9 @@
     },
     {
       "region": "CUSCO",
-      "obs_natural": 530,
+      "obs_natural": 531,
       "expected": 504,
-      "excess": 26,
+      "excess": 27,
       "attr_heat": 53,
       "attr_flunet_irag": 9,
       "attr_dengue_direct": 2,
@@ -645,27 +645,27 @@
     },
     {
       "region": "APURIMAC",
-      "obs_natural": 136,
+      "obs_natural": 137,
       "expected": 154,
-      "excess": -18,
+      "excess": -17,
       "attr_heat": 18,
       "attr_flunet_irag": 3,
       "attr_dengue_direct": 0,
       "attr_dengue_indirect": 0,
-      "attr_residual": -39,
+      "attr_residual": -38,
       "mean_app_anom": 3.46,
       "mean_tmin_anom": 1.1
     },
     {
       "region": "HUANCAVELICA",
-      "obs_natural": 94,
+      "obs_natural": 95,
       "expected": 113,
-      "excess": -19,
+      "excess": -18,
       "attr_heat": 10,
       "attr_flunet_irag": 2,
       "attr_dengue_direct": 0,
       "attr_dengue_indirect": 0,
-      "attr_residual": -31,
+      "attr_residual": -30,
       "mean_app_anom": 2.98,
       "mean_tmin_anom": 1.57
     },
@@ -715,7 +715,7 @@
       "dengue_sinadef": 115,
       "dengue_share_pct": 17.8,
       "pneu_excess": 226,
-      "iam_excess": 162,
+      "iam_excess": 163,
       "dge_se44_49": 15854,
       "dge_total_2026": 34010,
       "delta_tmax": 7.79,
@@ -808,12 +808,12 @@
       "region": "LIMA METROPOLITANA",
       "is_coast": true,
       "d25": 3082,
-      "d26": 4794,
-      "excess": 1712,
-      "excess_pct": 55.5,
-      "nat_excess": 1725,
+      "d26": 4798,
+      "excess": 1716,
+      "excess_pct": 55.7,
+      "nat_excess": 1727,
       "dengue_sinadef": 42,
-      "dengue_share_pct": 2.5,
+      "dengue_share_pct": 2.4,
       "pneu_excess": 713,
       "iam_excess": 357,
       "dge_se44_49": 14206,
@@ -828,14 +828,14 @@
       "region": "PIURA",
       "is_coast": true,
       "d25": 615,
-      "d26": 944,
-      "excess": 329,
-      "excess_pct": 53.5,
-      "nat_excess": 333,
+      "d26": 945,
+      "excess": 330,
+      "excess_pct": 53.7,
+      "nat_excess": 334,
       "dengue_sinadef": 31,
       "dengue_share_pct": 9.4,
       "pneu_excess": 149,
-      "iam_excess": 82,
+      "iam_excess": 83,
       "dge_se44_49": 13015,
       "dge_total_2026": 26041,
       "delta_tmax": -0.2,
@@ -868,13 +868,13 @@
       "region": "HUANCAVELICA",
       "is_coast": false,
       "d25": 72,
-      "d26": 102,
-      "excess": 30,
-      "excess_pct": 41.7,
-      "nat_excess": 9,
+      "d26": 103,
+      "excess": 31,
+      "excess_pct": 43.1,
+      "nat_excess": 10,
       "dengue_sinadef": 0,
       "dengue_share_pct": 0.0,
-      "pneu_excess": 3,
+      "pneu_excess": 4,
       "iam_excess": 9,
       "dge_se44_49": 0,
       "dge_total_2026": 0,
@@ -925,6 +925,26 @@
       "tmin_2026": 23.5
     },
     {
+      "region": "PUNO",
+      "is_coast": false,
+      "d25": 453,
+      "d26": 525,
+      "excess": 72,
+      "excess_pct": 15.9,
+      "nat_excess": 15,
+      "dengue_sinadef": 0,
+      "dengue_share_pct": 0.0,
+      "pneu_excess": -5,
+      "iam_excess": 1,
+      "dge_se44_49": 18,
+      "dge_total_2026": 37,
+      "delta_tmax": 1.2,
+      "delta_tmin": 1.86,
+      "delta_app_tmax": 1.45,
+      "tmax_2026": 18.8,
+      "tmin_2026": 5.9
+    },
+    {
       "region": "UCAYALI",
       "is_coast": false,
       "d25": 165,
@@ -943,6 +963,26 @@
       "delta_app_tmax": 2.24,
       "tmax_2026": 31.5,
       "tmin_2026": 24.2
+    },
+    {
+      "region": "APURIMAC",
+      "is_coast": false,
+      "d25": 114,
+      "d26": 129,
+      "excess": 15,
+      "excess_pct": 13.2,
+      "nat_excess": 12,
+      "dengue_sinadef": 0,
+      "dengue_share_pct": 0.0,
+      "pneu_excess": -1,
+      "iam_excess": 2,
+      "dge_se44_49": 16,
+      "dge_total_2026": 25,
+      "delta_tmax": 1.91,
+      "delta_tmin": 1.57,
+      "delta_app_tmax": 2.64,
+      "tmax_2026": 26.8,
+      "tmin_2026": 13.8
     },
     {
       "region": "AREQUIPA",
@@ -983,46 +1023,6 @@
       "delta_app_tmax": 4.68,
       "tmax_2026": 28.4,
       "tmin_2026": 16.5
-    },
-    {
-      "region": "PUNO",
-      "is_coast": false,
-      "d25": 453,
-      "d26": 511,
-      "excess": 58,
-      "excess_pct": 12.8,
-      "nat_excess": 14,
-      "dengue_sinadef": 0,
-      "dengue_share_pct": 0.0,
-      "pneu_excess": -5,
-      "iam_excess": 1,
-      "dge_se44_49": 18,
-      "dge_total_2026": 37,
-      "delta_tmax": 1.2,
-      "delta_tmin": 1.86,
-      "delta_app_tmax": 1.45,
-      "tmax_2026": 18.8,
-      "tmin_2026": 5.9
-    },
-    {
-      "region": "APURIMAC",
-      "is_coast": false,
-      "d25": 114,
-      "d26": 128,
-      "excess": 14,
-      "excess_pct": 12.3,
-      "nat_excess": 11,
-      "dengue_sinadef": 0,
-      "dengue_share_pct": 0.0,
-      "pneu_excess": -1,
-      "iam_excess": 2,
-      "dge_se44_49": 16,
-      "dge_total_2026": 25,
-      "delta_tmax": 1.91,
-      "delta_tmin": 1.57,
-      "delta_app_tmax": 2.64,
-      "tmax_2026": 26.8,
-      "tmin_2026": 13.8
     },
     {
       "region": "PASCO",
@@ -1068,10 +1068,10 @@
       "region": "HUANUCO",
       "is_coast": false,
       "d25": 235,
-      "d26": 249,
-      "excess": 14,
-      "excess_pct": 6.0,
-      "nat_excess": 11,
+      "d26": 250,
+      "excess": 15,
+      "excess_pct": 6.4,
+      "nat_excess": 12,
       "dengue_sinadef": 0,
       "dengue_share_pct": 0.0,
       "pneu_excess": 10,
@@ -1088,10 +1088,10 @@
       "region": "AYACUCHO",
       "is_coast": false,
       "d25": 180,
-      "d26": 190,
-      "excess": 10,
-      "excess_pct": 5.6,
-      "nat_excess": 2,
+      "d26": 189,
+      "excess": 9,
+      "excess_pct": 5.0,
+      "nat_excess": 1,
       "dengue_sinadef": 0,
       "dengue_share_pct": 0.0,
       "pneu_excess": 4,
@@ -1108,12 +1108,12 @@
       "region": "CUSCO",
       "is_coast": false,
       "d25": 434,
-      "d26": 438,
-      "excess": 4,
-      "excess_pct": 0.9,
-      "nat_excess": 16,
+      "d26": 440,
+      "excess": 6,
+      "excess_pct": 1.4,
+      "nat_excess": 18,
       "dengue_sinadef": 1,
-      "dengue_share_pct": 25.0,
+      "dengue_share_pct": 16.7,
       "pneu_excess": 12,
       "iam_excess": -6,
       "dge_se44_49": 489,
@@ -1209,66 +1209,66 @@
     {
       "lag_days": 0,
       "r_natural": 0.806,
-      "p_natural": 6.69e-17,
+      "p_natural": 6.83e-17,
       "r_pneu": 0.77,
-      "r_violent_neg_ctrl": -0.104,
-      "p_violent": 0.397
+      "r_violent_neg_ctrl": -0.088,
+      "p_violent": 0.472
     },
     {
       "lag_days": 1,
       "r_natural": 0.808,
-      "p_natural": 8.16e-17,
+      "p_natural": 8.57e-17,
       "r_pneu": 0.774,
-      "r_violent_neg_ctrl": -0.147,
-      "p_violent": 0.232
+      "r_violent_neg_ctrl": -0.132,
+      "p_violent": 0.284
     },
     {
       "lag_days": 2,
       "r_natural": 0.787,
-      "p_natural": 2.7e-15,
+      "p_natural": 2.88e-15,
       "r_pneu": 0.736,
-      "r_violent_neg_ctrl": -0.134,
-      "p_violent": 0.28
+      "r_violent_neg_ctrl": -0.122,
+      "p_violent": 0.327
     },
     {
       "lag_days": 3,
       "r_natural": 0.772,
-      "p_natural": 3.2e-14,
+      "p_natural": 3.28e-14,
       "r_pneu": 0.743,
-      "r_violent_neg_ctrl": -0.063,
-      "p_violent": 0.616
+      "r_violent_neg_ctrl": -0.054,
+      "p_violent": 0.667
     },
     {
       "lag_days": 4,
       "r_natural": 0.777,
-      "p_natural": 2.77e-14,
+      "p_natural": 2.86e-14,
       "r_pneu": 0.75,
-      "r_violent_neg_ctrl": -0.067,
-      "p_violent": 0.597
+      "r_violent_neg_ctrl": -0.058,
+      "p_violent": 0.646
     },
     {
       "lag_days": 5,
-      "r_natural": 0.758,
-      "p_natural": 4.33e-13,
+      "r_natural": 0.757,
+      "p_natural": 4.49e-13,
       "r_pneu": 0.769,
-      "r_violent_neg_ctrl": -0.128,
-      "p_violent": 0.313
+      "r_violent_neg_ctrl": -0.114,
+      "p_violent": 0.369
     },
     {
       "lag_days": 6,
       "r_natural": 0.774,
-      "p_natural": 9.9e-14,
+      "p_natural": 1.03e-13,
       "r_pneu": 0.766,
-      "r_violent_neg_ctrl": -0.088,
-      "p_violent": 0.495
+      "r_violent_neg_ctrl": -0.073,
+      "p_violent": 0.57
     },
     {
       "lag_days": 7,
       "r_natural": 0.778,
-      "p_natural": 1.05e-13,
+      "p_natural": 1.06e-13,
       "r_pneu": 0.784,
-      "r_violent_neg_ctrl": -0.071,
-      "p_violent": 0.582
+      "r_violent_neg_ctrl": -0.062,
+      "p_violent": 0.632
     }
   ],
   "daily_coast_series": [
@@ -1434,7 +1434,7 @@
     },
     {
       "fecha": "2026-10-31",
-      "natural": 310,
+      "natural": 309,
       "violent": 16,
       "dengue": 2,
       "pneu": 76,
@@ -1894,7 +1894,7 @@
     },
     {
       "fecha": "2026-12-16",
-      "natural": 542,
+      "natural": 541,
       "violent": 15,
       "dengue": 22,
       "pneu": 172,
@@ -1914,7 +1914,7 @@
     },
     {
       "fecha": "2026-12-18",
-      "natural": 534,
+      "natural": 535,
       "violent": 13,
       "dengue": 35,
       "pneu": 167,
@@ -1924,7 +1924,7 @@
     },
     {
       "fecha": "2026-12-19",
-      "natural": 544,
+      "natural": 545,
       "violent": 8,
       "dengue": 27,
       "pneu": 164,
@@ -1934,8 +1934,8 @@
     },
     {
       "fecha": "2026-12-20",
-      "natural": 548,
-      "violent": 14,
+      "natural": 549,
+      "violent": 15,
       "dengue": 24,
       "pneu": 148,
       "app_anom": 8.44,
@@ -1944,8 +1944,8 @@
     },
     {
       "fecha": "2026-12-21",
-      "natural": 579,
-      "violent": 14,
+      "natural": 580,
+      "violent": 15,
       "dengue": 21,
       "pneu": 198,
       "app_anom": 7.35,

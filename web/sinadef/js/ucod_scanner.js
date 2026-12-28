@@ -126,8 +126,9 @@
     const activeWeekNums = [];
     for (let i = winStartIdx; i <= winEndIdx; i++) activeWeekNums.push(parsedAxes[i].w);
 
-    const wStartLabel = parsedAxes[winStartIdx]?.w ?? 48;
-    const wEndLabel = parsedAxes[winEndIdx]?.w ?? 51;
+    const wStartLabel = parsedAxes[winStartIdx]?.w ?? 49;
+    const wEndLabel = parsedAxes[winEndIdx]?.w ?? 52;
+    const w4StartLabel = parsedAxes[Math.max(0, n - 4)]?.w ?? Math.max(1, wEndLabel - 3);
     const windowTag = wCount === 1 ? `SE ${wEndLabel} (provisional)` : `SE ${wStartLabel}–${wEndLabel} (${wCount} sem.)`;
 
     const idx24 = [];
@@ -262,6 +263,9 @@
       winWeeks: wCount,
       winStartIdx,
       winEndIdx,
+      wStartLabel,
+      wEndLabel,
+      w4StartLabel,
       windowTag,
       zThresh,
       minDelta,
@@ -603,7 +607,7 @@
     const auditBoxHtml =
       da && da.raw_a != null
         ? `<rect x="14" y="${auditBoxY}" width="184" height="84" rx="10" fill="#fdf1f4" stroke="#eccad3"/>
-           <text x="25" y="${auditBoxY + 19}" font-size="9.8" font-weight="800" fill="#901031" letter-spacing="0.05em">AUDITORÍA DENGUE (${res.winWeeks === 1 ? "SE 51" : "SE 48–51"})</text>
+           <text x="25" y="${auditBoxY + 19}" font-size="9.8" font-weight="800" fill="#901031" letter-spacing="0.05em">AUDITORÍA DENGUE (${res.winWeeks === 1 ? `SE ${res.wEndLabel}` : `SE ${res.wStartLabel}–${res.wEndLabel}`})</text>
            <text x="25" y="${auditBoxY + 39}" font-size="11.8" font-weight="700" fill="#1c1917">Causa A cruda: <tspan fill="#78716c">${fmtInt(da.raw_a)}</tspan></text>
            <text x="25" y="${auditBoxY + 57}" font-size="11.8" font-weight="700" fill="#1c1917">Código A–F crudo: <tspan fill="#b0435d">${fmtInt(da.raw_af)}</tspan></text>
            <text x="25" y="${auditBoxY + 75}" font-size="12.2" font-weight="800" fill="#901031">UCOD (IA + Vol. 2): ${fmtInt(da.ucod)}</text>`
@@ -1464,8 +1468,8 @@
               <button type="button" class="uscan-view-btn ${curView === "anatomy" ? "active" : ""}" data-uscan-view="anatomy">3 · Escalera + Anatomía 100%</button>
             </div>
             <div class="uscan-win-group" role="group" aria-label="Ventana de detección">
-              <button type="button" class="uscan-win-btn ${curWin === 4 ? "active" : ""}" data-uscan-win="4">4 sem. (SE 48–51)</button>
-              <button type="button" class="uscan-win-btn ${curWin === 1 ? "active" : ""}" data-uscan-win="1">Últ. sem. (SE 51 prov.)</button>
+              <button type="button" class="uscan-win-btn ${curWin === 4 ? "active" : ""}" data-uscan-win="4">4 sem. (SE ${res.w4StartLabel}–${res.wEndLabel})</button>
+              <button type="button" class="uscan-win-btn ${curWin === 1 ? "active" : ""}" data-uscan-win="1">Últ. sem. (SE ${res.wEndLabel} prov.)</button>
             </div>
           </div>
 

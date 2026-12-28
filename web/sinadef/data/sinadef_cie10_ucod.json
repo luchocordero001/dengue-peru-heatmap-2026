@@ -3,50 +3,50 @@
   "benchmark_out_of_time_2026": {
     "train_period": "2017-2025",
     "test_period": "2026 (out-of-time)",
-    "test_mentions_total": 399268,
-    "dictionary_expressions": 30929,
+    "test_mentions_total": 401021,
+    "dictionary_expressions": 30934,
     "agent_expressions": 313,
-    "coverage_pct": 89.35,
+    "coverage_pct": 89.36,
     "exact_4char_acc_on_covered_pct": 78.81,
-    "exact_3char_acc_on_covered_pct": 89.4,
+    "exact_3char_acc_on_covered_pct": 89.41,
     "chapter_acc_on_covered_pct": 97.93,
-    "chapter_macro_f1": 0.8935
+    "chapter_macro_f1": 0.8953
   },
   "dec2026_coding_recovery": {
-    "total_deaths_dec1_22_2026": 14528,
+    "total_deaths_dec1_22_2026": 14551,
     "total_deaths_dec1_22_2025": 10173,
-    "excess_deaths_dec1_22": 4355,
-    "uncoded_mentions_dec26": 6267,
-    "resolved_mentions_dec26": 5333,
-    "resolved_pct": 85.1,
+    "excess_deaths_dec1_22": 4378,
+    "uncoded_mentions_dec26": 6272,
+    "resolved_mentions_dec26": 5335,
+    "resolved_pct": 85.06,
     "breakdown": {
-      "UNCODED_UNRESOLVED": 934,
+      "UNCODED_UNRESOLVED": 937,
+      "ALREADY_CODED": 32049,
+      "UNCODED_EMPIRICAL_CONSENSUS": 2922,
       "UNCODED_AGENT_CIE10_OMS": 873,
-      "ALREADY_CODED": 32018,
-      "UNCODED_EMPIRICAL_CONSENSUS": 2920,
       "UNCODED_WHO_RULE": 1540
     },
-    "raw_a_garbage_or_blank_2026": 9760,
-    "raw_a_garbage_pct": 67.2,
-    "ucod_garbage_or_blank_2026": 897,
+    "raw_a_garbage_or_blank_2026": 9770,
+    "raw_a_garbage_pct": 67.1,
+    "ucod_garbage_or_blank_2026": 903,
     "ucod_garbage_pct": 6.2,
     "dengue_raw_a_2026": 111,
     "dengue_ucod_2026": 434,
     "dengue_recovered_by_ucod": 323,
-    "unresolved_unique_count": 868
+    "unresolved_unique_count": 871
   },
   "ucod_rules_applied_dec26": {
-    "PRINCIPIO_GENERAL": 10715,
+    "PRINCIPIO_GENERAL": 10720,
     "REGLA_B_TERMINAL_DESCARTADO": 1405,
-    "REGLA_1_SECUENCIA_PARTE_I": 644,
-    "SOLO_GARBAGE_TERMINAL": 603,
+    "REGLA_1_SECUENCIA_PARTE_I": 645,
+    "SOLO_GARBAGE_TERMINAL": 605,
     "REGLA_D_ESPECIFICIDAD_DENGUE": 434,
-    "REGLA_EXTERNA_VY": 398,
-    "SIN_CAUSA": 143,
+    "REGLA_EXTERNA_VY": 409,
+    "SIN_CAUSA": 146,
     "REGLA_3_PARTE_II_ESPECIFICA": 84,
     "REGLA_B_RESCATE_PARTE_II": 63,
     "REGLA_C_LIGADURA_HTA_IC": 26,
-    "REGLA_A_SENILIDAD": 13
+    "REGLA_A_SENILIDAD": 14
   },
   "before_after_ucod_buckets": [
     {
@@ -55,21 +55,21 @@
       "raw_a_2026": 440,
       "raw_a_delta": 219,
       "ucod_2025": 1363,
-      "ucod_2026": 2606,
-      "ucod_delta": 1243,
-      "ucod_pct_change": 91.2,
-      "share_excess_pct": 28.5
+      "ucod_2026": 2607,
+      "ucod_delta": 1244,
+      "ucod_pct_change": 91.3,
+      "share_excess_pct": 28.4
     },
     {
       "bucket": "Cardiovascular / Cerebrovascular",
       "raw_a_2025": 1386,
-      "raw_a_2026": 1891,
-      "raw_a_delta": 505,
+      "raw_a_2026": 1892,
+      "raw_a_delta": 506,
       "ucod_2025": 1985,
-      "ucod_2026": 2951,
-      "ucod_delta": 966,
-      "ucod_pct_change": 48.7,
-      "share_excess_pct": 22.2
+      "ucod_2026": 2954,
+      "ucod_delta": 969,
+      "ucod_pct_change": 48.8,
+      "share_excess_pct": 22.1
     },
     {
       "bucket": "Dengue (A97/A90/A91)",
@@ -85,12 +85,12 @@
     {
       "bucket": "Otras causas especificas",
       "raw_a_2025": 314,
-      "raw_a_2026": 350,
-      "raw_a_delta": 36,
+      "raw_a_2026": 351,
+      "raw_a_delta": 37,
       "ucod_2025": 1366,
-      "ucod_2026": 1771,
-      "ucod_delta": 405,
-      "ucod_pct_change": 29.6,
+      "ucod_2026": 1772,
+      "ucod_delta": 406,
+      "ucod_pct_change": 29.7,
       "share_excess_pct": 9.3
     },
     {
@@ -102,7 +102,7 @@
       "ucod_2026": 784,
       "ucod_delta": 286,
       "ucod_pct_change": 57.4,
-      "share_excess_pct": 6.6
+      "share_excess_pct": 6.5
     },
     {
       "bucket": "Diabetes / Renal / Metabolico",
@@ -118,23 +118,23 @@
     {
       "bucket": "Neoplasias / Cancer",
       "raw_a_2025": 591,
-      "raw_a_2026": 586,
-      "raw_a_delta": -5,
+      "raw_a_2026": 585,
+      "raw_a_delta": -6,
       "ucod_2025": 1996,
       "ucod_2026": 2182,
       "ucod_delta": 186,
       "ucod_pct_change": 9.3,
-      "share_excess_pct": 4.3
+      "share_excess_pct": 4.2
     },
     {
       "bucket": "Codigo basura / Terminal inespecifico",
       "raw_a_2025": 4502,
-      "raw_a_2026": 6627,
-      "raw_a_delta": 2125,
+      "raw_a_2026": 6632,
+      "raw_a_delta": 2130,
       "ucod_2025": 491,
-      "ucod_2026": 643,
-      "ucod_delta": 152,
-      "ucod_pct_change": 31.0,
+      "ucod_2026": 646,
+      "ucod_delta": 155,
+      "ucod_pct_change": 31.6,
       "share_excess_pct": 3.5
     },
     {
@@ -143,16 +143,27 @@
       "raw_a_2026": 206,
       "raw_a_delta": 46,
       "ucod_2025": 619,
-      "ucod_2026": 763,
-      "ucod_delta": 144,
-      "ucod_pct_change": 23.3,
+      "ucod_2026": 762,
+      "ucod_delta": 143,
+      "ucod_pct_change": 23.1,
       "share_excess_pct": 3.3
+    },
+    {
+      "bucket": "Causas externas / violentas",
+      "raw_a_2025": 580,
+      "raw_a_2026": 682,
+      "raw_a_delta": 102,
+      "ucod_2025": 845,
+      "ucod_2026": 983,
+      "ucod_delta": 138,
+      "ucod_pct_change": 16.3,
+      "share_excess_pct": 3.2
     },
     {
       "bucket": "Sepsis / Shock septico (sin foco)",
       "raw_a_2025": 999,
-      "raw_a_2026": 1354,
-      "raw_a_delta": 355,
+      "raw_a_2026": 1353,
+      "raw_a_delta": 354,
       "ucod_2025": 234,
       "ucod_2026": 358,
       "ucod_delta": 124,
@@ -160,25 +171,14 @@
       "share_excess_pct": 2.8
     },
     {
-      "bucket": "Causas externas / violentas",
-      "raw_a_2025": 580,
-      "raw_a_2026": 667,
-      "raw_a_delta": 87,
-      "ucod_2025": 845,
-      "ucod_2026": 968,
-      "ucod_delta": 123,
-      "ucod_pct_change": 14.6,
-      "share_excess_pct": 2.8
-    },
-    {
       "bucket": "Sin causa / vacio",
       "raw_a_2025": 1170,
-      "raw_a_2026": 1956,
-      "raw_a_delta": 786,
+      "raw_a_2026": 1959,
+      "raw_a_delta": 789,
       "ucod_2025": 71,
-      "ucod_2026": 80,
-      "ucod_delta": 9,
-      "ucod_pct_change": 12.7,
+      "ucod_2026": 81,
+      "ucod_delta": 10,
+      "ucod_pct_change": 14.1,
       "share_excess_pct": 0.2
     }
   ],
@@ -186,16 +186,16 @@
     {
       "cie3": "J18",
       "d25": 925,
-      "d26": 1816,
-      "delta": 891,
-      "pct": 96.3
+      "d26": 1817,
+      "delta": 892,
+      "pct": 96.4
     },
     {
       "cie3": "I21",
       "d25": 892,
-      "d26": 1641,
-      "delta": 749,
-      "pct": 84.0
+      "d26": 1643,
+      "delta": 751,
+      "pct": 84.2
     },
     {
       "cie3": "A97",
@@ -247,6 +247,13 @@
       "pct": 47.1
     },
     {
+      "cie3": "X36",
+      "d25": 0,
+      "d26": 73,
+      "delta": 73,
+      "pct": 999.9
+    },
+    {
       "cie3": "K74",
       "d25": 212,
       "d26": 281,
@@ -259,13 +266,6 @@
       "d26": 168,
       "delta": 67,
       "pct": 66.3
-    },
-    {
-      "cie3": "X36",
-      "d25": 0,
-      "d26": 62,
-      "delta": 62,
-      "pct": 999.9
     },
     {
       "cie3": "I63",
@@ -296,18 +296,18 @@
       "pct": 34.3
     },
     {
+      "cie3": "R99",
+      "d25": 37,
+      "d26": 71,
+      "delta": 34,
+      "pct": 91.9
+    },
+    {
       "cie3": "I10",
       "d25": 42,
       "d26": 75,
       "delta": 33,
       "pct": 78.6
-    },
-    {
-      "cie3": "R99",
-      "d25": 37,
-      "d26": 70,
-      "delta": 33,
-      "pct": 89.2
     },
     {
       "cie3": "I48",
