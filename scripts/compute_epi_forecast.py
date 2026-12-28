@@ -62,10 +62,10 @@ PRIOR_SHAPE = 1.5
 PRIOR_RATE = 1.5
 
 WINDOW_TAU = 2
-LAST_CONSOLIDATED_SE = 48
-PROVISIONAL_SES = [49]
+LAST_CONSOLIDATED_SE = 49
+PROVISIONAL_SES = [50]
 MIN_DISTRICT_CASES = 15
-FORECAST_HORIZON_AFTER_PROV = 4  # SE 50, 51, 52, 53
+FORECAST_HORIZON_AFTER_PROV = 4  # SE 51, 52, 53, 54
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ def load_climate_summary(path: Path) -> dict[str, dict[str, float | None]]:
         t_recent = []
         r_recent = []
         t_early = []
-        for se in range(45, 49):
+        for se in range(max(1, LAST_CONSOLIDATED_SE - 3), LAST_CONSOLIDATED_SE + 1):
             row = sem.get(str(se))
             if not row:
                 continue
@@ -308,9 +308,9 @@ def compute_scope(
             round(gamma_quantile(0.975, a_c, b_c), 2),
         ]
 
-    # 3. Smoothed 4-week growth rate & doubling time (using consolidated SE 43..48)
-    early_2w = 0.5 * (series[43] + series[44])
-    late_2w = 0.5 * (series[47] + series[48])
+    # 3. Smoothed 4-week growth rate & doubling time (using last 6 consolidated weeks)
+    early_2w = 0.5 * (series[last_cons_se - 5] + series[last_cons_se - 4])
+    late_2w = 0.5 * (series[last_cons_se - 1] + series[last_cons_se])
     if early_2w > 0.5:
         growth_pct_4w = round(((late_2w - early_2w) / early_2w) * 100.0, 1)
     elif late_2w > 0:
@@ -392,6 +392,8 @@ def compute_scope(
         "total_cases_2026": int(total_cases),
         "se48_cases": int(series[last_cons_se]),
         "se49_cases_provisional": int(series[max_se]),
+        "last_cons_cases": int(series[last_cons_se]),
+        "last_prov_cases": int(series[max_se]),
         "pct_geo": round(pct_geo, 1),
         "data_series_kind": series_kind,
         "last_consolidated_se": last_cons_se,
@@ -429,10 +431,16 @@ def main() -> int:
     scopes: dict[str, dict[str, Any]] = {}
 
     # 1. National scope ("PERU", official notified series)
-    nat_series = [0] * 50
+    max_data_se = int(meta_di.get("ultima_semana", 50))
+    last_cons = max_data_se - 1
+    global LAST_CONSOLIDATED_SE, PROVISIONAL_SES
+    LAST_CONSOLIDATED_SE = last_cons
+    PROVISIONAL_SES = [max_data_se]
+
+    nat_series = [0] * (max_data_se + 1)
     for row in meta_di["nacional_semanal"]:
         se = int(row["se"])
-        if 1 <= se <= 49:
+        if 1 <= se <= max_data_se:
             nat_series[se] = int(row["notificados"])
     nat_total = sum(nat_series)
     nat_geo_pct = float(meta_di.get("pct_geo_nacional", 65.3))
@@ -481,11 +489,12 @@ def main() -> int:
         provincia=None,
         ubigeo=None,
         parent_scope=None,
+        last_cons_se=last_cons,
     )
 
     # 1b. Metropolitan scopes: Lima Metropolitana (1501*) & Lima Metro + Callao (1501*|0701*)
     def _agg_districts(pred):
-        ser = [0] * 50
+        ser = [0] * (max_data_se + 1)
         geo = 0
         tot = 0
         n_active = 0
@@ -500,7 +509,7 @@ def main() -> int:
             tot += int(d["casos"])
             for row in d.get("semanal", []):
                 se = int(row[0])
-                if 1 <= se <= 49:
+                if 1 <= se <= max_data_se:
                     ser[se] += int(row[1])
         pct_g = (100.0 * geo / tot) if tot > 0 else 0.0
         return ser, tot, pct_g, n_active, n_modeled
@@ -523,6 +532,7 @@ def main() -> int:
         provincia="LIMA",
         ubigeo=None,
         parent_scope="PERU",
+        last_cons_se=last_cons,
     )
     scopes["METRO:LIMA"]["active_districts"] = lm_act
     scopes["METRO:LIMA"]["modeled_districts"] = lm_mod
@@ -545,6 +555,7 @@ def main() -> int:
         provincia=None,
         ubigeo=None,
         parent_scope="PERU",
+        last_cons_se=last_cons,
     )
     scopes["METRO:LIMA_CALLAO"]["active_districts"] = lmc_act
     scopes["METRO:LIMA_CALLAO"]["modeled_districts"] = lmc_mod
@@ -555,14 +566,14 @@ def main() -> int:
         d_map = deps_sem[dep_name]
         if "anual_only" in d_map:
             continue
-        dep_series = [0] * 50
+        dep_series = [0] * (max_data_se + 1)
         geo_sum = 0
         map_sum = 0
         for k, v in d_map.items():
             if not k.isdigit():
                 continue
             se = int(k)
-            if 1 <= se <= 49:
+            if 1 <= se <= max_data_se:
                 dep_series[se] = int(v["notificados"])
                 geo_sum += int(v.get("georreferenciados", 0))
                 map_sum += int(v.get("mapeados", 0))
@@ -590,6 +601,7 @@ def main() -> int:
             provincia=None,
             ubigeo=None,
             parent_scope="PERU",
+            last_cons_se=last_cons,
         )
         scopes[f"DEP:{dep_name}"]["modeled_districts"] = dep_mod
         dep_count += 1
@@ -599,10 +611,10 @@ def main() -> int:
     for d in sorted(distritos, key=lambda x: -x["casos"]):
         if d["casos"] < MIN_DISTRICT_CASES:
             continue
-        d_series = [0] * 50
+        d_series = [0] * (max_data_se + 1)
         for row in d.get("semanal", []):
             se = int(row[0])
-            if 1 <= se <= 49:
+            if 1 <= se <= max_data_se:
                 d_series[se] = int(row[1])  # mapped total
         ub = d["ubigeo"]
         if ub.startswith("1501"):
@@ -626,6 +638,7 @@ def main() -> int:
             provincia=d["provincia"],
             ubigeo=ub,
             parent_scope=parent,
+            last_cons_se=last_cons,
         )
         dist_count += 1
 
@@ -636,10 +649,10 @@ def main() -> int:
             "schema_version": SCHEMA_VERSION,
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "anio": 2026,
-            "last_data_se": 49,
-            "last_consolidated_se": LAST_CONSOLIDATED_SE,
-            "provisional_ses": PROVISIONAL_SES,
-            "forecast_ses": list(range(LAST_CONSOLIDATED_SE + 1, 50 + FORECAST_HORIZON_AFTER_PROV)),
+            "last_data_se": max_data_se,
+            "last_consolidated_se": last_cons,
+            "provisional_ses": [max_data_se],
+            "forecast_ses": list(range(last_cons + 1, max_data_se + FORECAST_HORIZON_AFTER_PROV + 1)),
             "serial_interval_weights": si_weights,
             "serial_interval_lags_wk": DEFAULT_SI_LAGS,
             "serial_interval_mean_wk": round(si_mean, 2),
@@ -648,18 +661,18 @@ def main() -> int:
             "weekly_tuple_fields": ["se", "cases", "rt", "rt_lo", "rt_hi"],
             "rt_method": "Cori/EpiEstim conjugado Gamma-Poisson (ventana deslizante 2 sem)",
             "forecast_method": (
-                "Ecuación de renovación Monte Carlo Gamma-Poisson "
-                "(anclada en SE 48 consolidada; SE 49 nowcast provisional + SE 50-53)"
+                f"Ecuación de renovación Monte Carlo Gamma-Poisson "
+                f"(anclada en SE {last_cons} consolidada; SE {max_data_se} nowcast provisional + SE {max_data_se + 1}–{max_data_se + FORECAST_HORIZON_AFTER_PROV})"
             ),
             "mc_samples": {"nacional": 2000, "metropolitano": 1500, "departamental": 1200, "distrital": 350},
             "min_district_cases": MIN_DISTRICT_CASES,
             "coverage": {"nacional": 1, "metropolitano": 2, "departments": dep_count, "districts": dist_count},
             "compute_time_s": round(elapsed_s, 3),
             "disclaimer": (
-                "Pronóstico probabilístico corto (+1 a +4 sem) basado exclusivamente en casos "
-                "notificados y dinámica reciente. SE 49 es provisional por rezago de notificación "
-                "(right-truncation). No predice fecha de pico ni escenarios >4-6 sem sin datos de "
-                "inmunidad por serotipo, ovitrampas ni movilidad humana."
+                f"Pronóstico probabilístico corto (+1 a +4 sem) basado exclusivamente en casos "
+                f"notificados y dinámica reciente. SE {max_data_se} es provisional por rezago de notificación "
+                f"(right-truncation). No predice fecha de pico ni escenarios >4-6 sem sin datos de "
+                f"inmunidad por serotipo, ovitrampas ni movilidad humana."
             ),
         },
         "scopes": scopes,

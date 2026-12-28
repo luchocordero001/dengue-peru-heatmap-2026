@@ -659,7 +659,7 @@ window.DengueAnalysisCenter = (function () {
           <h3>${escapeHtml(drill.title)}</h3>
           <div class="drill-sort-group">
             <span>Ordenar:</span>
-            <button type="button" class="drill-sort-btn ${drillSort === "se48" ? "active" : ""}" data-sort="se48">SE 48</button>
+            <button type="button" class="drill-sort-btn ${drillSort === "se48" ? "active" : ""}" data-sort="se48">SE ${String(lastConsSe).padStart(2, "0")}</button>
             <button type="button" class="drill-sort-btn ${drillSort === "rt" ? "active" : ""}" data-sort="rt">Rt</button>
           </div>
         </div>
@@ -668,8 +668,8 @@ window.DengueAnalysisCenter = (function () {
             <thead>
               <tr>
                 <th>Ámbito</th>
-                <th>SE 48</th>
-                <th>Rt (SE 48)</th>
+                <th>SE ${String(lastConsSe).padStart(2, "0")}</th>
+                <th>Rt (SE ${String(lastConsSe).padStart(2, "0")})</th>
                 <th>Crec. 4s</th>
                 <th id="drill-th-base">Base +${simHorizon}s</th>
                 <th id="drill-th-sim">Sim. +${simHorizon}s</th>
@@ -695,7 +695,7 @@ window.DengueAnalysisCenter = (function () {
           <div class="chart-legend-inline">
             <span><i style="background:#38bdf8"></i>Rt (banda 95% CrI)</span>
             <span><i style="background:#ef4444"></i>Umbral 1.0</span>
-            <span><i style="background:#f59e0b;border-radius:50%;width:6px;height:6px"></i>SE 49 provisional</span>
+            <span><i style="background:#f59e0b;border-radius:50%;width:6px;height:6px"></i>SE ${String(lastConsSe + 1).padStart(2, "0")} provisional</span>
           </div>
         </div>
 
@@ -743,7 +743,7 @@ window.DengueAnalysisCenter = (function () {
       <div id="bt-section-wrap">${buildBacktestSection(ctx, picked.key)}</div>
 
       <div class="modal-disclaimer">
-        <strong>Horizonte y límites del pronóstico:</strong> El simulador usa las semanas consolidadas hasta <strong>SE ${String(lastConsSe).padStart(2, "0")}</strong> (excluyendo SE 49 para evitar sesgo a la baja por rezago de notificación)${nowcastNote}. Es útil como referencia exploratoria de <strong>1–4 semanas</strong>; no se publican predicciones deterministas a &gt;4–6 semanas porque dependen de inmunidad por serotipo (DENV-1/2/3/4), densidad vectorial (ovitrampas) y movilidad humana no observadas.
+        <strong>Horizonte y límites del pronóstico:</strong> El simulador usa las semanas consolidadas hasta <strong>SE ${String(lastConsSe).padStart(2, "0")}</strong> (excluyendo SE ${String(lastConsSe + 1).padStart(2, "0")} para evitar sesgo a la baja por rezago de notificación)${nowcastNote}. Es útil como referencia exploratoria de <strong>1–4 semanas</strong>; no se publican predicciones deterministas a &gt;4–6 semanas porque dependen de inmunidad por serotipo (DENV-1/2/3/4), densidad vectorial (ovitrampas) y movilidad humana no observadas.
       </div>
 
       <div class="modal-panel">

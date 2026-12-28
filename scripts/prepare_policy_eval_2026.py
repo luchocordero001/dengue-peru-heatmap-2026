@@ -207,11 +207,12 @@ def main() -> int:
             if _rk in reg_acc and reg_acc[_rk][0] > 0:
                 brecha_90d[_fk] = round(reg_acc[_rk][1] * 100.0 / reg_acc[_rk][0], 1)
 
+    _dge_meta = json.loads((PROJECT_ROOT / "web" / "data" / "distritos_index.json").read_text(encoding="utf-8")).get("metadata", {})
     payload: dict[str, Any] = {
         "meta": {
             "version": "2.4.0",
-            "updated_at": "2026-12-23",
-            "dge_cut": "SE 49 · 12/12/2026",
+            "updated_at": "2026-12-28",
+            "dge_cut": f"SE {_dge_meta.get('ultima_semana', 50)} · {str(_dge_meta.get('fecha_corte', '19-12-2026')).replace('-', '/')}",
             "reunis_cut": f"{vax['meta']['corte_reunis']} · act. MINSA {vax['meta']['actualizacion_minsa']} ({vax['meta']['distritos_priorizados']} dist.)",
             "default_focus": "R2",
             "status_legend": {

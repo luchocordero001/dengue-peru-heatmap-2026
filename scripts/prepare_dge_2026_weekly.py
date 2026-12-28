@@ -59,9 +59,10 @@ def main() -> int:
     locator = DistrictLocator(args.poly_path, args.ubigeo_path)
     loc_cache: dict[tuple[str, float, float], tuple[dict[str, str], str]] = {}
 
-    weeks_cal = build_2026_weeks(include_se0=True)
+    weeks_cal = build_2026_weeks(include_se0=True, max_se=52)
     week_meta_map = {w["se"]: w for w in weeks_cal}
     se0_has_cases = False
+    max_se_seen = 1
 
     # Estructuras agregadas
     dep_semanal: dict[str, dict[str, dict[str, int]]] = {}
@@ -102,6 +103,8 @@ def main() -> int:
             data = json.loads(wf.read_text(encoding="utf-8"))
             files_read += 1
             se = int(data["se"])
+            if se > max_se_seen:
+                max_se_seen = se
             notif = int(data.get("casos_notificados") or 0)
             geo_dge = int(data.get("casos_georreferenciados") or 0)
             if se == 0 and (notif > 0 or data.get("raw_total_points_count", 0) > 0):
@@ -259,12 +262,15 @@ def main() -> int:
     ]
     points_compact.sort(key=lambda x: (x[5], x[3], x[4]))
 
-    # Semanas en metadata (incluye SE 0 solo si tuvo casos, si no 1..49)
-    se_keys = [0] + list(range(1, 50)) if se0_has_cases else list(range(1, 50))
+    # Semanas en metadata (dinámico: incluye SE 0 solo si tuvo casos, si no 1..max_se_seen)
+    max_se = max_se_seen
+    se_keys = [0] + list(range(1, max_se + 1)) if se0_has_cases else list(range(1, max_se + 1))
     semanas_list = [
         {"se": w, "inicio": week_meta_map[w]["inicio"], "fin": week_meta_map[w]["fin"]}
         for w in se_keys
     ]
+    end_iso = week_meta_map[max_se]["fin"]
+    end_ddmmyyyy = f"{end_iso[8:10]}-{end_iso[5:7]}-{end_iso[0:4]}"
     nacional_semanal = [
         {
             "se": se,
@@ -293,17 +299,17 @@ def main() -> int:
             ann_raw += int(aj.get("raw_total_points_count") or 0)
 
     metadata: dict[str, Any] = {
-        "source": "CDC Perú / DGE — Mapa de Calor Dengue (En vivo 2026, SE 01–SE 49)",
+        "source": f"CDC Perú / DGE — Mapa de Calor Dengue (En vivo 2026, SE 01–SE {max_se:02d})",
         "source_url": "https://app7.dge.gob.pe/maps2/shiny_dengue_heatmap_web/",
         "dge_shiny_url": "https://app7.dge.gob.pe/maps2/shiny_dengue_heatmap_web/",
         "is_live_dge": True,
         "is_fallback": False,
         "anio": 2026,
         "years": [2026],
-        "periodo": "2026-01-01 al 2026-12-12" if se0_has_cases else "2026-01-04 al 2026-12-12",
-        "fecha_corte": "12-12-2026",
-        "ultima_semana": 49,
-        "latest_epidemiological_week": "2026-SE49",
+        "periodo": f"2026-01-01 al {end_iso}" if se0_has_cases else f"2026-01-04 al {end_iso}",
+        "fecha_corte": end_ddmmyyyy,
+        "ultima_semana": max_se,
+        "latest_epidemiological_week": f"2026-SE{max_se:02d}",
         "se0_has_cases": se0_has_cases,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tipos": TIPOS,
@@ -344,7 +350,7 @@ def main() -> int:
         lng, lat, w, di, tc, se = p
         assert math.isfinite(lng) and math.isfinite(lat)
         assert PERU_LNG_MIN <= lng <= PERU_LNG_MAX and PERU_LAT_MIN <= lat <= PERU_LAT_MAX
-        assert w >= 1 and 0 <= di < len(distritos_list) and tc in (0, 1, 2) and 0 <= se <= 49
+        assert w >= 1 and 0 <= di < len(distritos_list) and tc in (0, 1, 2) and 0 <= se <= max_se
 
     weekly_payload = {
         "metadata": {k: v for k, v in metadata.items() if k not in ("departamentos_semanal",)},

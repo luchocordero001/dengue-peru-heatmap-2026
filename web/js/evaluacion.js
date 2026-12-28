@@ -2098,7 +2098,7 @@
      ========================================================================= */
   async function init() {
     try {
-      const resp = await fetch("data/policy_eval_2026.json?v=20261223j", { cache: "no-store" });
+      const resp = await fetch("data/policy_eval_2026.json?v=20261228se50", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const D = await resp.json();
 

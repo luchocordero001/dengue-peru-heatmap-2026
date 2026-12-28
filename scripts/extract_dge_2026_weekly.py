@@ -59,12 +59,12 @@ def log(msg: str) -> None:
         print(msg, flush=True)
 
 
-def build_2026_weeks(include_se0: bool = True) -> list[dict[str, Any]]:
+def build_2026_weeks(include_se0: bool = True, max_se: int = 50) -> list[dict[str, Any]]:
     weeks: list[dict[str, Any]] = []
     if include_se0:
         weeks.append({"se": 0, "inicio": "2026-01-01", "fin": "2026-01-03", "expected_dias": 2})
     se1_start = date(2026, 1, 4)
-    for se in range(1, 50):
+    for se in range(1, max_se + 1):
         s = se1_start + timedelta(days=(se - 1) * 7)
         e = s + timedelta(days=6)
         weeks.append({"se": se, "inicio": s.isoformat(), "fin": e.isoformat(), "expected_dias": 6})
@@ -146,7 +146,7 @@ def query_week(
     geo_sum = sum(p[2] for p in geo_dedup)
 
     # Verificar que no se perdió el frame de georreferenciados en semanas con volumen real
-    if (info_meta["casos_georreferenciados"] or 0) > 2 and geo_sum == 0 and extracted["total_pts_raw_count"] > 5:
+    if (info_meta["casos_georreferenciados"] or 0) > 2 and geo_sum == 0:
         raise RuntimeError(
             f"Faltan puntos geo (dge={info_meta['casos_georreferenciados']}, captured=0)"
         )
@@ -177,6 +177,7 @@ def worker_run(
     out_dir: Path,
     annual_dir: Path,
     force: bool,
+    refresh_from: int | None,
     delay: float,
     browser_path: str,
 ) -> list[str]:
@@ -190,7 +191,9 @@ def worker_run(
             dep_dir.mkdir(parents=True, exist_ok=True)
             todo = [
                 wk for wk in weeks
-                if force or not (dep_dir / f"SE_{wk['se']:02d}.json").exists()
+                if force
+                or (refresh_from is not None and wk["se"] >= refresh_from)
+                or not (dep_dir / f"SE_{wk['se']:02d}.json").exists()
             ]
             if not todo:
                 log(f"[W{worker_id}] {depa}: ya completo en caché.")
@@ -265,8 +268,10 @@ def worker_run(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Extrae SE 00–SE 49 (2026) desde DGE Shiny.")
+    parser = argparse.ArgumentParser(description="Extrae SE 00–SE N (2026) desde DGE Shiny.")
     parser.add_argument("--departments", help="Subconjunto separado por comas.")
+    parser.add_argument("--max-se", type=int, default=50, help="Última semana epidemiológica a extraer (default 50).")
+    parser.add_argument("--refresh-from", type=int, default=None, help="Re-extraer desde esta SE aunque exista en caché (para rezagos).")
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--base-port", type=int, default=9240)
     parser.add_argument("--delay", type=float, default=0.15)
@@ -280,7 +285,7 @@ def main() -> int:
         if args.departments
         else list(ACTIVE_DEPARTMENTS_2026)
     )
-    weeks = build_2026_weeks(include_se0=not args.no_se0)
+    weeks = build_2026_weeks(include_se0=not args.no_se0, max_se=args.max_se)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     browser_path = find_browser()
 
@@ -290,7 +295,7 @@ def main() -> int:
     for i, d in enumerate(deps):
         buckets[i % n_workers].append(d)
 
-    log(f"[INFO] Iniciando extracción semanal 2026: {len(deps)} deptos × {len(weeks)} sem | {n_workers} workers")
+    log(f"[INFO] Iniciando extracción semanal 2026: {len(deps)} deptos × {len(weeks)} sem (max_se={args.max_se}, refresh_from={args.refresh_from}) | {n_workers} workers")
     t0 = time.monotonic()
     all_failed: list[str] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=n_workers) as pool:
@@ -304,6 +309,7 @@ def main() -> int:
                 args.out_dir,
                 DEFAULT_ANNUAL_DIR,
                 args.force,
+                args.refresh_from,
                 args.delay,
                 browser_path,
             )

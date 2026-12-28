@@ -276,16 +276,19 @@ def main() -> int:
     di_raw = json.load(DISTRITOS_INDEX_PATH.open("r", encoding="utf-8"))
     meta_di = di_raw["metadata"]
     distritos = di_raw["distritos"]
+    max_data_se = int(meta_di.get("ultima_semana", 50))
+    global MAX_EVAL_SE
+    MAX_EVAL_SE = max_data_se - 1
     si_weights = list(DEFAULT_SI_WEIGHTS)
     rng = random.Random(args.seed)
 
     scopes: dict[str, dict[str, Any]] = {}
 
     # 1. PERU (national notified series)
-    nat_series = [0] * 50
+    nat_series = [0] * (max_data_se + 1)
     for row in meta_di["nacional_semanal"]:
         se = int(row["se"])
-        if 1 <= se <= 49:
+        if 1 <= se <= max_data_se:
             nat_series[se] = int(row["notificados"])
     scopes["PERU"] = backtest_scope(
         nat_series, "Perú (Nacional)", "nacional", None, si_weights, mc_samples=600, rng=rng, compact_points_min_se=16
@@ -293,13 +296,13 @@ def main() -> int:
 
     # 2. Metropolitan scopes (Lima Metro 1501* and Lima+Callao 1501*|0701*)
     def _agg(pred):
-        ser = [0] * 50
+        ser = [0] * (max_data_se + 1)
         for d in distritos:
             if not pred(d):
                 continue
             for row in d.get("semanal", []):
                 se = int(row[0])
-                if 1 <= se <= 49:
+                if 1 <= se <= max_data_se:
                     ser[se] += int(row[1])
         return ser
 
@@ -331,11 +334,11 @@ def main() -> int:
         d_map = deps_sem[dep_name]
         if "anual_only" in d_map:
             continue
-        dep_series = [0] * 50
+        dep_series = [0] * (max_data_se + 1)
         for k, v in d_map.items():
             if k.isdigit():
                 se = int(k)
-                if 1 <= se <= 49:
+                if 1 <= se <= max_data_se:
                     dep_series[se] = int(v["notificados"])
         if sum(dep_series) <= 0:
             continue
@@ -356,10 +359,10 @@ def main() -> int:
     dist_count = 0
     eligible = sorted((d for d in distritos if d["casos"] >= MIN_DISTRICT_CASES), key=lambda x: -x["casos"])
     for rank, d in enumerate(eligible):
-        d_series = [0] * 50
+        d_series = [0] * (max_data_se + 1)
         for row in d.get("semanal", []):
             se = int(row[0])
-            if 1 <= se <= 49:
+            if 1 <= se <= max_data_se:
                 d_series[se] = int(row[1])
         ub = d["ubigeo"]
         if ub.startswith("1501"):

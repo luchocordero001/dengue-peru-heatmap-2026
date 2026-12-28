@@ -71,19 +71,23 @@ def fetch_batch(centroids: list[dict[str, Any]], start: str, end: str) -> list[d
     return payload if isinstance(payload, list) else [payload]
 
 
-def date_to_se_2026(d_str: str) -> int | None:
+def date_to_se_2026(d_str: str, max_se: int = 50) -> int | None:
     d = date.fromisoformat(d_str)
     se1_start = date(2026, 1, 4)
     if d < se1_start:
         return None
     se = (d - se1_start).days // 7 + 1
-    return se if 1 <= se <= 49 else None
+    return se if 1 <= se <= max_se else None
 
 
 def main() -> int:
+    di_meta = json.loads(INDEX_PATH.read_text(encoding="utf-8")).get("metadata", {})
+    max_se = int(di_meta.get("ultima_semana", 50))
+    semanas = di_meta.get("semanas") or []
+    end = semanas[-1]["fin"] if semanas else "2026-12-19"
     centroids = compute_dept_centroids(INDEX_PATH)
-    start, end = "2026-01-01", "2026-12-12"
-    print(f"[INFO] Consultando Open-Meteo ERA5 para {len(centroids)} departamentos ({start}..{end})...")
+    start = "2026-01-01"
+    print(f"[INFO] Consultando Open-Meteo ERA5 para {len(centroids)} departamentos ({start}..{end}, SE 1..{max_se})...")
     items = fetch_batch(centroids, start, end)
     if len(items) != len(centroids):
         raise RuntimeError(f"Cantidad inesperada de respuestas: {len(items)} vs {len(centroids)}")
@@ -103,7 +107,7 @@ def main() -> int:
         for dt_s, tm, tn, pr in zip(times, tmeans, tmins, rains):
             pr_v = float(pr) if pr is not None else 0.0
             day_rain[dt_s] = pr_v
-            se = date_to_se_2026(dt_s)
+            se = date_to_se_2026(dt_s, max_se=max_se)
             if se is None:
                 continue
             by_se[se]["dates"].append(dt_s)
@@ -117,7 +121,7 @@ def main() -> int:
         all_rain = sorted(day_rain.items())
         date_idx = {dt_s: i for i, (dt_s, _) in enumerate(all_rain)}
 
-        for se in range(1, 50):
+        for se in range(1, max_se + 1):
             bucket = by_se.get(se)
             if not bucket or not bucket["dates"]:
                 continue
