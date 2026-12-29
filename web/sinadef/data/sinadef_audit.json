@@ -1,33 +1,33 @@
 {
   "overview": {
-    "total_rows": 1632596,
-    "distinct_n": 1631653,
+    "total_rows": 1633672,
+    "distinct_n": 1632665,
     "min_n": 1,
-    "max_n": 1631653,
-    "n_sequence_span": 1631653,
+    "max_n": 1632665,
+    "n_sequence_span": 1632665,
     "n_sequence_gaps": 0,
     "n_gap_pct": 0.0,
-    "duplicate_fingerprints": 2112,
+    "duplicate_fingerprints": 2117,
     "duplicate_fingerprint_pct": 0.13,
     "min_fecha": "2017-01-01",
-    "max_fecha": "2026-12-27",
-    "snapshot_date": "2026-12-28",
+    "max_fecha": "2026-12-28",
+    "snapshot_date": "2026-12-29",
     "publication_lag_days": 1,
     "null_fecha": 0,
     "future_fecha": 0,
     "date_part_mismatch": 0,
-    "invalid_or_null_age": 6183,
+    "invalid_or_null_age": 6187,
     "impossible_age": 0
   },
   "red_flags": [
     {
       "severity": "MEDIO",
-      "title": "Rezago de publicación de 1 día(s) (corte REUNIS al 2026-12-27)",
-      "detail": "Fuente REUNIS (37 cols) actualizada al 2026-12-27 (solo 1 día de rezago frente a 24 días en datosabiertos.gob.pe). Aun así, los últimos días muestran cierre parcial y certificados manuales tardíos."
+      "title": "Rezago de publicación de 1 día(s) (corte REUNIS al 2026-12-28)",
+      "detail": "Fuente REUNIS (37 cols) actualizada al 2026-12-28 (solo 1 día de rezago frente a 24 días en datosabiertos.gob.pe). Aun así, los últimos días muestran cierre parcial y certificados manuales tardíos."
     },
     {
       "severity": "CRITICO",
-      "title": "Quiebre de cobertura digital en 2023 (128,271 vs. 169,727 en 2025)",
+      "title": "Quiebre de cobertura digital en 2023 (128,282 vs. 169,759 en 2025)",
       "detail": "Tras el incidente de credenciales y migración obligatoria a DNIe, 2023 cayó −24.5% respecto a 2025. Usar 2023 como línea base produce falsos excesos de mortalidad en 2025–2026."
     },
     {
@@ -37,8 +37,8 @@
     },
     {
       "severity": "ALTO",
-      "title": "18.71% sin código CIE-10 válido en Causa A",
-      "detail": "305,383 registros tienen texto libre o 'SIN REGISTRO' en CAUSA A (CIE-X), limitando análisis causa-específicos sin normalización textual."
+      "title": "18.7% sin código CIE-10 válido en Causa A",
+      "detail": "305,577 registros tienen texto libre o 'SIN REGISTRO' en CAUSA A (CIE-X), limitando análisis causa-específicos sin normalización textual."
     },
     {
       "severity": "MEDIO",
@@ -49,17 +49,17 @@
   "by_year": [
     {
       "year": 2017,
-      "n": 100144,
+      "n": 100159,
       "pct_cie10_valid": 75.76,
       "pct_seguro_missing": 34.29,
-      "pct_edu_missing": 19.77,
+      "pct_edu_missing": 19.76,
       "pct_ubigeo_matched": 97.89,
-      "pct_violenta": 4.17,
+      "pct_violenta": 4.16,
       "pct_rural_b": 11.51
     },
     {
       "year": 2018,
-      "n": 116507,
+      "n": 116513,
       "pct_cie10_valid": 72.21,
       "pct_seguro_missing": 22.74,
       "pct_edu_missing": 20.46,
@@ -69,9 +69,9 @@
     },
     {
       "year": 2019,
-      "n": 130086,
-      "pct_cie10_valid": 72.82,
-      "pct_seguro_missing": 17.78,
+      "n": 130088,
+      "pct_cie10_valid": 72.8,
+      "pct_seguro_missing": 17.77,
       "pct_edu_missing": 21.64,
       "pct_ubigeo_matched": 98.87,
       "pct_violenta": 4.5,
@@ -79,7 +79,7 @@
     },
     {
       "year": 2020,
-      "n": 230625,
+      "n": 230635,
       "pct_cie10_valid": 81.4,
       "pct_seguro_missing": 12.43,
       "pct_edu_missing": 30.63,
@@ -99,7 +99,7 @@
     },
     {
       "year": 2022,
-      "n": 161060,
+      "n": 161061,
       "pct_cie10_valid": 81.43,
       "pct_seguro_missing": 9.12,
       "pct_edu_missing": 26.91,
@@ -109,28 +109,28 @@
     },
     {
       "year": 2023,
-      "n": 128271,
+      "n": 128282,
       "pct_cie10_valid": 85.42,
-      "pct_seguro_missing": 9.13,
+      "pct_seguro_missing": 9.12,
       "pct_edu_missing": 28.55,
       "pct_ubigeo_matched": 99.13,
-      "pct_violenta": 3.69,
+      "pct_violenta": 3.7,
       "pct_rural_b": 11.01
     },
     {
       "year": 2024,
-      "n": 158598,
-      "pct_cie10_valid": 85.06,
+      "n": 158612,
+      "pct_cie10_valid": 85.07,
       "pct_seguro_missing": 6.6,
       "pct_edu_missing": 27.95,
-      "pct_ubigeo_matched": 99.76,
+      "pct_ubigeo_matched": 99.75,
       "pct_violenta": 4.3,
       "pct_rural_b": 11.76
     },
     {
       "year": 2025,
-      "n": 169727,
-      "pct_cie10_valid": 82.49,
+      "n": 169759,
+      "pct_cie10_valid": 82.48,
       "pct_seguro_missing": 5.57,
       "pct_edu_missing": 28.98,
       "pct_ubigeo_matched": 99.87,
@@ -139,13 +139,13 @@
     },
     {
       "year": 2026,
-      "n": 176859,
+      "n": 177844,
       "pct_cie10_valid": 84.82,
-      "pct_seguro_missing": 5.35,
+      "pct_seguro_missing": 5.36,
       "pct_edu_missing": 31.02,
-      "pct_ubigeo_matched": 99.91,
+      "pct_ubigeo_matched": 99.9,
       "pct_violenta": 4.55,
-      "pct_rural_b": 12.1
+      "pct_rural_b": 12.14
     }
   ],
   "field_audit": [
@@ -159,77 +159,77 @@
     {
       "field": "sexo",
       "label": "Sexo",
-      "missing_n": 6020,
+      "missing_n": 6024,
       "missing_pct": 0.37,
       "complete_pct": 99.63
     },
     {
       "field": "edad_anios",
       "label": "Edad válida (0–115a)",
-      "missing_n": 6183,
+      "missing_n": 6187,
       "missing_pct": 0.38,
       "complete_pct": 99.62
     },
     {
       "field": "ubigeo_inei",
       "label": "Ubigeo Perú mapeado a PCM",
-      "missing_n": 10818,
+      "missing_n": 10828,
       "missing_pct": 0.66,
       "complete_pct": 99.34
     },
     {
       "field": "tipo_seguro",
       "label": "Tipo de seguro",
-      "missing_n": 195609,
+      "missing_n": 195671,
       "missing_pct": 11.98,
       "complete_pct": 88.02
     },
     {
       "field": "estado_civil",
       "label": "Estado civil",
-      "missing_n": 63673,
+      "missing_n": 63725,
       "missing_pct": 3.9,
       "complete_pct": 96.1
     },
     {
       "field": "nivel_instruccion",
       "label": "Nivel de instrucción",
-      "missing_n": 456688,
+      "missing_n": 457014,
       "missing_pct": 27.97,
       "complete_pct": 72.03
     },
     {
       "field": "tipo_lugar",
       "label": "Tipo de lugar",
-      "missing_n": 4414,
+      "missing_n": 4417,
       "missing_pct": 0.27,
       "complete_pct": 99.73
     },
     {
       "field": "institucion",
       "label": "Institución certificadora",
-      "missing_n": 795678,
+      "missing_n": 796310,
       "missing_pct": 48.74,
       "complete_pct": 51.26
     },
     {
       "field": "causa_a",
       "label": "Causa A (texto)",
-      "missing_n": 3629,
+      "missing_n": 3633,
       "missing_pct": 0.22,
       "complete_pct": 99.78
     },
     {
       "field": "causa_a_cie10",
       "label": "Causa A (código CIE-10 válido)",
-      "missing_n": 305383,
-      "missing_pct": 18.71,
-      "complete_pct": 81.29
+      "missing_n": 305577,
+      "missing_pct": 18.7,
+      "complete_pct": 81.3
     },
     {
       "field": "necropsia",
       "label": "Necropsia registrada",
-      "missing_n": 85223,
+      "missing_n": 85234,
       "missing_pct": 5.22,
       "complete_pct": 94.78
     }
@@ -237,22 +237,22 @@
   "geo_match": [
     {
       "method": "EXACT_RENIEC",
-      "n": 1617110,
+      "n": 1618173,
       "pct": 99.051
     },
     {
       "method": "UNMAPPED",
-      "n": 10818,
+      "n": 10828,
       "pct": 0.663
     },
     {
       "method": "FOREIGN",
-      "n": 3155,
+      "n": 3156,
       "pct": 0.193
     },
     {
       "method": "NAME_FALLBACK",
-      "n": 1513,
+      "n": 1515,
       "pct": 0.093
     }
   ],
@@ -262,7 +262,7 @@
       "dep": "SIN REGISTRO",
       "prov": "SIN REGISTRO",
       "dist": "SIN REGISTRO",
-      "n": 6152
+      "n": 6158
     },
     {
       "ubigeo_reniec": "140100",
@@ -343,29 +343,24 @@
     }
   ],
   "tail_truncation": {
-    "ref_daily_mean_days_60_20": 540.5,
-    "last_14_daily_mean": 731.9,
-    "tail_drop_pct": 35.4,
+    "ref_daily_mean_days_60_20": 547.3,
+    "last_14_daily_mean": 735.7,
+    "tail_drop_pct": 34.43,
     "daily": [
       {
-        "date": "2026-10-28",
-        "n": 460,
-        "pct_cie10": 85.2
-      },
-      {
         "date": "2026-10-29",
-        "n": 474,
-        "pct_cie10": 83.5
+        "n": 476,
+        "pct_cie10": 83.6
       },
       {
         "date": "2026-10-30",
-        "n": 439,
-        "pct_cie10": 84.3
+        "n": 443,
+        "pct_cie10": 84.4
       },
       {
         "date": "2026-10-31",
-        "n": 490,
-        "pct_cie10": 82.9
+        "n": 493,
+        "pct_cie10": 83.0
       },
       {
         "date": "2026-11-01",
@@ -379,23 +374,23 @@
       },
       {
         "date": "2026-11-03",
-        "n": 515,
-        "pct_cie10": 86.2
+        "n": 516,
+        "pct_cie10": 86.0
       },
       {
         "date": "2026-11-04",
-        "n": 493,
-        "pct_cie10": 81.9
+        "n": 494,
+        "pct_cie10": 82.0
       },
       {
         "date": "2026-11-05",
-        "n": 490,
+        "n": 491,
         "pct_cie10": 82.7
       },
       {
         "date": "2026-11-06",
-        "n": 487,
-        "pct_cie10": 82.3
+        "n": 488,
+        "pct_cie10": 82.4
       },
       {
         "date": "2026-11-07",
@@ -419,18 +414,18 @@
       },
       {
         "date": "2026-11-11",
-        "n": 455,
+        "n": 456,
         "pct_cie10": 86.8
       },
       {
         "date": "2026-11-12",
-        "n": 482,
+        "n": 483,
         "pct_cie10": 84.9
       },
       {
         "date": "2026-11-13",
-        "n": 529,
-        "pct_cie10": 81.1
+        "n": 530,
+        "pct_cie10": 80.9
       },
       {
         "date": "2026-11-14",
@@ -439,88 +434,88 @@
       },
       {
         "date": "2026-11-15",
-        "n": 506,
-        "pct_cie10": 83.2
+        "n": 508,
+        "pct_cie10": 83.3
       },
       {
         "date": "2026-11-16",
-        "n": 549,
-        "pct_cie10": 80.9
+        "n": 553,
+        "pct_cie10": 80.8
       },
       {
         "date": "2026-11-17",
-        "n": 566,
-        "pct_cie10": 82.7
+        "n": 572,
+        "pct_cie10": 82.9
       },
       {
         "date": "2026-11-18",
-        "n": 600,
-        "pct_cie10": 83.8
+        "n": 601,
+        "pct_cie10": 83.7
       },
       {
         "date": "2026-11-19",
-        "n": 584,
-        "pct_cie10": 81.2
+        "n": 588,
+        "pct_cie10": 81.3
       },
       {
         "date": "2026-11-20",
-        "n": 547,
-        "pct_cie10": 84.5
+        "n": 550,
+        "pct_cie10": 84.4
       },
       {
         "date": "2026-11-21",
-        "n": 549,
+        "n": 554,
         "pct_cie10": 82.5
       },
       {
         "date": "2026-11-22",
-        "n": 580,
-        "pct_cie10": 80.5
+        "n": 581,
+        "pct_cie10": 80.6
       },
       {
         "date": "2026-11-23",
-        "n": 601,
-        "pct_cie10": 84.7
+        "n": 602,
+        "pct_cie10": 84.6
       },
       {
         "date": "2026-11-24",
-        "n": 567,
+        "n": 571,
         "pct_cie10": 84.8
       },
       {
         "date": "2026-11-25",
-        "n": 582,
-        "pct_cie10": 85.9
+        "n": 587,
+        "pct_cie10": 85.7
       },
       {
         "date": "2026-11-26",
-        "n": 582,
-        "pct_cie10": 87.8
+        "n": 587,
+        "pct_cie10": 87.9
       },
       {
         "date": "2026-11-27",
-        "n": 587,
-        "pct_cie10": 84.5
+        "n": 590,
+        "pct_cie10": 84.4
       },
       {
         "date": "2026-11-28",
-        "n": 641,
-        "pct_cie10": 82.7
+        "n": 644,
+        "pct_cie10": 82.8
       },
       {
         "date": "2026-11-29",
-        "n": 577,
+        "n": 579,
         "pct_cie10": 86.7
       },
       {
         "date": "2026-11-30",
-        "n": 590,
-        "pct_cie10": 84.2
+        "n": 591,
+        "pct_cie10": 84.3
       },
       {
         "date": "2026-12-01",
-        "n": 552,
-        "pct_cie10": 83.9
+        "n": 553,
+        "pct_cie10": 83.7
       },
       {
         "date": "2026-12-02",
@@ -529,8 +524,8 @@
       },
       {
         "date": "2026-12-03",
-        "n": 596,
-        "pct_cie10": 86.6
+        "n": 597,
+        "pct_cie10": 86.4
       },
       {
         "date": "2026-12-04",
@@ -544,7 +539,7 @@
       },
       {
         "date": "2026-12-06",
-        "n": 625,
+        "n": 626,
         "pct_cie10": 83.7
       },
       {
@@ -564,8 +559,8 @@
       },
       {
         "date": "2026-12-10",
-        "n": 639,
-        "pct_cie10": 85.3
+        "n": 640,
+        "pct_cie10": 85.2
       },
       {
         "date": "2026-12-11",
@@ -574,13 +569,13 @@
       },
       {
         "date": "2026-12-12",
-        "n": 653,
-        "pct_cie10": 82.8
+        "n": 655,
+        "pct_cie10": 82.6
       },
       {
         "date": "2026-12-13",
-        "n": 649,
-        "pct_cie10": 83.8
+        "n": 650,
+        "pct_cie10": 83.7
       },
       {
         "date": "2026-12-14",
@@ -589,12 +584,12 @@
       },
       {
         "date": "2026-12-15",
-        "n": 680,
-        "pct_cie10": 83.2
+        "n": 683,
+        "pct_cie10": 83.0
       },
       {
         "date": "2026-12-16",
-        "n": 744,
+        "n": 746,
         "pct_cie10": 86.2
       },
       {
@@ -604,53 +599,58 @@
       },
       {
         "date": "2026-12-18",
-        "n": 722,
+        "n": 724,
         "pct_cie10": 84.5
       },
       {
         "date": "2026-12-19",
-        "n": 729,
-        "pct_cie10": 84.9
-      },
-      {
-        "date": "2026-12-20",
-        "n": 764,
-        "pct_cie10": 81.3
-      },
-      {
-        "date": "2026-12-21",
-        "n": 838,
+        "n": 730,
         "pct_cie10": 84.8
       },
       {
+        "date": "2026-12-20",
+        "n": 768,
+        "pct_cie10": 81.1
+      },
+      {
+        "date": "2026-12-21",
+        "n": 844,
+        "pct_cie10": 84.7
+      },
+      {
         "date": "2026-12-22",
-        "n": 761,
-        "pct_cie10": 84.2
-      },
-      {
-        "date": "2026-12-23",
-        "n": 697,
-        "pct_cie10": 83.4
-      },
-      {
-        "date": "2026-12-24",
-        "n": 755,
-        "pct_cie10": 80.7
-      },
-      {
-        "date": "2026-12-25",
-        "n": 771,
-        "pct_cie10": 82.5
-      },
-      {
-        "date": "2026-12-26",
-        "n": 769,
+        "n": 764,
         "pct_cie10": 84.3
       },
       {
+        "date": "2026-12-23",
+        "n": 708,
+        "pct_cie10": 83.2
+      },
+      {
+        "date": "2026-12-24",
+        "n": 767,
+        "pct_cie10": 80.6
+      },
+      {
+        "date": "2026-12-25",
+        "n": 797,
+        "pct_cie10": 81.8
+      },
+      {
+        "date": "2026-12-26",
+        "n": 786,
+        "pct_cie10": 84.1
+      },
+      {
         "date": "2026-12-27",
-        "n": 644,
-        "pct_cie10": 86.2
+        "n": 788,
+        "pct_cie10": 85.7
+      },
+      {
+        "date": "2026-12-28",
+        "n": 523,
+        "pct_cie10": 85.7
       }
     ]
   },
@@ -662,11 +662,11 @@
       "desc": "Metrópoli Lima y Callao",
       "distritos_total": 52,
       "distritos_con_datos": 52,
-      "total_2017_2026": 564908,
+      "total_2017_2026": 565176,
       "n_2025": 56212,
-      "n_2026": 57899,
-      "pct_cie10": 76.45,
-      "pct_domicilio": 37.42
+      "n_2026": 58156,
+      "pct_cie10": 76.44,
+      "pct_domicilio": 37.43
     },
     {
       "orden": 2,
@@ -675,9 +675,9 @@
       "desc": "Ciudades principales (>250 mil hab.)",
       "distritos_total": 74,
       "distritos_con_datos": 74,
-      "total_2017_2026": 324619,
-      "n_2025": 32984,
-      "n_2026": 35638,
+      "total_2017_2026": 324828,
+      "n_2025": 32985,
+      "n_2026": 35839,
       "pct_cie10": 83.35,
       "pct_domicilio": 40.23
     },
@@ -688,11 +688,11 @@
       "desc": "Ciudades intermedias (20–250 mil hab.)",
       "distritos_total": 123,
       "distritos_con_datos": 123,
-      "total_2017_2026": 308044,
-      "n_2025": 31984,
-      "n_2026": 33446,
+      "total_2017_2026": 308236,
+      "n_2025": 31995,
+      "n_2026": 33618,
       "pct_cie10": 82.23,
-      "pct_domicilio": 41.66
+      "pct_domicilio": 41.67
     },
     {
       "orden": 4,
@@ -701,9 +701,9 @@
       "desc": "Centros poblados 10–20 mil hab. (>50% urbano)",
       "distritos_total": 64,
       "distritos_con_datos": 64,
-      "total_2017_2026": 60746,
+      "total_2017_2026": 60789,
       "n_2025": 6502,
-      "n_2026": 7006,
+      "n_2026": 7047,
       "pct_cie10": 81.25,
       "pct_domicilio": 44.2
     },
@@ -714,11 +714,11 @@
       "desc": "Centros poblados 2–10 mil hab. (>50% urbano)",
       "distritos_total": 185,
       "distritos_con_datos": 185,
-      "total_2017_2026": 73639,
-      "n_2025": 8209,
-      "n_2026": 8892,
-      "pct_cie10": 84.93,
-      "pct_domicilio": 45.89
+      "total_2017_2026": 73688,
+      "n_2025": 8213,
+      "n_2026": 8934,
+      "pct_cie10": 84.94,
+      "pct_domicilio": 45.9
     },
     {
       "orden": 6,
@@ -727,11 +727,11 @@
       "desc": "Transición urbano-rural (centro 2–20 mil, ≤50%)",
       "distritos_total": 178,
       "distritos_con_datos": 178,
-      "total_2017_2026": 103210,
-      "n_2025": 11967,
-      "n_2026": 12037,
-      "pct_cie10": 86.84,
-      "pct_domicilio": 56.39
+      "total_2017_2026": 103324,
+      "n_2025": 11977,
+      "n_2026": 12127,
+      "pct_cie10": 86.85,
+      "pct_domicilio": 56.4
     },
     {
       "orden": 7,
@@ -740,11 +740,11 @@
       "desc": "Rural concentrado (>70% a <15 min de capital)",
       "distritos_total": 341,
       "distritos_con_datos": 341,
-      "total_2017_2026": 32661,
-      "n_2025": 3625,
-      "n_2026": 3675,
-      "pct_cie10": 86.65,
-      "pct_domicilio": 50.95
+      "total_2017_2026": 32690,
+      "n_2025": 3626,
+      "n_2026": 3701,
+      "pct_cie10": 86.66,
+      "pct_domicilio": 50.96
     },
     {
       "orden": 8,
@@ -753,11 +753,11 @@
       "desc": "Rural intermedio (30–70% a <15 min de capital)",
       "distritos_total": 542,
       "distritos_con_datos": 542,
-      "total_2017_2026": 80621,
+      "total_2017_2026": 80703,
       "n_2025": 9208,
-      "n_2026": 9304,
+      "n_2026": 9386,
       "pct_cie10": 87.18,
-      "pct_domicilio": 56.89
+      "pct_domicilio": 56.91
     },
     {
       "orden": 9,
@@ -766,14 +766,27 @@
       "desc": "Rural disperso (≤30% a <15 min de capital)",
       "distritos_total": 332,
       "distritos_con_datos": 332,
-      "total_2017_2026": 70175,
-      "n_2025": 8456,
-      "n_2026": 8426,
+      "total_2017_2026": 70254,
+      "n_2025": 8459,
+      "n_2026": 8497,
       "pct_cie10": 86.91,
-      "pct_domicilio": 55.28
+      "pct_domicilio": 55.3
     }
   ],
   "daily_log": [
+    {
+      "snapshot_date": "2026-12-29",
+      "source_filename": "REUNIS_MINSA:SINADEF_DATOS_ABIERTOS_2.zip",
+      "raw_row_count": 1632665,
+      "new_records": 1076,
+      "disappeared_records": 438,
+      "reappeared_records": 374,
+      "mutated_records": 353,
+      "max_fecha_defuncion": "2026-12-28",
+      "publication_lag_days": 1,
+      "pct_ubigeo_matched_peru": 99.34,
+      "pct_cie10_a_valid": 81.29
+    },
     {
       "snapshot_date": "2026-12-28",
       "source_filename": "REUNIS_MINSA:SINADEF_DATOS_ABIERTOS_2.zip",

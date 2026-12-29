@@ -3,46 +3,46 @@
   "benchmark_out_of_time_2026": {
     "train_period": "2017-2025",
     "test_period": "2026 (out-of-time)",
-    "test_mentions_total": 401021,
-    "dictionary_expressions": 30934,
+    "test_mentions_total": 403039,
+    "dictionary_expressions": 30936,
     "agent_expressions": 313,
-    "coverage_pct": 89.36,
-    "exact_4char_acc_on_covered_pct": 78.81,
+    "coverage_pct": 89.37,
+    "exact_4char_acc_on_covered_pct": 78.82,
     "exact_3char_acc_on_covered_pct": 89.41,
     "chapter_acc_on_covered_pct": 97.93,
-    "chapter_macro_f1": 0.8953
+    "chapter_macro_f1": 0.8952
   },
   "dec2026_coding_recovery": {
-    "total_deaths_dec1_22_2026": 14551,
-    "total_deaths_dec1_22_2025": 10173,
-    "excess_deaths_dec1_22": 4378,
-    "uncoded_mentions_dec26": 6272,
-    "resolved_mentions_dec26": 5335,
-    "resolved_pct": 85.06,
+    "total_deaths_dec1_22_2026": 14579,
+    "total_deaths_dec1_22_2025": 10185,
+    "excess_deaths_dec1_22": 4394,
+    "uncoded_mentions_dec26": 6298,
+    "resolved_mentions_dec26": 5351,
+    "resolved_pct": 84.96,
     "breakdown": {
-      "UNCODED_UNRESOLVED": 937,
-      "ALREADY_CODED": 32049,
-      "UNCODED_EMPIRICAL_CONSENSUS": 2922,
-      "UNCODED_AGENT_CIE10_OMS": 873,
+      "UNCODED_EMPIRICAL_CONSENSUS": 2930,
+      "UNCODED_UNRESOLVED": 947,
+      "UNCODED_AGENT_CIE10_OMS": 881,
+      "ALREADY_CODED": 32095,
       "UNCODED_WHO_RULE": 1540
     },
-    "raw_a_garbage_or_blank_2026": 9770,
-    "raw_a_garbage_pct": 67.1,
-    "ucod_garbage_or_blank_2026": 903,
+    "raw_a_garbage_or_blank_2026": 9795,
+    "raw_a_garbage_pct": 67.2,
+    "ucod_garbage_or_blank_2026": 910,
     "ucod_garbage_pct": 6.2,
     "dengue_raw_a_2026": 111,
     "dengue_ucod_2026": 434,
     "dengue_recovered_by_ucod": 323,
-    "unresolved_unique_count": 871
+    "unresolved_unique_count": 880
   },
   "ucod_rules_applied_dec26": {
-    "PRINCIPIO_GENERAL": 10720,
-    "REGLA_B_TERMINAL_DESCARTADO": 1405,
-    "REGLA_1_SECUENCIA_PARTE_I": 645,
-    "SOLO_GARBAGE_TERMINAL": 605,
+    "PRINCIPIO_GENERAL": 10735,
+    "REGLA_B_TERMINAL_DESCARTADO": 1406,
+    "REGLA_1_SECUENCIA_PARTE_I": 648,
+    "SOLO_GARBAGE_TERMINAL": 609,
     "REGLA_D_ESPECIFICIDAD_DENGUE": 434,
-    "REGLA_EXTERNA_VY": 409,
-    "SIN_CAUSA": 146,
+    "REGLA_EXTERNA_VY": 412,
+    "SIN_CAUSA": 148,
     "REGLA_3_PARTE_II_ESPECIFICA": 84,
     "REGLA_B_RESCATE_PARTE_II": 63,
     "REGLA_C_LIGADURA_HTA_IC": 26,
@@ -52,23 +52,23 @@
     {
       "bucket": "Neumonia / IRA / Virus resp.",
       "raw_a_2025": 221,
-      "raw_a_2026": 440,
-      "raw_a_delta": 219,
+      "raw_a_2026": 439,
+      "raw_a_delta": 218,
       "ucod_2025": 1363,
-      "ucod_2026": 2607,
-      "ucod_delta": 1244,
+      "ucod_2026": 2608,
+      "ucod_delta": 1245,
       "ucod_pct_change": 91.3,
-      "share_excess_pct": 28.4
+      "share_excess_pct": 28.3
     },
     {
       "bucket": "Cardiovascular / Cerebrovascular",
-      "raw_a_2025": 1386,
+      "raw_a_2025": 1387,
       "raw_a_2026": 1892,
-      "raw_a_delta": 506,
-      "ucod_2025": 1985,
-      "ucod_2026": 2954,
-      "ucod_delta": 969,
-      "ucod_pct_change": 48.8,
+      "raw_a_delta": 505,
+      "ucod_2025": 1986,
+      "ucod_2026": 2958,
+      "ucod_delta": 972,
+      "ucod_pct_change": 48.9,
       "share_excess_pct": 22.1
     },
     {
@@ -80,17 +80,17 @@
       "ucod_2026": 434,
       "ucod_delta": 432,
       "ucod_pct_change": 21600.0,
-      "share_excess_pct": 9.9
+      "share_excess_pct": 9.8
     },
     {
       "bucket": "Otras causas especificas",
-      "raw_a_2025": 314,
-      "raw_a_2026": 351,
+      "raw_a_2025": 315,
+      "raw_a_2026": 352,
       "raw_a_delta": 37,
-      "ucod_2025": 1366,
-      "ucod_2026": 1772,
-      "ucod_delta": 406,
-      "ucod_pct_change": 29.7,
+      "ucod_2025": 1367,
+      "ucod_2026": 1775,
+      "ucod_delta": 408,
+      "ucod_pct_change": 29.8,
       "share_excess_pct": 9.3
     },
     {
@@ -109,10 +109,10 @@
       "raw_a_2025": 164,
       "raw_a_2026": 208,
       "raw_a_delta": 44,
-      "ucod_2025": 703,
+      "ucod_2025": 704,
       "ucod_2026": 988,
-      "ucod_delta": 285,
-      "ucod_pct_change": 40.5,
+      "ucod_delta": 284,
+      "ucod_pct_change": 40.3,
       "share_excess_pct": 6.5
     },
     {
@@ -120,50 +120,50 @@
       "raw_a_2025": 591,
       "raw_a_2026": 585,
       "raw_a_delta": -6,
-      "ucod_2025": 1996,
-      "ucod_2026": 2182,
-      "ucod_delta": 186,
-      "ucod_pct_change": 9.3,
+      "ucod_2025": 2000,
+      "ucod_2026": 2184,
+      "ucod_delta": 184,
+      "ucod_pct_change": 9.2,
       "share_excess_pct": 4.2
     },
     {
       "bucket": "Codigo basura / Terminal inespecifico",
-      "raw_a_2025": 4502,
-      "raw_a_2026": 6632,
-      "raw_a_delta": 2130,
+      "raw_a_2025": 4505,
+      "raw_a_2026": 6642,
+      "raw_a_delta": 2137,
       "ucod_2025": 491,
-      "ucod_2026": 646,
-      "ucod_delta": 155,
-      "ucod_pct_change": 31.6,
-      "share_excess_pct": 3.5
+      "ucod_2026": 650,
+      "ucod_delta": 159,
+      "ucod_pct_change": 32.4,
+      "share_excess_pct": 3.6
+    },
+    {
+      "bucket": "Causas externas / violentas",
+      "raw_a_2025": 580,
+      "raw_a_2026": 690,
+      "raw_a_delta": 110,
+      "ucod_2025": 848,
+      "ucod_2026": 992,
+      "ucod_delta": 144,
+      "ucod_pct_change": 17.0,
+      "share_excess_pct": 3.3
     },
     {
       "bucket": "Digestivo / Hepatico",
       "raw_a_2025": 160,
       "raw_a_2026": 206,
       "raw_a_delta": 46,
-      "ucod_2025": 619,
-      "ucod_2026": 762,
-      "ucod_delta": 143,
-      "ucod_pct_change": 23.1,
+      "ucod_2025": 621,
+      "ucod_2026": 765,
+      "ucod_delta": 144,
+      "ucod_pct_change": 23.2,
       "share_excess_pct": 3.3
     },
     {
-      "bucket": "Causas externas / violentas",
-      "raw_a_2025": 580,
-      "raw_a_2026": 682,
-      "raw_a_delta": 102,
-      "ucod_2025": 845,
-      "ucod_2026": 983,
-      "ucod_delta": 138,
-      "ucod_pct_change": 16.3,
-      "share_excess_pct": 3.2
-    },
-    {
       "bucket": "Sepsis / Shock septico (sin foco)",
-      "raw_a_2025": 999,
-      "raw_a_2026": 1353,
-      "raw_a_delta": 354,
+      "raw_a_2025": 1003,
+      "raw_a_2026": 1355,
+      "raw_a_delta": 352,
       "ucod_2025": 234,
       "ucod_2026": 358,
       "ucod_delta": 124,
@@ -172,30 +172,30 @@
     },
     {
       "bucket": "Sin causa / vacio",
-      "raw_a_2025": 1170,
-      "raw_a_2026": 1959,
-      "raw_a_delta": 789,
+      "raw_a_2025": 1173,
+      "raw_a_2026": 1967,
+      "raw_a_delta": 794,
       "ucod_2025": 71,
-      "ucod_2026": 81,
-      "ucod_delta": 10,
-      "ucod_pct_change": 14.1,
-      "share_excess_pct": 0.2
+      "ucod_2026": 83,
+      "ucod_delta": 12,
+      "ucod_pct_change": 16.9,
+      "share_excess_pct": 0.3
     }
   ],
   "top_ucod_cie3_deltas": [
     {
       "cie3": "J18",
       "d25": 925,
-      "d26": 1817,
-      "delta": 892,
-      "pct": 96.4
+      "d26": 1818,
+      "delta": 893,
+      "pct": 96.5
     },
     {
       "cie3": "I21",
       "d25": 892,
-      "d26": 1643,
-      "delta": 751,
-      "pct": 84.2
+      "d26": 1644,
+      "delta": 752,
+      "pct": 84.3
     },
     {
       "cie3": "A97",
@@ -227,10 +227,10 @@
     },
     {
       "cie3": "N18",
-      "d25": 269,
+      "d25": 270,
       "d26": 367,
-      "delta": 98,
-      "pct": 36.4
+      "delta": 97,
+      "pct": 35.9
     },
     {
       "cie3": "N39",
@@ -255,10 +255,10 @@
     },
     {
       "cie3": "K74",
-      "d25": 212,
+      "d25": 214,
       "d26": 281,
-      "delta": 69,
-      "pct": 32.5
+      "delta": 67,
+      "pct": 31.3
     },
     {
       "cie3": "E14",
@@ -268,18 +268,18 @@
       "pct": 66.3
     },
     {
-      "cie3": "I63",
-      "d25": 125,
-      "d26": 176,
-      "delta": 51,
-      "pct": 40.8
-    },
-    {
       "cie3": "J96",
       "d25": 153,
-      "d26": 202,
-      "delta": 49,
-      "pct": 32.0
+      "d26": 203,
+      "delta": 50,
+      "pct": 32.7
+    },
+    {
+      "cie3": "I63",
+      "d25": 126,
+      "d26": 176,
+      "delta": 50,
+      "pct": 39.7
     },
     {
       "cie3": "G20",
@@ -319,9 +319,9 @@
     {
       "cie3": "V89",
       "d25": 49,
-      "d26": 79,
-      "delta": 30,
-      "pct": 61.2
+      "d26": 81,
+      "delta": 32,
+      "pct": 65.3
     }
   ],
   "top_unresolved_residual_dec26": [
@@ -355,6 +355,14 @@
       "sample_chains": [
         "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]",
         "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
+      "norm_text": "APENDICITIS PERFORADA",
+      "count_dec26": 2,
+      "sample_chains": [
+        "A:PERITONITIS[] | B:APENDICITIS PERFORADA[] | C:[] | D:[] | E:[] | F:[]",
+        "A:SHOCK SEPTICO[] | B:PERITONITIS[] | C:APENDICITIS PERFORADA[] | D:[] | E:[] | F:[]"
       ]
     },
     {
@@ -515,14 +523,6 @@
       "sample_chains": [
         "A:NEUMOPATIA AGUDA[] | B:[] | C:[] | D:[] | E:[] | F:[]",
         "A:EDEMA Y HEMORRAGIA PULMONAR[] | B:NEUMOPATIA AGUDA[] | C:[] | D:[] | E:[] | F:[]"
-      ]
-    },
-    {
-      "norm_text": "SECUELA DE ENFERMEDAD CEREBROVASCULAR",
-      "count_dec26": 2,
-      "sample_chains": [
-        "A:INSUFICIENCIA RESPIRATORIA AGUDA[] | B:DEMENCIA[] | C:SECUELA DE ENFERMEDAD CEREBROVASCULAR[] | D:DESHIDRATACION SEVERA[] | E:[] | F:[]",
-        "A:INSUFICIENCIA RESPIRATORIA AGUDA[] | B:HIPERTENSION ARTERIAL[] | C:SECUELA DE ENFERMEDAD CEREBROVASCULAR[] | D:DESHIDRATACION SEVERA[] | E:INSUFICIENCIA VASCULAR PERIFERICA[] | F"
       ]
     }
   ]
