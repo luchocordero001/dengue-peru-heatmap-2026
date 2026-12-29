@@ -1563,7 +1563,15 @@
       });
 
       container.querySelector("[data-uscan-png]")?.addEventListener("click", () => {
-        exportScannerPng(UHIST, curTerr, curWin, cutLabel, curView, container, curSeguro);
+        const doExport = () => exportScannerPng(UHIST, curTerr, curWin, cutLabel, curView, container, curSeguro);
+        if (window.ObsAccessGate) {
+          window.ObsAccessGate.require("ucod_png_16x9", doExport, {
+            title: "Descargar lámina editorial PNG (16:9)",
+            cta: "Desbloquear y descargar PNG →",
+          });
+        } else {
+          doExport();
+        }
       });
 
       container.querySelector("[data-uscan-open-full]")?.addEventListener("click", () => {

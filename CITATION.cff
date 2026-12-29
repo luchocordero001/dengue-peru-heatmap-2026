@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "DGE Dengue Heatmap Perú 2026: Mapa de Calor Continuo, Focos ST-DBSCAN, Pronóstico Rt y Evaluación de Política"
+message: "Si utilizas este código, metodología, pronósticos o visualizaciones, por favor cita este repositorio."
+type: software
+version: "1.0.0"
+date-released: "2026-12-28"
+authors:
+  - family-names: "Cordero Muñoz"
+    given-names: "Luis"
+    country: PE
+repository-code: "https://github.com/luchocordero001/dengue-peru-heatmap-2026"
+url: "https://dengue-peru-heatmap-2026.pages.dev/"
+license: "MIT"
+keywords:
+  - dengue
+  - peru
+  - heatmap
+  - st-dbscan
+  - reproduction-number
+  - epidemiology
+  - vaccination-policy
+  - tak-003
+  - open-data
+abstract: >-
+  Plataforma web cívica y abierta que integra el Mapa de Calor Continuo de Dengue (CDC/DGE),
+  detección adaptativa de focos espacio-temporales (ST-DBSCAN con clima ERA5-Land), estimación
+  bayesiana de Rt (Cori/EpiEstim) con pronóstico probabilístico y backtesting rodante (WIS),
+  evaluación basada en evidencia de la focalización vacunal TAK-003 y el Monitor de Mortalidad
+  SINADEF en el Perú.

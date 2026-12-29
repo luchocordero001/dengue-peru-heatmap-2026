@@ -3544,7 +3544,16 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       }
     });
 
-    document.getElementById("btn-export-csv-top")?.addEventListener("click", exportAggregatesCsv);
+    document.getElementById("btn-export-csv-top")?.addEventListener("click", () => {
+      if (window.ObsAccessGate) {
+        window.ObsAccessGate.require("sinadef_csv", exportAggregatesCsv, {
+          title: "Descargar datos agregados (CSV)",
+          cta: "Desbloquear y descargar CSV →",
+        });
+      } else {
+        exportAggregatesCsv();
+      }
+    });
 
     const initialHash = (window.location.hash || "#detectar").replace("#", "").trim().toLowerCase();
     const anchorIfAlias = aliasMap[initialHash] ? initialHash : null;

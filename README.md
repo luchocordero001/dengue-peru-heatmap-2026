@@ -86,7 +86,10 @@ Infraestructura completa lista para desplegar en 1 comando con Terraform, Docker
 
 ---
 
-## Licencia
+## Licencia, citación y uso
 
-- **Código fuente:** [MIT License](LICENSE).
-- **Datos procesados y derivados analíticos:** [CC BY 4.0](LICENSE) con atribución a las fuentes públicas originales (CDC/MINSA, INEI, Open-Meteo ERA5).
+- **Código fuente:** distribuido bajo licencia **MIT** ([LICENSE](LICENSE)) — libre uso y adaptación conservando el aviso de autoría (`Copyright (c) 2026 Luis Cordero Muñoz`).
+- **Análisis, pronósticos, notas de política y visualizaciones:** distribuidos bajo **Creative Commons Atribución 4.0 Internacional (CC BY 4.0)** — requiere atribución expresa a la autoría y a las fuentes públicas originales (CDC/MINSA, REUNIS/SINADEF, INEI, Open-Meteo ERA5).
+- **Cómo citar:** usa el botón **"Cite this repository"** de GitHub ([CITATION.cff](CITATION.cff)) o cita como:
+  > Cordero Muñoz, L. (2026). *DGE Dengue Heatmap Perú 2026: Mapa de Calor Continuo, Focos ST-DBSCAN, Pronóstico Rt y Evaluación de Política* (v1.0.0). https://github.com/luchocordero001/dengue-peru-heatmap-2026
+- **Historial de cortes y mejoras:** ver [CHANGELOG.md](CHANGELOG.md).
