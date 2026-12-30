@@ -293,6 +293,10 @@
             <div><strong>SINADEF · Serie histórica 2018–2026 en Crónicas (9 años)</strong><span>Diabetes, Cardio, Renal, Neumonía y Cáncer · 35 territorios + filtros</span></div>
             <span class="obs-hub-badge">⬇ JSON</span>
           </a>
+          <a class="obs-hub-item" href="${sinPrefix}sinadef_lima_dge_experiment.json" download="sinadef_lima_dge_experiment.json">
+            <div><strong>SINADEF · Experimento natural intra-Lima (Alto vs. Bajo DGE)</strong><span>34 distritos por residencia · Total, Neumonía 80+, Cardio y Clínicas Priv.</span></div>
+            <span class="obs-hub-badge">⬇ JSON</span>
+          </a>
           <a class="obs-hub-item" href="${dgePrefix}distritos_index.json" download="dengue_dge_distritos_2026.json">
             <div><strong>DGE Dengue 2026 · Índice distrital semanal (SE 01–50)</strong><span>654 distritos, casos notificados, georreferenciados y totales</span></div>
             <span class="obs-hub-badge">⬇ JSON</span>

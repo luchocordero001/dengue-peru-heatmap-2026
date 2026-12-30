@@ -3512,6 +3512,9 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       estallido: "explicar",
       atribucion: "explicar",
       causas: "explicar",
+      "experimento-lima": "explicar",
+      "alto-bajo-dengue": "explicar",
+      "calor-dengue": "explicar",
       nota: "nota-politica",
       politica: "nota-politica",
       carta: "nota-politica",
@@ -3525,6 +3528,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
 
     function activateTab(rawId, scrollAnchor = null) {
       const isCronicasAlias = rawId === "cronicas" || rawId === "explorar-cronicas" || rawId === "diabetes";
+      const isLimaExpAlias = rawId === "experimento-lima" || rawId === "alto-bajo-dengue" || rawId === "calor-dengue";
       const targetTab = validTabs.includes(rawId) ? rawId : aliasMap[rawId] || "detectar";
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${targetTab}`));
       document.querySelectorAll("[data-main-tab]").forEach((b) => {
@@ -3540,10 +3544,12 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
         OBS.syncUcodTerritory?.(uk);
       }
       if (history.replaceState) {
-        history.replaceState(null, "", isCronicasAlias ? "#cronicas" : `#${targetTab}`);
+        history.replaceState(null, "", isCronicasAlias ? "#cronicas" : isLimaExpAlias ? "#experimento-lima" : `#${targetTab}`);
       }
       if (isCronicasAlias) {
         setTimeout(() => document.getElementById("explorar-vistas")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      } else if (isLimaExpAlias) {
+        setTimeout(() => document.getElementById("bloque-experimento-lima")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       } else if (scrollAnchor) {
         setTimeout(() => document.getElementById(scrollAnchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       } else {
@@ -3585,8 +3591,8 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261229a";
-    const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp] = await Promise.all([
+    const v = "20261230a";
+    const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp, lexpResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_diff_2025_2026.json?v=${v}`, { cache: "no-store" }).catch(() => null),
@@ -3595,6 +3601,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       fetch(`data/sinadef_ucod_history.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_ucod_seguro.json?v=${v}`, { cache: "no-store" }).catch(() => null),
       fetch(`data/sinadef_policy_note.json?v=${v}`, { cache: "no-store" }).catch(() => null),
+      fetch(`data/sinadef_lima_dge_experiment.json?v=${v}`, { cache: "no-store" }).catch(() => null),
     ]);
     const AUDIT = await aResp.json();
     const AN = await anResp.json();
@@ -3607,10 +3614,14 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       UHIST.by_seguro = USEG.territories;
     }
     const PNOTE = pnResp && pnResp.ok ? await pnResp.json() : null;
+    const LEXP = lexpResp && lexpResp.ok ? await lexpResp.json() : null;
 
-    OBS.DATA = { AUDIT, AN, DIFF, ATTR, UCOD, UHIST, PNOTE };
+    OBS.DATA = { AUDIT, AN, DIFF, ATTR, UCOD, UHIST, PNOTE, LEXP };
 
     renderHeroAndStatus(AUDIT, AN);
+    if (window.renderLimaDgeExperiment) {
+      window.renderLimaDgeExperiment(document.getElementById("sec-lima-exp-body"), LEXP);
+    }
     renderEstallido(ATTR);
     renderCausas(UCOD, UHIST);
     renderAnomalias(AN);
