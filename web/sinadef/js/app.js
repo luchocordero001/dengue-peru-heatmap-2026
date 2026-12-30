@@ -1631,11 +1631,15 @@
         const expTitle =
           explorarView === "covid"
             ? "Comparativa histórica por time-slice: Olas COVID-19 (2020–2022) vs. Brote actual (2026)"
-            : "Vistas complementarias: contribución, mapa de calor y exceso acumulado";
+            : explorarView === "cronicas"
+              ? "Serie histórica 2018–2026: Mortalidad en enfermedades crónicas y respiratorias (COVID vs. Dic. 2026)"
+              : "Vistas complementarias: contribución, mapa de calor y exceso acumulado";
         const expSub =
           explorarView === "covid"
             ? "Superposición semanal alineada al inicio de cada ola (t0) o al mismo calendario (Nov–Feb) para comparar pendiente, pico y acumulado."
-            : `Herramientas de exploración territorial para ${esc(displayTitle)} y las 26 regiones. Haz clic en una región para volver a su curva.`;
+            : explorarView === "cronicas"
+              ? "9 años de actas SINADEF (menciones A–F, 468 semanas) por condición, territorio, edad, lugar y tipo de seguro. Contrasta el «exceso silencioso» de COVID con diciembre 2026."
+              : `Herramientas de exploración territorial para ${esc(displayTitle)} y las 26 regiones. Haz clic en una región para volver a su curva.`;
         expViewsHost.innerHTML = `
           <div class="card">
             <div class="ctrl-row">
@@ -1645,6 +1649,7 @@
               </div>
               <div class="pill-group" role="tablist">
                 <button type="button" class="pill-btn ${explorarView === "covid" ? "active" : ""}" data-exv="covid">vs. Olas COVID (superpuesto)</button>
+                <button type="button" class="pill-btn ${explorarView === "cronicas" ? "active" : ""}" data-exv="cronicas">Crónicas 2018–2026</button>
                 <button type="button" class="pill-btn ${explorarView === "contrib" ? "active" : ""}" data-exv="contrib">Contribución territorial</button>
                 <button type="button" class="pill-btn ${explorarView === "heat" ? "active" : ""}" data-exv="heat">Mapa de calor (12 sem.)</button>
                 <button type="button" class="pill-btn ${explorarView === "cum" ? "active" : ""}" data-exv="cum">Exceso acumulado</button>
@@ -1658,6 +1663,8 @@
         const evLeg = document.getElementById("explorar-view-legend");
         if (explorarView === "covid" && window.renderCovidTimeSlice) {
           window.renderCovidTimeSlice(evBody, evLeg, AN);
+        } else if (explorarView === "cronicas" && window.renderEcntHistory) {
+          window.renderEcntHistory(evBody, evLeg, AN);
         } else if (explorarView === "contrib") {
           renderContribMode(evBody, evLeg);
         } else if (explorarView === "heat") {
@@ -1669,6 +1676,9 @@
         expViewsHost.querySelectorAll("[data-exv]").forEach((b) =>
           b.addEventListener("click", () => {
             explorarView = b.dataset.exv;
+            if (history.replaceState) {
+              history.replaceState(null, "", explorarView === "cronicas" ? "#cronicas" : "#explorar");
+            }
             draw();
           })
         );
@@ -1998,6 +2008,11 @@
       chartMode = "daily";
       draw();
       document.getElementById("sec-anomalias-body")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    OBS.openEcntView = () => {
+      explorarView = "cronicas";
+      draw();
     };
 
     OBS.jumpToDetectRegion = (regionRaw, scrollTop = true) => {
@@ -3491,6 +3506,9 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
       matriz: "explorar",
       pcm: "explorar",
       distritos: "explorar",
+      cronicas: "explorar",
+      "explorar-cronicas": "explorar",
+      diabetes: "explorar",
       estallido: "explicar",
       atribucion: "explicar",
       causas: "explicar",
@@ -3506,6 +3524,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
     };
 
     function activateTab(rawId, scrollAnchor = null) {
+      const isCronicasAlias = rawId === "cronicas" || rawId === "explorar-cronicas" || rawId === "diabetes";
       const targetTab = validTabs.includes(rawId) ? rawId : aliasMap[rawId] || "detectar";
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${targetTab}`));
       document.querySelectorAll("[data-main-tab]").forEach((b) => {
@@ -3513,14 +3532,19 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
         b.classList.toggle("active", isAct);
         b.setAttribute("aria-selected", isAct ? "true" : "false");
       });
+      if (isCronicasAlias) {
+        OBS.openEcntView?.();
+      }
       if (targetTab === "explicar") {
         const uk = mapTerritoryToUcodKey(OBS.selectedContext, OBS.DATA?.UHIST);
         OBS.syncUcodTerritory?.(uk);
       }
       if (history.replaceState) {
-        history.replaceState(null, "", `#${targetTab}`);
+        history.replaceState(null, "", isCronicasAlias ? "#cronicas" : `#${targetTab}`);
       }
-      if (scrollAnchor) {
+      if (isCronicasAlias) {
+        setTimeout(() => document.getElementById("explorar-vistas")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      } else if (scrollAnchor) {
         setTimeout(() => document.getElementById(scrollAnchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       } else {
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -3561,7 +3585,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261228a";
+    const v = "20261229a";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
