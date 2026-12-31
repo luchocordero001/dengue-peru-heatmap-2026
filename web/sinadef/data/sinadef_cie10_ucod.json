@@ -3,49 +3,49 @@
   "benchmark_out_of_time_2026": {
     "train_period": "2017-2025",
     "test_period": "2026 (out-of-time)",
-    "test_mentions_total": 404958,
-    "dictionary_expressions": 30934,
+    "test_mentions_total": 406915,
+    "dictionary_expressions": 30933,
     "agent_expressions": 313,
-    "coverage_pct": 89.37,
-    "exact_4char_acc_on_covered_pct": 78.83,
+    "coverage_pct": 89.38,
+    "exact_4char_acc_on_covered_pct": 78.85,
     "exact_3char_acc_on_covered_pct": 89.42,
     "chapter_acc_on_covered_pct": 97.93,
-    "chapter_macro_f1": 0.8952
+    "chapter_macro_f1": 0.8956
   },
   "dec2026_coding_recovery": {
-    "total_deaths_dec1_22_2026": 14619,
+    "total_deaths_dec1_22_2026": 14636,
     "total_deaths_dec1_22_2025": 10185,
-    "excess_deaths_dec1_22": 4434,
-    "uncoded_mentions_dec26": 6326,
-    "resolved_mentions_dec26": 5374,
-    "resolved_pct": 84.95,
+    "excess_deaths_dec1_22": 4451,
+    "uncoded_mentions_dec26": 6333,
+    "resolved_mentions_dec26": 5379,
+    "resolved_pct": 84.94,
     "breakdown": {
-      "ALREADY_CODED": 32139,
-      "UNCODED_EMPIRICAL_CONSENSUS": 2938,
-      "UNCODED_AGENT_CIE10_OMS": 890,
-      "UNCODED_UNRESOLVED": 952,
+      "ALREADY_CODED": 32168,
+      "UNCODED_UNRESOLVED": 954,
+      "UNCODED_AGENT_CIE10_OMS": 893,
+      "UNCODED_EMPIRICAL_CONSENSUS": 2940,
       "UNCODED_WHO_RULE": 1546
     },
-    "raw_a_garbage_or_blank_2026": 9825,
+    "raw_a_garbage_or_blank_2026": 9836,
     "raw_a_garbage_pct": 67.2,
-    "ucod_garbage_or_blank_2026": 918,
+    "ucod_garbage_or_blank_2026": 919,
     "ucod_garbage_pct": 6.3,
     "dengue_raw_a_2026": 111,
     "dengue_ucod_2026": 434,
     "dengue_recovered_by_ucod": 323,
-    "unresolved_unique_count": 884
+    "unresolved_unique_count": 885
   },
   "ucod_rules_applied_dec26": {
-    "PRINCIPIO_GENERAL": 10755,
-    "REGLA_B_TERMINAL_DESCARTADO": 1410,
+    "PRINCIPIO_GENERAL": 10767,
+    "REGLA_B_TERMINAL_DESCARTADO": 1412,
     "REGLA_1_SECUENCIA_PARTE_I": 649,
-    "SOLO_GARBAGE_TERMINAL": 614,
+    "SOLO_GARBAGE_TERMINAL": 615,
     "REGLA_D_ESPECIFICIDAD_DENGUE": 434,
-    "REGLA_EXTERNA_VY": 416,
+    "REGLA_EXTERNA_VY": 417,
     "SIN_CAUSA": 150,
     "REGLA_3_PARTE_II_ESPECIFICA": 84,
     "REGLA_B_RESCATE_PARTE_II": 66,
-    "REGLA_C_LIGADURA_HTA_IC": 27,
+    "REGLA_C_LIGADURA_HTA_IC": 28,
     "REGLA_A_SENILIDAD": 14
   },
   "before_after_ucod_buckets": [
@@ -55,21 +55,21 @@
       "raw_a_2026": 439,
       "raw_a_delta": 218,
       "ucod_2025": 1363,
-      "ucod_2026": 2612,
-      "ucod_delta": 1249,
-      "ucod_pct_change": 91.6,
-      "share_excess_pct": 28.2
+      "ucod_2026": 2613,
+      "ucod_delta": 1250,
+      "ucod_pct_change": 91.7,
+      "share_excess_pct": 28.1
     },
     {
       "bucket": "Cardiovascular / Cerebrovascular",
       "raw_a_2025": 1387,
-      "raw_a_2026": 1896,
-      "raw_a_delta": 509,
+      "raw_a_2026": 1901,
+      "raw_a_delta": 514,
       "ucod_2025": 1986,
-      "ucod_2026": 2967,
-      "ucod_delta": 981,
-      "ucod_pct_change": 49.4,
-      "share_excess_pct": 22.1
+      "ucod_2026": 2972,
+      "ucod_delta": 986,
+      "ucod_pct_change": 49.6,
+      "share_excess_pct": 22.2
     },
     {
       "bucket": "Dengue (A97/A90/A91)",
@@ -99,9 +99,9 @@
       "raw_a_2026": 133,
       "raw_a_delta": 47,
       "ucod_2025": 498,
-      "ucod_2026": 785,
-      "ucod_delta": 287,
-      "ucod_pct_change": 57.6,
+      "ucod_2026": 786,
+      "ucod_delta": 288,
+      "ucod_pct_change": 57.8,
       "share_excess_pct": 6.5
     },
     {
@@ -121,32 +121,32 @@
       "raw_a_2026": 587,
       "raw_a_delta": -4,
       "ucod_2025": 2000,
-      "ucod_2026": 2187,
-      "ucod_delta": 187,
-      "ucod_pct_change": 9.3,
+      "ucod_2026": 2189,
+      "ucod_delta": 189,
+      "ucod_pct_change": 9.4,
       "share_excess_pct": 4.2
     },
     {
       "bucket": "Codigo basura / Terminal inespecifico",
       "raw_a_2025": 4505,
-      "raw_a_2026": 6652,
-      "raw_a_delta": 2147,
+      "raw_a_2026": 6658,
+      "raw_a_delta": 2153,
       "ucod_2025": 491,
-      "ucod_2026": 655,
-      "ucod_delta": 164,
-      "ucod_pct_change": 33.4,
+      "ucod_2026": 656,
+      "ucod_delta": 165,
+      "ucod_pct_change": 33.6,
       "share_excess_pct": 3.7
     },
     {
       "bucket": "Causas externas / violentas",
       "raw_a_2025": 580,
-      "raw_a_2026": 695,
-      "raw_a_delta": 115,
+      "raw_a_2026": 701,
+      "raw_a_delta": 121,
       "ucod_2025": 848,
-      "ucod_2026": 1002,
-      "ucod_delta": 154,
-      "ucod_pct_change": 18.2,
-      "share_excess_pct": 3.5
+      "ucod_2026": 1010,
+      "ucod_delta": 162,
+      "ucod_pct_change": 19.1,
+      "share_excess_pct": 3.6
     },
     {
       "bucket": "Digestivo / Hepatico",
@@ -176,9 +176,9 @@
       "raw_a_2026": 1982,
       "raw_a_delta": 809,
       "ucod_2025": 71,
-      "ucod_2026": 85,
-      "ucod_delta": 14,
-      "ucod_pct_change": 19.7,
+      "ucod_2026": 84,
+      "ucod_delta": 13,
+      "ucod_pct_change": 18.3,
       "share_excess_pct": 0.3
     }
   ],
@@ -186,16 +186,16 @@
     {
       "cie3": "J18",
       "d25": 925,
-      "d26": 1821,
-      "delta": 896,
-      "pct": 96.9
+      "d26": 1822,
+      "delta": 897,
+      "pct": 97.0
     },
     {
       "cie3": "I21",
       "d25": 892,
-      "d26": 1647,
-      "delta": 755,
-      "pct": 84.6
+      "d26": 1650,
+      "delta": 758,
+      "pct": 85.0
     },
     {
       "cie3": "A97",
@@ -235,9 +235,9 @@
     {
       "cie3": "N39",
       "d25": 116,
-      "d26": 211,
-      "delta": 95,
-      "pct": 81.9
+      "d26": 212,
+      "delta": 96,
+      "pct": 82.8
     },
     {
       "cie3": "A41",
@@ -270,9 +270,9 @@
     {
       "cie3": "J96",
       "d25": 153,
-      "d26": 203,
-      "delta": 50,
-      "pct": 32.7
+      "d26": 204,
+      "delta": 51,
+      "pct": 33.3
     },
     {
       "cie3": "I63",
@@ -342,6 +342,14 @@
       ]
     },
     {
+      "norm_text": "ASFIXIA MECANICA POR SEPULTAMIENTO",
+      "count_dec26": 3,
+      "sample_chains": [
+        "A:ASFIXIA MECANICA POR SEPULTAMIENTO[] | B:[] | C:[] | D:[] | E:[] | F:[]",
+        "A:ASFIXIA MECANICA POR SEPULTAMIENTO[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+      ]
+    },
+    {
       "norm_text": "X-X-X-X-X-X",
       "count_dec26": 3,
       "sample_chains": [
@@ -350,11 +358,11 @@
       ]
     },
     {
-      "norm_text": "TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO",
-      "count_dec26": 3,
+      "norm_text": "HEMORRAGIA ENCEFALICA SUBARACNOIDEA Y LACERACION ENCEFALICA",
+      "count_dec26": 2,
       "sample_chains": [
-        "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]",
-        "A:TRAUMATISMOS MULTIPLES POR SUCESO DE TRANSITO[] | B:[] | C:[] | D:[] | E:[] | F:[]"
+        "A:HEMORRAGIA ENCEFALICA SUBARACNOIDEA Y LACERACION ENCEFALICA[] | B:TRAUMATISMO CRANEO ENCEFALICO[] | C:HERIDAS PENETRANTES Y PERFORANTES EN CABEZA Y EN BRAZO DERECHO E IZQUIERDO P",
+        "A:HEMORRAGIA ENCEFALICA SUBARACNOIDEA Y LACERACION ENCEFALICA[] | B:TRAUMATISMO CRANEO ENCEFALICO[] | C:[] | D:[] | E:[] | F:[]"
       ]
     },
     {
@@ -515,14 +523,6 @@
       "sample_chains": [
         "A:CANCER OSEO CIE 10 C 41[] | B:[] | C:[] | D:[] | E:[] | F:[]",
         "A:CANCER OSEO CIE 10 C 41[] | B:[] | C:[] | D:[] | E:[] | F:[]"
-      ]
-    },
-    {
-      "norm_text": "ESTADO POST QUIRURGICO",
-      "count_dec26": 2,
-      "sample_chains": [
-        "A:DANO ORGANICO MULTIPLE[] | B:ESTADO POST QUIRURGICO[] | C:[] | D:[] | E:[] | F:[]",
-        "A:ESTADO POST QUIRURGICO[] | B:HEMORRAGIA MASIVA EXTERNA[] | C:LACERACION DE ARTERIA POPLITEA DERECHA CON FRACTURA DE TIBIA Y PERONE DERECHA[] | D:TRAUMATISMO CORPORAL MULTIPLE[] |"
       ]
     }
   ]
