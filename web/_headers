@@ -15,6 +15,19 @@
 /sinadef/index.html
   Cache-Control: no-cache, must-revalidate
 
+/sinadef/revista/
+  Cache-Control: no-cache, must-revalidate
+
+/sinadef/revista/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/sinadef/revista/*/
+  Cache-Control: no-cache, must-revalidate
+
+/sinadef/revista/pdf/*
+  Content-Type: application/pdf
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /sinadef/data/*
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
 

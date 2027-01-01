@@ -117,6 +117,30 @@ code {
   color: #ffffff;
   border-bottom-color: var(--accent-mint);
 }
+.navlinks a.nav-revista {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 248, 245, 0.90);
+  font-size: 12.6px;
+  font-weight: 700;
+  padding: 11px 10px 9px;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  transition: color 0.14s, border-color 0.14s;
+}
+.navlinks a.nav-revista::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  display: inline-block;
+}
+.navlinks a.nav-revista:hover {
+  color: #ffffff;
+  border-bottom-color: #38bdf8;
+}
 .nav-right {
   display: flex;
   align-items: center;
