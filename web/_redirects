@@ -1,0 +1,3 @@
+/sinadef/revista /sinadef/apuntes/ 301
+/sinadef/revista/ /sinadef/apuntes/ 301
+/sinadef/revista/* /sinadef/apuntes/:splat 301
