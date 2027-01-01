@@ -4,17 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Apuntes de vigilancia · Observatorio de Mortalidad Perú</title>
-  <meta name="description" content="Publicación de análisis, editoriales y notas técnicas de acceso abierto del Observatorio de Mortalidad Perú sobre vigilancia diaria del exceso de mortalidad, valor transaccional del CRVS y estrés térmico en el SINADEF." />
+  <meta name="description" content="Piezas analíticas de acceso abierto del Observatorio de Mortalidad Perú: provisionales, auditables y abiertas a escrutinio y revisión colectiva." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Apuntes de vigilancia · Observatorio de Mortalidad Perú" />
-  <meta property="og:description" content="Vol. 1 (e01–e03) · Vigilancia diaria del exceso de mortalidad, valor transaccional del dato (CRVS vs. notificación clásica) y calor extremo vs. sindemia en el Perú." />
+  <meta property="og:description" content="Piezas analíticas provisionales y abiertas a escrutinio sobre vigilancia diaria de la mortalidad, valor transaccional del CRVS y estrés térmico en el Perú." />
   <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/" />
   <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/img/figura3b-dlnm-contrafactual-calor-2026.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/revista.css?v=20270101a" />
+  <link rel="stylesheet" href="css/revista.css?v=20270101b" />
+  <style>
+    .manifesto-band {
+      background: #fdfbf7;
+      border: 1px solid #e6dfd3;
+      border-left: 4.5px solid var(--crimson);
+      border-radius: 6px;
+      padding: 26px 30px;
+      margin: 0 0 34px;
+    }
+    .manifesto-band .mf-kicker {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--crimson); margin-bottom: 6px;
+    }
+    .manifesto-band h2 {
+      font-family: var(--serif); font-size: 27px; color: var(--ink); margin: 0 0 14px; line-height: 1.18;
+    }
+    .manifesto-cols {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
+    }
+    .manifesto-band p {
+      font-family: var(--serif); font-size: 16.4px; line-height: 1.62; color: #262c34; margin: 0 0 12px;
+    }
+    .manifesto-band p:last-child { margin-bottom: 0; }
+    .manifesto-sign {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #e6dfd3;
+      font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .manifesto-sign strong { color: var(--ink); }
+    @media (max-width: 900px) { .manifesto-cols { grid-template-columns: 1fr; gap: 0; } .manifesto-band { padding: 20px 18px; } }
+  </style>
 </head>
 <body>
   <div class="util-bar">
@@ -32,9 +62,9 @@
     <div class="mast-inner">
       <div class="mast-title-wrap">
         <a href="./">
-          <div class="mast-kicker">Observatorio de Mortalidad Perú · Notas de análisis</div>
+          <div class="mast-kicker">Observatorio de Mortalidad Perú · Piezas analíticas abiertas</div>
           <h1 class="mast-wordmark">Apuntes de vigilancia</h1>
-          <p class="mast-tagline">Análisis, editoriales y notas técnicas sobre vigilancia diaria del exceso de mortalidad en el Perú</p>
+          <p class="mast-tagline">Análisis provisionales, auditables y abiertos a la discusión mientras las decisiones aún están por tomarse</p>
         </a>
       </div>
       <div class="mast-meta">
@@ -45,51 +75,74 @@
     </div>
   </header>
 
-  <nav class="subnav" aria-label="Secciones de la revista">
+  <nav class="subnav" aria-label="Secciones de la publicación">
     <div class="subnav-inner">
       <div class="subnav-tabs">
-        <a href="./" class="is-active">Portada · Vol. 1 (3 apuntes)</a>
-        <a href="calor-extremo-y-sindemia-peru-2026/">e03 · Calor extremo</a>
+        <a href="./" class="is-active">Portada · Vol. 1</a>
+        <a href="#por-que-apuntes">¿Por qué Apuntes?</a>
+        <a href="calor-extremo-y-sindemia-peru-2026/">e03 · Calor extremo (v2)</a>
         <a href="valor-transaccional-vigilancia-epidemiologica-2026/">e02 · Valor transaccional</a>
         <a href="los-muertos-ya-avisaron-dos-veces-2026/">e01 · Alerta temprana</a>
         <a href="../">Monitor en vivo ↗</a>
       </div>
-      <span class="subnav-oa">Base calibrada post-DNIe · SINADEF / DGE / ERA5</span>
+      <span class="subnav-oa">Base calibrada post-DNIe · SINADEF / DGE / Open-Meteo</span>
     </div>
   </nav>
 
   <main class="container">
-    <!-- FEATURED NEWEST ISSUE (e03) -->
+    <!-- FOUNDATIONAL MANIFESTO: ¿POR QUÉ APUNTES? -->
+    <section class="manifesto-band" id="por-que-apuntes" aria-label="Nota editorial fundacional">
+      <div class="mf-kicker">Nota del editor · Manifiesto fundacional</div>
+      <h2>¿Por qué <em>Apuntes</em>?</h2>
+      <div class="manifesto-cols">
+        <div>
+          <p>Desde hace algún tiempo vengo considerando la posibilidad de compartir, con cierta regularidad, algunas de estas piezas analíticas, conservando en lo posible la frescura de las circunstancias en que se producen, las preguntas que les dieron origen, las limitaciones de la información disponible y las dudas que acompañan a las interpretaciones que de ellas se derivan.</p>
+          <p>De allí también la elección del nombre. <em>Apuntes</em> recoge ese carácter provisional, abierto a la discusión, a la revisión y a la posibilidad de que, a la luz de nueva información, tengamos que modificar sustantivamente nuestras apreciaciones iniciales.</p>
+          <p>Hay, además, una motivación de especial interés para mí: ampliar el círculo de quienes participan en ese ejercicio de análisis y reflexión que habitualmente tiene lugar entre un grupo reducido de personas. Hace unos días, por ejemplo, al compartir las curvas del exceso de mortalidad que veníamos observando en el Perú, un colega infectólogo me preguntó en qué medida el incremento de las temperaturas podría estar explicando lo que ocurría. Su pregunta nos llevó a explorar las series meteorológicas, a volver sobre los registros de defunciones del verano anterior, a revisar la literatura científica y a ensayar nuevas aproximaciones al análisis de los datos. De ese intercambio surgió uno de los apuntes que aquí comparto.</p>
+        </div>
+        <div>
+          <p>¿Cuántas otras preguntas, igualmente pertinentes, podrían surgir si pusiéramos estos análisis al alcance de quienes, desde distintas disciplinas, responsabilidades y experiencias, comparten la preocupación por los mismos problemas? Quien atiende diariamente a los pacientes en la emergencia de un hospital, quien organiza los servicios de salud en un distrito rural, quien tiene a su cargo la producción de las estadísticas que utilizamos o quien, desde la academia, lleva años investigando alguno de estos problemas, seguramente encontrará en estos apuntes razones para cuestionar alguna de nuestras interpretaciones, advertirnos de un error o sugerirnos una perspectiva que no habíamos considerado.</p>
+          <p>A ese escrutinio quisiera someter estas piezas analíticas, aun cuando algunas de las preguntas que las motivaron se encuentren todavía en plena discusión y las decisiones estén por tomarse. Es más, probablemente sea ese el momento en que mayor utilidad tenga compartirlas. Me gustaría también volver, de cuando en cuando, sobre lo escrito, contrastar nuestras apreciaciones con lo que finalmente ocurrió, reconocer en qué nos equivocamos e intentar comprender por qué.</p>
+          <p>Quizás así, con el tiempo, podamos ir construyendo una memoria compartida de lo que vamos aprendiendo en el ejercicio cotidiano de implementar políticas públicas —un conocimiento ingente que se produce en piezas analíticas que definen decisiones de millones de soles pero que rara vez llega a las revistas académicas—. Y quizás, dentro de algunos años, cuando alguien vuelva a formularnos una pregunta que alguna vez nos hicimos, tengamos algo más que ofrecerle que la promesa de buscar una presentación en los archivos de nuestra computadora.</p>
+        </div>
+      </div>
+      <div class="manifesto-sign">
+        <span><strong>Luis Cordero-Muñoz</strong>, MD, MPH · Impulsor del Observatorio de Mortalidad Perú</span>
+        <span>Comentarios, críticas y revisiones abiertas: <a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a></span>
+      </div>
+    </section>
+
+    <!-- FEATURED NEWEST ISSUE (e03 v2) -->
     <section class="issue-lead" aria-label="Artículo destacado">
       <div>
         <div class="cat-tag">
           Análisis · Clima, Salud y Sindemia
           <span class="sep">|</span>
-          <span class="dt">1 de enero de 2027 · e03 · Nuevo</span>
+          <span class="dt">1 de enero de 2027 · e03 · Revisión abierta v2</span>
         </div>
         <h2 class="lead-h1">
-          <a href="calor-extremo-y-sindemia-peru-2026/">Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027</a>
+          <a href="calor-extremo-y-sindemia-peru-2026/">Dos excesos, dos relojes: cuánto reproduce el calor extremo en el Perú, qué deja sin explicar en diciembre de 2026 y qué hacer antes de febrero de 2027</a>
         </h2>
-        <p class="lead-sub">Análisis bioestadístico con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial sindémico y plan operativo sobre la RM N.° 150-2026-MINSA.</p>
+        <p class="lead-sub">Evaluación contrafactual con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial multicausal y plan operativo sobre la RM N.° 150-2026-MINSA.</p>
         <div class="byline-row">
           <strong>Luis Cordero-Muñoz</strong> · Médico cirujano, Magíster en Salud Pública · Observatorio de Mortalidad Perú
         </div>
         <p class="lead-excerpt">
-          Entrenando modelos Quasi-Poisson DLNM sin fuga en 914 días post-DNIe, demostramos que el calor extremo mata en Lima sin efecto cosecha a 21 días (noches tropicales &gt;20,7 °C: RR = 1,127 en 80+ domicilio) y aporta un piso real del <strong>23 %</strong> en nov–dic 2026, pero deja <strong>77–82 % sin explicar</strong> (97 % en adultos 20–59 años). Explicamos por qué un centro comercial con aire acondicionado no salva al 70 % que muere en casa y proponemos cuatro módulos operativos antes del verano 2027.
+          <strong>Actualizado a v2 tras escrutinio metodológico abierto:</strong> en Lima, la carga absoluta asociada al calor en nov–dic (<strong>+731 muertes</strong>) supera la del verano récord de febrero (<strong>+453</strong>), pero equivale solo al <strong>23,0 % [IC 95 %: 7,7–40,2 %]</strong> del exceso total (<strong>26,3 % [3,2–54,3 %]</strong> entrenando únicamente hasta dic. 2025). Incluye sensibilidad en 6 métricas térmicas, contraste formal domicilio vs. hospital, siete hipótesis competitivas abiertas, análisis de cobertura efectiva de refugios térmicos y código reproducible en GitHub.
         </p>
         <div class="action-row">
-          <a href="calor-extremo-y-sindemia-peru-2026/" class="btn btn-primary">Leer artículo completo →</a>
-          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03.pdf">⬇ Descargar PDF (A4)</a>
-          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-outline" target="_blank" rel="noopener">Abrir PDF</a>
+          <a href="calor-extremo-y-sindemia-peru-2026/" class="btn btn-primary">Leer e03 (v2) →</a>
+          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03_v2.pdf">⬇ Descargar PDF v2 (A4)</a>
+          <a href="calor-extremo-y-sindemia-peru-2026/#revision-abierta" class="btn btn-outline">↻ Ver registro v1 → v2</a>
         </div>
       </div>
 
       <aside class="lead-fig-card">
-        <a href="calor-extremo-y-sindemia-peru-2026/#figura-2" title="Ver Figura 2 en el artículo">
-          <img src="img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 · Modelo DLNM temperatura-mortalidad y prueba contrafactual noviembre-diciembre 2026" loading="eager" />
+        <a href="calor-extremo-y-sindemia-peru-2026/#figura-2" title="Ver Figura 2 (v2) en el artículo">
+          <img src="img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 v2 · Evaluación contrafactual DLNM con intervalos de confianza" loading="eager" />
         </a>
         <p class="lead-fig-cap">
-          <strong>Figura 2 (e03).</strong> Observado 2026 frente al contrafactual «solo calor» (Tmax &gt; 27,1 °C), curva dosis–respuesta DLNM y descomposición por edad y domicilio en Lima y Costa Norte.
+          <strong>Figura 2 (e03 · v2).</strong> Observado 2026 frente al modelo térmico (Tmax &gt; 27,1 °C), paradoja absoluta (+731 vs. +453), validación pre-2026 fuera de muestra e intervalos de confianza al 95 %.
         </p>
       </aside>
     </section>
@@ -97,7 +150,7 @@
     <!-- SERIES ARCHIVE: e02 & e01 -->
     <div class="issue-section-hd">
       <h2>Más en Volumen 1 · Apuntes de vigilancia</h2>
-      <span>e01 y e02 · Acceso abierto con PDF y figuras descargables</span>
+      <span>e01 y e02 · Acceso abierto con PDF, figuras y código reproducible</span>
     </div>
 
     <section class="archive-grid" aria-label="Artículos anteriores del Volumen 1">
@@ -113,7 +166,7 @@
           <img class="ac-thumb" src="img/figura2-valor-transaccional-peru-2026.png" alt="Figura 1 e02 · Valor transaccional SINADEF vs DGE Dengue" loading="lazy" />
         </a>
         <p class="ac-exc">
-          ¿Por qué los sistemas construidos para reportar estadística fallan justo en los picos epidémicos mientras el SINADEF registra 95,6 % de las muertes urbanas en ≤3 días? Auditoría empírica de latencia, brecha rural (P90 = 98 días en B3), quiebre DNIe 2023 (−24,5 %) y Causa A cruda (65 % no informativa), con 28 referencias verificadas y agenda en 3 capas.
+          ¿Por qué los sistemas construidos para reportar estadística fallan en los picos epidémicos mientras el SINADEF registra 95,6 % de las muertes urbanas en ≤3 días? Auditoría empírica de latencia, brecha rural (P90 = 98 días en B3), quiebre DNIe 2023 (−24,5 %) y Causa A cruda (65 % no informativa), con 28 referencias verificadas y agenda en 3 capas.
         </p>
         <div class="action-row">
           <a href="valor-transaccional-vigilancia-epidemiologica-2026/" class="btn btn-primary btn-sm">Leer e02 →</a>
@@ -144,16 +197,16 @@
 
     <section class="about-band" aria-label="Acerca de Apuntes de vigilancia">
       <div>
-        <h2>Acerca de Apuntes de vigilancia</h2>
-        <p><strong>Apuntes de vigilancia</strong> reúne notas de análisis, ensayos y reportes técnicos elaborados desde el <strong>Observatorio de Mortalidad Perú</strong> para impulsar el uso oportuno, riguroso y auditable de las estadísticas vitales en el Perú.</p>
-        <p>Cada apunte se publica en formato web responsivo y en PDF diagramado descargable, con fuentes primarias abiertas (SINADEF–MINSA, DGE–MINSA, SENAMHI/ERA5), referencias científicas verificadas y código reproducible en GitHub bajo licencia Creative Commons Atribución 4.0 (CC BY 4.0).</p>
+        <h2>Transparencia, revisión abierta y código reproducible</h2>
+        <p>Cada apunte conserva sus versiones, registra sus correcciones cuando surgen críticas fundadas o nueva evidencia, y publica sus scripts de análisis junto a las fuentes primarias abiertas (SINADEF–MINSA, DGE–MINSA y Open-Meteo / SENAMHI).</p>
+        <p>Si identificas un error metodológico, una hipótesis alternativa o una perspectiva desde el terreno asistencial o regional, escribe directamente para sumar tu observación al registro abierto del apunte.</p>
       </div>
       <div>
         <ul class="about-list">
           <li><strong>Editor / Impulsor:</strong> Luis Cordero-Muñoz, MD, MPH</li>
           <li><strong>Correspondencia:</strong> <a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a></li>
           <li><strong>Datos en vivo:</strong> <a href="../">Monitor diario SINADEF</a></li>
-          <li><strong>Código abierto:</strong> <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener">GitHub (sinadef-exceso-mortalidad-peru)</a></li>
+          <li><strong>Código reproducible:</strong> <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru/tree/main/src/apuntes" target="_blank" rel="noopener">GitHub (src/apuntes/)</a></li>
           <li><strong>Licencia:</strong> Acceso abierto · CC BY 4.0</li>
         </ul>
       </div>
