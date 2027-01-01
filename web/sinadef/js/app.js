@@ -563,7 +563,7 @@
         <div style="font-weight:800;margin-bottom:2px;">${fmtDayDow(r.date)} · ${r.date.slice(0, 4)}${r.isOpenWeek ? ` <span style="color:#fca5a5;">· SE ${dpMeta.open_iso_week} en curso</span>` : ""}</div>
         <div>Defunciones del día: <strong>${fmtInt(r.obs)}</strong> (${fmtPct(pctDay, 1)})</div>
         <div>Media móvil 7 días: <strong>${r.ma7.toFixed(1)}/día</strong> (${fmtPct(pctMa7, 1)})</div>
-        <div>Esperado diario (2024–25): <strong>${expD.toFixed(1)}/día</strong></div>
+        <div>Esperado diario (base post-DNIe): <strong>${expD.toFixed(1)}/día</strong></div>
         ${r.isLag ? `<div style="color:#fde68a;font-size:11px;margin-top:3px;">⚠ Últimos ${lagDays} días sujetos a rezago de registro (aún subirán).</div>` : ""}`;
       tip.classList.remove("hidden");
       const px = (cx / W) * rect.width;
@@ -1281,7 +1281,7 @@
             .join("")}
         </div></div>`;
       targetEl.innerHTML = html;
-      legendEl.innerHTML = `<span>Intensidad proporcional al exceso porcentual semanal sobre la línea base armónica (2024–2025).</span>`;
+      legendEl.innerHTML = `<span>Intensidad proporcional al exceso porcentual semanal sobre la línea base armónica (post-DNIe: SE 18-2024 a SE 52-2025).</span>`;
       targetEl.querySelectorAll("[data-pick-reg]").forEach((row) =>
         row.addEventListener("click", () => {
           tab = "reg";
@@ -1588,7 +1588,7 @@
             </div>
 
             <div class="chart-footer">
-              <span>Línea esperada: regresión Quasi-Poisson armónica (tipo Serfling, base 2024–2025). Alertas: bandas predictivas 95% y 99% con sobredispersión.</span>
+              <span>Línea esperada: regresión Quasi-Poisson armónica (tipo Serfling, base post-DNIe: SE 18-2024 a SE 52-2025). Alertas: bandas predictivas 95% y 99% con sobredispersión.</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn" data-tab-jump="explorar">Mapa de calor y contribución →</button>
                 <button type="button" class="btn primary" id="btn-investigate-signal">Investigar señal ↓</button>
@@ -1605,7 +1605,7 @@
         legHost.innerHTML =
           `<span class="key"><i style="background:#901031;height:2.5px;"></i> Media móvil 7 días</span>
            <span class="key"><i class="excess"></i> Defunciones diarias</span>
-           <span class="key"><i class="exp"></i> Esperado diario (base 2024–25)</span>
+           <span class="key"><i class="exp"></i> Esperado diario (post-DNIe)</span>
            <span class="key"><i class="prov-sw"></i> Últimos ${dp.lag_days || 2} días (rezago de registro)</span>`;
       } else {
         renderObservatoryChart(chartHost, hydratedSeries, {
@@ -1616,7 +1616,7 @@
         legHost.innerHTML =
           chartMode === "curve"
             ? `<span class="key"><i></i> Observado</span>
-               <span class="key"><i class="exp"></i> Esperado (base 2024–25)</span>
+               <span class="key"><i class="exp"></i> Esperado (base post-DNIe: SE 18-2024 a SE 52-2025)</span>
                <span class="key"><i class="band"></i> Banda predictiva 95%</span>
                <span class="key"><i class="dot-amber"></i> Alerta 95%</span>
                <span class="key"><i class="dot-red"></i> Anomalía ≥99%</span>
@@ -2749,12 +2749,12 @@
     host.innerHTML = `
       <div class="panel labeled">
         <details open>
-          <summary>Modelo estadístico: línea esperada, alertas e intervalos de incertidumbre</summary>
-          <p><strong>Línea esperada:</strong> regresión <strong>Quasi-Poisson armónica (tipo Serfling)</strong> con 3 pares de Fourier (estacionalidad anual, semestral y cuatrimestral) entrenada en la base pospandemia estable <strong>2024–2025</strong> (excluyendo COVID 2020–2022 y el quiebre de registro DNIe de 2023). <strong>Umbrales de alerta:</strong> bandas predictivas Quasi-Poisson con sobredispersión de Pearson (<code>χ²/gl</code>) al <strong>95% (ámbar)</strong> y <strong>99% (rojo)</strong> — no se usa el algoritmo de Farrington. Todos los excesos reportan su <strong>intervalo predictivo al 95%</strong> (método delta sobre varianza Poisson + incertidumbre de parámetros).</p>
+          <summary>Modelo estadístico: línea esperada (post-DNIe), alertas e intervalos de incertidumbre</summary>
+          <p><strong>Línea esperada:</strong> regresión <strong>Quasi-Poisson armónica (tipo Serfling)</strong> con 3 pares de Fourier (estacionalidad anual, semestral y cuatrimestral) entrenada estrictamente en el período <strong>post-DNIe consolidado (SE 18-2024 a SE 52-2025, 87 semanas consecutivas)</strong>. Se excluyen COVID 2020–2022, el quiebre DNIe de 2023 y las <strong>SE 01–17 de 2024</strong> (fase final de recuperación antes de generalizarse la firma digital DNIe; RM 099-2024/MINSA y <em>Vargas-Herrera et al., Rev Panam Salud Publica 2025</em>), lo que elimina el sesgo a la baja en verano y reduce la sobredispersión nacional <code>φ</code> de 8.4 a 3.3. <strong>Umbrales de alerta:</strong> bandas predictivas Quasi-Poisson con sobredispersión de Pearson (<code>χ²/gl</code>) al <strong>95% (ámbar)</strong> y <strong>99% (rojo)</strong> — no se usa el algoritmo de Farrington. Todos los excesos reportan su <strong>intervalo predictivo al 95%</strong> (método delta sobre varianza Poisson + incertidumbre de parámetros).</p>
         </details>
         <details open>
-          <summary>Sensibilidad del exceso según la línea base elegida (2024–2025 vs. 2018–2019)</summary>
-          <p>Con solo dos años pospandemia (2024–2025) es razonable preguntar cuánto cambia el exceso con otras referencias. La tabla compara 4 especificaciones reales sobre la misma serie nacional: la <strong>última semana supera +41% a +63%</strong> bajo todas las bases ajustadas por cobertura, mientras que una tendencia lineal extrapolada desde 2024–25 absorbe el repunte pos-DNIe de 2024.</p>
+          <summary>Sensibilidad del exceso según la línea base elegida (post-DNIe vs. 2024–25 completo vs. 2018–19)</summary>
+          <p>La tabla compara 5 especificaciones reales sobre la misma serie nacional. Excluir el bache pre-DNIe de enero–abril 2024 corrige los falsos excesos de verano sin alterar la magnitud de la crisis de diciembre 2026: la <strong>última semana supera +63% a +80%</strong> bajo todas las bases ajustadas por cobertura.</p>
           ${sens.length ? `
           <div class="tbl-wrap" style="margin-top:10px;">
             <table class="data-tbl">
@@ -3591,7 +3591,7 @@ python src/build_ucod_2024_2026.py --target bigquery --project TU_PROYECTO_GCP</
   }
 
   async function init() {
-    const v = "20261230a";
+    const v = "20270101a";
     const [aResp, anResp, dResp, atResp, ucResp, uhResp, usegResp, pnResp, lexpResp] = await Promise.all([
       fetch(`data/sinadef_audit.json?v=${v}`, { cache: "no-store" }),
       fetch(`data/sinadef_analytics.json?v=${v}`, { cache: "no-store" }),
