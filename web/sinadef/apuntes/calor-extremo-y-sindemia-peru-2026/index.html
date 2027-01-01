@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027 · Apuntes de vigilancia</title>
+  <meta name="description" content="Análisis bioestadístico con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial frente a la crisis de noviembre–diciembre y plan operativo sobre la RM N.° 150-2026-MINSA." />
+  <link rel="canonical" href="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/calor-extremo-y-sindemia-peru-2026/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Apuntes de vigilancia" />
+  <meta property="og:title" content="Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027" />
+  <meta property="og:description" content="Análisis bioestadístico con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial frente a la crisis de noviembre–diciembre y plan operativo sobre la RM N.° 150-2026-MINSA." />
+  <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/calor-extremo-y-sindemia-peru-2026/" />
+  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/img/figura3b-dlnm-contrafactual-calor-2026.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="citation_title" content="Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027" />
+  <meta name="citation_author" content="Cordero-Muñoz, Luis" />
+  <meta name="citation_publication_date" content="2027/01/01" />
+  <meta name="citation_journal_title" content="Apuntes de vigilancia" />
+  <meta name="citation_volume" content="1" />
+  <meta name="citation_issue" content="3" />
+  <meta name="citation_pdf_url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/pdf/calor-extremo-y-sindemia-peru-2026.pdf" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/revista.css?v=20270101a" />
+</head>
+<body>
+  <div class="util-bar">
+    <div class="util-inner">
+      <span class="util-brand"><span class="oa-dot"></span>Observatorio de Mortalidad Perú · Acceso abierto (CC BY 4.0)</span>
+      <div class="util-links">
+        <a href="../">← Portada Apuntes</a>
+        <a href="../../">Monitor diario SINADEF</a>
+        <a href="../../../">Mapa de Dengue</a>
+        <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="mast-title-wrap">
+        <a href="../">
+          <div class="mast-kicker">Observatorio de Mortalidad Perú</div>
+          <div class="mast-wordmark">Apuntes de vigilancia</div>
+          <p class="mast-tagline">Análisis, editoriales y notas técnicas sobre vigilancia diaria del exceso de mortalidad en el Perú</p>
+        </a>
+      </div>
+      <div class="mast-meta">
+        <strong>Vol. 1 · N.° 3 · e03</strong>
+        <span>Publicado: 1 de enero de 2027</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="../../">Monitor SINADEF</a><span>/</span><a href="../">Apuntes de vigilancia</a><span>/</span>Análisis · e03
+    </div>
+
+    <header class="art-header">
+      <div class="cat-tag">
+        Análisis · Clima, Salud y Sindemia
+        <span class="sep">|</span>
+        <span class="dt">Estrés térmico y modelos de rezagos distribuidos</span>
+      </div>
+      <h1 class="art-h1">Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027</h1>
+      <p class="art-sub">Análisis bioestadístico con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial frente a la crisis de noviembre–diciembre y plan operativo sobre la RM N.° 150-2026-MINSA.</p>
+
+      <div class="art-meta-line">
+        <span><strong>Cita:</strong> Apuntes Vig 2027;1(3):e03</span>
+        <span><strong>Publicado:</strong> 1 ene. 2027</span>
+        <span><strong>Serie:</strong> 914 días post-DNIe + ND 2026</span>
+        <span><strong>Lectura:</strong> 10 min</span>
+        <span><strong>Licencia:</strong> CC BY 4.0</span>
+      </div>
+
+      <div class="art-author-box">
+        <strong>Luis Cordero-Muñoz</strong>, MD, MPH
+        <span class="affil">Médico cirujano, Magíster en Salud Pública · Impulsor independiente del Observatorio de Mortalidad Perú · <a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a></span>
+      </div>
+
+      <div class="action-row">
+        <a href="../pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03.pdf">⬇ Descargar PDF (A4 diagramado)</a>
+        <a href="../pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-primary" target="_blank" rel="noopener">Abrir PDF</a>
+        <button type="button" class="btn btn-outline" id="btn-copy-cite-top">📋 Copiar cita</button>
+        <button type="button" class="btn btn-ghost" id="btn-copy-link-top">🔗 Copiar enlace</button>
+      </div>
+    </header>
+
+    <div class="art-grid">
+      <article class="prose">
+        
+        <section class="bmj-keybox" aria-label="Mensajes clave">
+          <div class="kb-title">Mensajes clave · Lo que aporta este análisis</div>
+          <ul>
+            <li><strong>El calor extremo sí mata en el Perú y sin «efecto cosecha»:</strong> en un modelo Quasi-Poisson de rezagos distribuidos entrenado en 914 días post-DNIe (may. 2024 – oct. 2026), cada +1 °C sobre 27,1 °C en Lima eleva la mortalidad en 80+ domicilio en <strong>+8,6 %</strong> (y noches tropicales &gt;20,7 °C en <strong>+12,7 %</strong>, p = 0,0065), sin compensación posterior a 21 días (RR 0–21d = 1,095, p = 0,016). En el verano récord de feb–mar 2026 (34,5 °C en La Molina), el calor explica ~70 % del exceso limeño (+453 muertes).</li>
+            <li><strong>Prueba contrafactual decisiva para nov–dic 2026:</strong> la anomalía térmica real de nov–dic 2026 (Lima Tmax +5,2 °C; noches Tmin +6,2 °C) sí aporta un piso térmico cuantificable (<strong>23,0 %</strong> del exceso total limeño y hasta <strong>31–37 %</strong> en 80+ domicilio; <strong>17,6 %</strong> en Costa Norte), pero deja <strong>77–82 % sin explicar por calor fisiológico directo</strong> —incluyendo <strong>97 % del exceso en adultos de 20–59 años</strong> (+489 muertes en Lima) y la explosión hospitalaria de neumonías (+76,5 %)—.</li>
+            <li><strong>Por qué un centro comercial con aire acondicionado no salva al 70 % que muere en casa:</strong> en olas de calor, el riesgo máximo recae en ancianos postrados (OR = 6,44) y confinados al hogar (OR = 3,35) durante noches cálidas cuando los malls están cerrados. Además, en mayores de 65 años bajo calor interior extremo, los ventiladores solos no reducen la temperatura corporal central (<em>JAMA</em>, 2024).</li>
+            <li><strong>Ventana crítica antes de feb–mar 2027:</strong> el 20 de febrero de 2026 —cuatro días antes del récord de 34,5 °C— el MINSA aprobó la <strong>RM N.° 150-2026-MINSA</strong>. Urge aterrizarla en un plan operativo de cuatro módulos acoplado a SENAMHI y al SINADEF diario que llegue a la puerta del domicilio.</li>
+          </ul>
+        </section>
+
+        <h2 id="sec-1">1. La pregunta del infectólogo y el experimento natural de 2026</h2>
+        <p>Cuando empezamos a compartir las curvas del exceso de mortalidad de finales de 2026, un colega infectólogo formuló una pregunta legítima y necesaria: <em>«La hipótesis apunta al dengue, pero ¿no será que la mortalidad está asociada principalmente al golpe de calor en poblaciones vulnerables, como ocurrió en el Reino Unido y Europa? En ese caso, habilitar refugios con aire acondicionado —como centros comerciales— podría ser una estrategia de gran impacto»</em>.</p>
+
+        <p>La pregunta merece una respuesta rigurosa con datos, no una descalificación intuitiva, porque acierta en una verdad que la salud pública peruana ha ignorado durante décadas: <strong>el calor extremo ya mata silenciosamente en el Perú</strong>. En la evaluación global de temperaturas no óptimas<sup>(<a href="#ref-1">1</a>,<a href="#ref-2">2</a>)</sup> y en el estudio SALURBAL sobre 326 ciudades latinoamericanas —incluidas 23 ciudades peruanas como Lima, Iquitos y Pucallpa—, cada +1 °C por encima del percentil 95 incrementó el riesgo de muerte en <strong>+5,7 %</strong><sup>(<a href="#ref-3">3</a>)</sup>, y en América del Sur cerca de tres cuartas partes de las muertes por calor de verano son ya atribuibles al calentamiento antropogénico<sup>(<a href="#ref-4">4</a>)</sup>. Como ocurrió en Europa durante 2003 y 2022<sup>(<a href="#ref-5">5</a>,<a href="#ref-6">6</a>)</sup>, casi ninguno de esos certificados lleva el código CIE-10 de golpe de calor (T67): el calor mata bajo etiquetas cardiovasculares, respiratorias, renales o de fragilidad<sup>(<a href="#ref-7">7</a>–<a href="#ref-10">10</a>)</sup>.</p>
+
+        <p>El año 2026 nos entregó, además, un <strong>experimento natural extraordinario</strong> en el mismo país y sobre el mismo sensor diario (SINADEF): dos episodios nítidos de exceso de mortalidad separados por nueve meses —el <strong>verano récord de febrero–marzo</strong> (34,5 °C en la estación SENAMHI de La Molina el 24 de febrero, la marca más alta desde 1998) y la <strong>crisis de noviembre–diciembre</strong>—. Comparar ambos episodios con modelos bioestadísticos de rezagos distribuidos permite medir exactamente cuánto mata el calor en el Perú y responder las dos mitades de la pregunta del colega.</p>
+
+        <h2 id="sec-2">2. Febrero vs. diciembre de 2026: una anatomía clínica opuesta</h2>
+        <p>El primer paso metodológico fue limpiar el propio sensor. En el Monitor SINADEF, el verano de 2026 exhibía al inicio un exceso exagerado porque los primeros cuatro meses de 2024 (SE 01–17) aún arrastraban el bache administrativo previo a la generalización de la firma digital con DNIe<sup>(<a href="#ref-11">11</a>)</sup>. Al calibrar la línea base armónica exclusivamente al período consolidado post-DNIe (SE 18-2024 a SE 52-2025, 87 semanas), la sobredispersión nacional <code>φ</code> cayó de 8,41 a 3,28, desaparecieron las falsas alertas de 2025 y quedó expuesta la señal térmica genuina de febrero–marzo de 2026 (<a href="#figura-1">Figura 1A</a>).</p>
+
+        <p>En esa ventana de verano récord, el SINADEF registró una <strong>firma de libro de texto de estrés térmico agudo</strong> (<a href="#figura-1">Figura 1B y 1C</a>). En Lima Metropolitana, el pico de 34,5 °C del 24 de febrero fue seguido en 2–3 días por cinco jornadas consecutivas de 72,6 fallecidos diarios mayores de 80 años —con un pico de <strong>79 defunciones el 27 de febrero (+46 %)</strong>, correlación diaria <code>r = +0,40</code> en Lima total—. En la comparación homogénea 2026 frente a 2025 (Perú nacional, SE 08–14), el exceso en mayores de 80 años fue moderado (<strong>+9,0 %</strong>, +756 muertes), ocurrió en un <strong>70,6 % en domicilio</strong>, dejó <strong>prácticamente intactos a los adultos de 20–59 años (+1,1 %)</strong>, generó apenas un alza discreta en neumonías hospitalarias (<strong>+9,0 %</strong>) y precipitó la muerte en ancianos muy frágiles en casa, incluido cáncer en 80+ (<strong>+16,1 %</strong>), con dengue prácticamente ausente (9 actas).</p>
+
+        <p>Noviembre–diciembre de 2026 dibuja una anatomía radicalmente distinta: es <strong>casi cinco veces más intenso en 80+ (+43,8 % en 8 semanas; pico +91,8 % en SE 52)</strong>, <strong>arrastra masivamente a adultos de 20–59 años (+26,8 % nacional; cardiovascular &lt;60 en la Costa hasta +135,7 % en SE 52)</strong>, <strong>invierte el lugar de fallecimiento hacia los hospitales</strong> (54,4 % del exceso total 80+ y <strong>77,1 % del exceso de neumonías 80+ muere en EESS</strong>, con +76,5 % en neumonías hospitalarias) y coincide con un salto de <strong>131× en actas con mención de dengue</strong> (de 4 a 525). Mientras el cáncer en 80+ creció +13,2 % (menos de un tercio del salto total en 80+), el exceso respiratorio y cardiovascular desbordó muy por encima de la fragilidad basal.</p>
+
+        <figure class="fig-box" id="figura-1">
+          <div class="fig-box-top">
+            <span class="fig-box-label">Figura 1 · El experimento natural de 2026: ola de calor de febrero–marzo vs. crisis de noviembre–diciembre</span>
+            <div class="fig-box-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-zoom="fig1">🔍 Ampliar figura</button>
+              <a href="../img/figura3a-verano-calor-vs-dic2026.png" download="Figura1_Ola_Calor_vs_Dic2026_SINADEF.png" class="btn btn-ghost btn-sm">⬇ Descargar PNG</a>
+            </div>
+          </div>
+          <img src="../img/figura3a-verano-calor-vs-dic2026.png" alt="Figura 1 · Serie semanal 2024-2026 post-DNIe en 80+, pulso diario Lima feb-mar 2026 y huella clínica comparada" class="fig-thumb" data-zoom="fig1" />
+          <figcaption class="fig-caption">
+            <strong>Figura 1.</strong> Contraste clínico y temporal entre el verano récord y diciembre de 2026 en el SINADEF. <strong>(A)</strong> Serie semanal 2024–2026 en mayores de 80 años (Perú) tras calibrar la línea base al período post-DNIe (SE 18-2024 a SE 52-2025). <strong>(B)</strong> Pulso diario en Lima Metropolitana (1 feb – 20 mar 2026): récord SENAMHI de 34,5 °C el 24 feb seguido a +2–3 días por 79 defunciones 80+ el 27 feb (+46 %). <strong>(C)</strong> Huella clínica comparada (2026 vs. mismas semanas de 2025) en cinco indicadores discriminadores, lugar de defunción y menciones de dengue.
+          </figcaption>
+        </figure>
+
+        <h2 id="sec-3">3. La prueba bioestadística contrafactual: cuánto explica realmente el calor</h2>
+        <p>Un hallazgo inesperado al cruzar la serie meteorológica real (Open-Meteo ERA5) con el SINADEF obligó a refinar la hipótesis: <strong>noviembre y diciembre de 2026 fueron extraordinariamente cálidos en toda la costa peruana</strong>. En Lima (La Molina), el promedio de noviembre–diciembre de 2026 alcanzó <strong>28,8 °C de máxima (+5,2 °C sobre 2024–2025)</strong> y <strong>22,4 °C de mínima nocturna (+6,2 °C —noches más cálidas incluso que en febrero–marzo de 2026—)</strong>; en Trujillo y Chiclayo las mínimas nocturnas superaron 25 °C (+7,5 a +8,0 °C). Por tanto, no basta con descartar el calor «a ojo»: hay que <strong>cuantificar exactamente qué fracción del exceso de noviembre–diciembre predice la temperatura real por sí sola</strong>.</p>
+
+        <p>Para ello ajustamos un <strong>modelo Quasi-Poisson diario con rezagos distribuidos (DLNM, lags 0–7 días)</strong> entrenado <em>sin fuga de información</em> en los <strong>914 días post-DNIe previos a la crisis</strong> (1 de mayo de 2024 al 31 de octubre de 2026), controlando por estacionalidad armónica y día de la semana (y validado con splines naturales <code>ns(t, gl = 15–18)</code> e inferencia HAC Newey-West). Luego proyectamos el modelo calibrado sobre las temperaturas reales de noviembre–diciembre de 2026 (58 días, 1 nov – 28 dic; <a href="#figura-2">Figura 2</a>).</p>
+
+        <div class="table-scroll">
+          <table class="art-table">
+            <thead>
+              <tr>
+                <th>Ámbito y estrato (métrica térmica)</th>
+                <th class="num">RR 0–7d / +1 °C [IC 95 %]</th>
+                <th class="num">Exceso real ND 2026</th>
+                <th class="num">Predicho solo calor [IC 95 %]</th>
+                <th class="num is-red">% Explicado por calor</th>
+                <th class="num is-red">% SIN explicar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Lima Metro · Total</strong> (Tmax &gt; 27,1 °C)</td>
+                <td class="num">1,054 [1,018–1,092], p=0,003</td>
+                <td class="num">+3 182</td>
+                <td class="num">+731 [+244 a +1 280]</td>
+                <td class="num"><strong>23,0 %</strong></td>
+                <td class="num"><strong>77,0 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lima · 80+ Domicilio</strong> (Tmin &gt; 20,7 °C)*</td>
+                <td class="num"><strong>1,127 [1,034–1,228]</strong>, p=0,0065</td>
+                <td class="num">+852</td>
+                <td class="num">+318 [+72 a +635]</td>
+                <td class="num"><strong>37,3 %</strong></td>
+                <td class="num"><strong>62,7 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lima · 80+ Domicilio</strong> (Tmax &gt; 27,1 °C)</td>
+                <td class="num">1,086 [1,013–1,164], p=0,020</td>
+                <td class="num">+852</td>
+                <td class="num">+263 [+49 a +527]</td>
+                <td class="num"><strong>30,8 %</strong></td>
+                <td class="num"><strong>69,2 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lima · 80+ Hospitales EESS</strong> (Tmax &gt; 27,1 °C)</td>
+                <td class="num">1,060 [0,985–1,140], p=0,12 (NS)</td>
+                <td class="num">+835</td>
+                <td class="num">+133 [−41 a +342] (NS)</td>
+                <td class="num">15,9 % (NS)</td>
+                <td class="num"><strong>84,1 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Lima · Adultos 20–59 años</strong> (Tmax &gt; 27,1 °C)</td>
+                <td class="num">1,006 [0,938–1,080], p=0,86 (NS)</td>
+                <td class="num"><strong>+489</strong></td>
+                <td class="num">+15 [−155 a +224] (NS)</td>
+                <td class="num"><strong>3,1 % (nulo)</strong></td>
+                <td class="num"><strong>96,9 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Costa Norte (3 ciudades) · Total</strong> (AppMax &gt; P75)</td>
+                <td class="num">1,040 [1,009–1,072], p=0,012</td>
+                <td class="num">+2 270</td>
+                <td class="num">+400 (pooled: +403)</td>
+                <td class="num"><strong>17,6 %</strong></td>
+                <td class="num"><strong>82,4 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Costa Norte · Adultos 20–59</strong> (AppMax &gt; P75)</td>
+                <td class="num">1,006 (p=0,82, NS)</td>
+                <td class="num"><strong>+417</strong></td>
+                <td class="num">+23 (NS)</td>
+                <td class="num"><strong>5,5 % (nulo)</strong></td>
+                <td class="num"><strong>94,5 %</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Cuatro resultados del modelo son clínicamente reveladores (<a href="#figura-2">Figura 2</a>). Primero, <strong>el calor en Lima mata de forma neta, sin efecto cosecha compensatorio</strong>: el riesgo acumulado a 21 días permanece significativamente elevado (<code>RR 0–21d = 1,069</code> en 80+, p = 0,015; <code>1,095</code> en 80+ domicilio, p = 0,016), en sintonía con el hallazgo clásico de Hajat en São Paulo y Delhi frente a Londres<sup>(<a href="#ref-12">12</a>)</sup>. Segundo, <strong>las noches tropicales (Tmin &gt; 20,7 °C) golpean selectivamente a los ancianos en domicilio (RR = 1,127, p = 0,0065) y resultan nulas en hospitales limeños (RR = 1,016, p = 0,73)</strong>, confirmando la fisiopatología de pérdida de recuperación cardiovascular nocturna documentada en Londres, Europa del Sur y Asia<sup>(<a href="#ref-13">13</a>–<a href="#ref-15">15</a>)</sup>; en cambio, en la Costa Norte los hospitales (80+ EESS) son tan vulnerables al índice de calor como los domicilios (RR = 1,073, p = 0,0099), reflejando menor climatización hospitalaria fuera de Lima.</p>
+
+        <p>Tercero, <strong>el calor sí explica la mayor parte del verano récord (~70 %, +453 muertes en feb–mar 2026) y aporta un piso térmico real en noviembre–diciembre (23,0 % del exceso en Lima —hasta 31–37 % en 80+ domicilio— y 17,6 % en Costa Norte)</strong>. Pero cuarto —el resultado que cierra el debate—: <strong>bajo todas las especificaciones de sensibilidad (incluyendo el techo máximo no lineal DLNM), entre el 62 % y el 82 % del exceso de noviembre–diciembre queda sin explicar por calor fisiológico directo</strong>. Y en adultos de 20–59 años la temperatura predice literalmente cero (3,1 % en Lima; 5,5 % en Costa Norte) frente a un salto real de +31 % a +77 %. Asimismo, en Lima la combinación de calor y PM<sub>2,5</sub> amplifica la letalidad cardiorrespiratoria<sup>(<a href="#ref-16">16</a>)</sup>, y en la costa el calentamiento opera en un <strong>segundo reloj ecológico</strong> (2–6 semanas) acelerando el ciclo de <em>Aedes aegypti</em> y la transmisión epidémica.</p>
+
+        <figure class="fig-box" id="figura-2">
+          <div class="fig-box-top">
+            <span class="fig-box-label">Figura 2 · Modelo DLNM temperatura–mortalidad y prueba contrafactual noviembre–diciembre 2026</span>
+            <div class="fig-box-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-zoom="fig2">🔍 Ampliar figura</button>
+              <a href="../img/figura3b-dlnm-contrafactual-calor-2026.png" download="Figura2_DLNM_Contrafactual_Calor_Peru_2026.png" class="btn btn-ghost btn-sm">⬇ Descargar PNG</a>
+            </div>
+          </div>
+          <img src="../img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 · Observado 2026 vs contrafactual solo calor en Lima, curva dosis-respuesta DLNM y descomposición por edad y lugar" class="fig-thumb" data-zoom="fig2" />
+          <figcaption class="fig-caption">
+            <strong>Figura 2.</strong> Prueba contrafactual bioestadística (SINADEF + Open-Meteo ERA5, entrenamiento estricto may. 2024 – oct. 2026). <strong>(A)</strong> Defunciones semanales observadas en Lima (2026) frente a la base estacional sin calor y la predicción contrafactual «solo calor» (Tmax &gt; 27,1 °C, IC 95 %): el modelo sigue de cerca febrero–marzo (~70 % explicado) pero deja una brecha de +2 452 muertes (77 %) en nov–dic. <strong>(B)</strong> Curvas dosis-respuesta DLNM (MMT = 23,5 °C): fuerte gradiente en 80+ domicilio (RR P99 = 1,33) y efecto nulo en 20–59 años (RR = 1,05), sin efecto cosecha a 21 días y con efecto selectivo de noches tropicales en domicilio. <strong>(C)</strong> Porcentaje del exceso real de nov–dic 2026 explicado por temperatura vs. brecha no explicada en Lima y Costa Norte (Piura, Chiclayo y Trujillo).
+          </figcaption>
+        </figure>
+
+        <h2 id="sec-4">4. Calor solo vs. sindemia: por qué el espejo europeo engaña a medias</h2>
+        <p>El contraste con Europa aclara el panorama. En Londres o París durante julio–agosto no co-circula <em>Aedes aegypti</em> epidémico; en la costa peruana sí, junto a virus respiratorios cuya positividad centinela debe integrarse rutinariamente. Como limitación metodológica explícita, el modelo ecológico con ERA5 (~10 km) no mide temperatura dentro del dormitorio, extrapola parcialmente en Trujillo y Chiclayo donde las noches de diciembre rompieron máximos de entrenamiento, y no separa linealmente la interacción multiplicativa entre fiebre infecciosa y estrés térmico. Precisamente por eso el diagnóstico diferencial apunta a una <strong>sindemia</strong>:</p>
+
+        <div class="table-scroll">
+          <table class="art-table">
+            <thead>
+              <tr>
+                <th>Dimensión</th>
+                <th>Hipótesis A · «Calor solo» (espejo europeo)</th>
+                <th class="is-red">Hipótesis B · «Sindemia» (patógenos + piso térmico)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Lo que sí explica</strong></td>
+                <td>Verano récord feb–mar 2026 (~70 % del exceso limeño), predominio domiciliario (71 %), vulnerabilidad de 80+ ante noches cálidas (~31–37 % del exceso domiciliario de dic.).</td>
+                <td>La magnitud total de nov–dic (+44 % en 80+; +93 % en Costa Norte), el piso térmico simultáneo, el salto masivo en 20–59 años (+31 a +77 %) y el 77 % del exceso de neumonías en hospitales.</td>
+              </tr>
+              <tr>
+                <td><strong>Lo que no puede explicar</strong></td>
+                <td>El 77–82 % restante del exceso de nov–dic, la mortalidad en adultos 20–59 años (calor predice ~3 %) ni la explosión neumónica intrahospitalaria (+77 %).</td>
+                <td>Si se simplifica a «todo es dengue», ignora que el calor aporta ~20–23 % del exceso limeño y exige cruce virológico centinela (IRAG/INS) para acotar el peso de virus respiratorios.</td>
+              </tr>
+              <tr>
+                <td><strong>Consecuencia operativa</strong></td>
+                <td>Riesgo de desatender la respuesta clínica-infecciosa y hospitalaria urgente de diciembre.</td>
+                <td>Exige <strong>doble capa simultánea</strong>: control infeccioso/hospitalario inmediato + protección térmica domiciliaria ante febrero–marzo 2027.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="sec-5">5. La ilusión del centro comercial con aire acondicionado</h2>
+        <p>Incluso para la carga que <strong>sí</strong> corresponde al calor —real, evitable y a semanas de repetirse en febrero–marzo de 2027—, la evidencia internacional obliga a corregir una idea intuitiva muy extendida: que habilitar centros comerciales o refugios con aire acondicionado (<em>cooling centers</em>) es la intervención principal.</p>
+
+        <div class="note-box">
+          <div class="nb-title">Por qué un mall con aire acondicionado no salva al 70 % que muere en casa</div>
+          <ul>
+            <li><strong>Desajuste con el grupo de máximo riesgo:</strong> el metaanálisis clásico de Bouchama y colaboradores demostró que los mayores predictores de muerte en olas de calor son estar <strong>postrado en cama (OR = 6,44)</strong>, <strong>no salir diariamente de casa (OR = 3,35)</strong>, incapacidad de autocuidado (<strong>OR = 2,97</strong>) y demencia o enfermedad psiquiátrica (<strong>OR = 3,61</strong>)<sup>(<a href="#ref-17">17</a>)</sup>. Un octogenario frágil no puede caminar ni subir a un transporte sofocante para llegar a un mall.</li>
+            <li><strong>Ceguera al calor nocturno:</strong> nuestro propio modelo demuestra que en Lima el golpe más agudo sobre 80+ en domicilio proviene de las <strong>noches tropicales (Tmin &gt; 20,7 °C, RR = 1,127)</strong>. Los centros comerciales cierran de noche y nadie pernocta en ellos.</li>
+            <li><strong>Subutilización y barreras de periferia:</strong> evaluaciones en Nueva York, Arizona y ciudades de EE. UU. muestran que cerca de la mitad de los adultos vulnerables permanece en casa durante alertas térmicas por barreras de transporte, baja autopercepción de riesgo y distancia peatonal<sup>(<a href="#ref-18">18</a>–<a href="#ref-20">20</a>)</sup>; en Lima y Costa Norte, además, los malls no están en las laderas con techos ligeros donde la temperatura interior supera a la exterior.</li>
+            <li><strong>Riesgo de amplificación en sindemia:</strong> si coexiste transmisión respiratoria, aglomerar adultos mayores en interiores cerrados con aire recirculado puede sustituir estrés térmico por contagio.</li>
+          </ul>
+        </div>
+
+        <p>Más aún, un hallazgo clínico reciente publicado en <em>JAMA</em> (2024) obliga a actualizar el consejo casero habitual: en adultos mayores de 65 a 85 años expuestos a calor interior extremo, <strong>los ventiladores eléctricos por sí solos no reducen significativamente la temperatura corporal central</strong> (debido a la menor capacidad sudorípara del envejecimiento)<sup>(<a href="#ref-21">21</a>)</sup>. En casa se requiere combinar flujo de aire con <strong>humedecimiento cutáneo activo</strong> (paños húmedos, pulverización, duchas frescas), hidratación por horario sin esperar sed y revisión médica de fármacos sensibles al calor (diuréticos, antihipertensivos, anticolinérgicos, psicofármacos)<sup>(<a href="#ref-22">22</a>)</sup>.</p>
+
+        <h2 id="sec-6">6. Aterrizar la RM N.° 150-2026-MINSA antes de febrero–marzo de 2027</h2>
+        <p>Los planes integrales calor–salud sí salvan vidas de forma demostrada: tras su plan nacional post-2003, Francia redujo el exceso de la ola de 2006 de 6 452 muertes predichas a 2 065 observadas (~4 400 vidas salvadas)<sup>(<a href="#ref-23">23</a>)</sup>, y el plan de Montreal evitó entre 2,5 y 4,9 muertes diarias con mayor beneficio en mayores de 65 años y barrios vulnerables<sup>(<a href="#ref-24">24</a>)</sup>. El Perú ya cuenta con un marco normativo reciente: el <strong>20 de febrero de 2026</strong> —exactamente cuatro días antes del récord de 34,5 °C en La Molina y siete días antes del pico letal del 27 de febrero— el MINSA aprobó la <strong>Resolución Ministerial N.° 150-2026-MINSA</strong> (<em>Lineamientos para la implementación de estrategias en salud ante las altas temperaturas</em>)<sup>(<a href="#ref-25">25</a>)</sup>. Sin embargo, su difusión pública sigue centrada en radiación solar diurna (10:00–16:00 h). Para evitar repetir la curva silenciosa en febrero–marzo de 2027, proponemos aterrizarla siguiendo las guías OMS/OMM<sup>(<a href="#ref-26">26</a>)</sup> en cuatro módulos operativos:</p>
+
+        <div class="pillars-box" id="propuesta">
+          <div class="ptitle">Plan Operativo Calor–Salud 2027 · Cuatro módulos sobre la RM N.° 150-2026-MINSA</div>
+          <ul>
+            <li><strong>1. Semáforo Biometeorológico calibrado con SINADEF (SENAMHI + CDC-Perú):</strong> umbrales por ciudad/DIRIS que combinen <strong>Tmax + Tmin nocturna + humedad</strong> calibrados contra exceso de mortalidad real (Alerta Naranja: ≥2 días/noches sobre P90 local; Alerta Roja: ola sostenida o pulso SINADEF 80+ domicilio sobre umbral).</li>
+            <li><strong>2. Alcance domiciliario activo sobre el padrón de frágiles (el núcleo del 70,6 %):</strong> cruzar padrones ya existentes —<strong>PADOMI (EsSalud), Pensión 65 (MIDIS), crónicos de establecimientos I-3/I-4 y CIAM municipales</strong>— para activar llamadas/visitas diarias de verificación en Alerta Naranja/Roja (el contacto social reduce la mortalidad por calor a menos de la mitad: OR = 0,40<sup>(<a href="#ref-17">17</a>)</sup>), revisión pre-verano de fármacos de riesgo térmico y guía práctica de enfriamiento con humedecimiento cutáneo.</li>
+            <li><strong>3. Refugios barriales rediseñados (rol complementario) y blindaje de hospitales del norte:</strong> habilitar puntos frescos de proximidad (CIAM, bibliotecas, parroquias, locales municipales) para población móvil y trabajadores —sin venderlos como cobertura para postrados—, priorizar la climatización de áreas geriátricas y emergencias en Costa Norte (donde 80+ EESS mostró la misma vulnerabilidad térmica que el domicilio) y difundir protocolos de triaje diferencial golpe de calor vs. dengue/sepsis.</li>
+            <li><strong>4. Protocolo sindémico dual («dos relojes»):</strong> acoplar cada alerta térmica de verano con respuesta inmediata (0–3 días) en domicilios de adultos mayores y refuerzo anticipado (2–6 semanas) de control vectorial y vigilancia centinela febril/IRAG, cambiando la comunicación de riesgo del cliché de «bloqueador solar» a mensajes directos para hijos y cuidadores bajo techo.</li>
+          </ul>
+        </div>
+
+        <div class="close-callout">
+          <p>El año 2026 nos dejó dos lecciones inseparables: <strong>el calor extremo ya mata en el Perú sin efecto cosecha —sobre todo de noche y en casa—</strong>, pero <strong>tampoco alcanza por sí solo para explicar el estallido de noviembre–diciembre</strong>. Si no cambiamos la unidad de intervención —del centro comercial diurno al dormitorio nocturno del adulto mayor— y no integramos la vigilancia térmica con la sindémica antes de febrero de 2027, el SINADEF volverá a contarnos en silencio exactamente la misma historia.</p>
+        </div>
+
+        <section class="refs-section" id="referencias">
+          <h2>Fuentes y referencias verificadas (26)</h2>
+          <ol class="ref-list">
+            <li id="ref-1">Gasparrini A, Guo Y, Hashizume M, Lavigne E, Zanobetti A, Schwartz J, et al. Mortality risk attributable to high and low ambient temperature: a multicountry observational study. <em>Lancet</em>. 2015;386(9991):369-375. DOI: <a href="https://doi.org/10.1016/S0140-6736(14)62114-0" target="_blank" rel="noopener">10.1016/S0140-6736(14)62114-0</a></li>
+            <li id="ref-2">Zhao Q, Guo Y, Ye T, Gasparrini A, Tong S, Overcenco A, et al. Global, regional, and national burden of mortality associated with non-optimal ambient temperatures from 2000 to 2019: a three-stage modelling study. <em>Lancet Planet Health</em>. 2021;5(7):e415-e425. DOI: <a href="https://doi.org/10.1016/S2542-5196(21)00081-4" target="_blank" rel="noopener">10.1016/S2542-5196(21)00081-4</a></li>
+            <li id="ref-3">Kephart JL, Sánchez BN, Moore J, Schinasi LH, Bakhtsiyarava M, Ju Y, et al. City-level impact of extreme temperatures and mortality in Latin America. <em>Nat Med</em>. 2022;28:1700-1705. DOI: <a href="https://doi.org/10.1038/s41591-022-01872-6" target="_blank" rel="noopener">10.1038/s41591-022-01872-6</a></li>
+            <li id="ref-4">Vicedo-Cabrera AM, Scovronick N, Sera F, Royé D, Schneider R, Tobias A, et al. The burden of heat-related mortality attributable to recent human-induced climate change. <em>Nat Clim Chang</em>. 2021;11(6):492-500. DOI: <a href="https://doi.org/10.1038/s41558-021-01058-x" target="_blank" rel="noopener">10.1038/s41558-021-01058-x</a></li>
+            <li id="ref-5">Fouillet A, Rey G, Laurent F, Pavillon G, Bellec S, Guihenneuc-Jouyaux C, et al. Excess mortality related to the August 2003 heat wave in France. <em>Int Arch Occup Environ Health</em>. 2006;80(1):16-24. DOI: <a href="https://doi.org/10.1007/s00420-006-0089-4" target="_blank" rel="noopener">10.1007/s00420-006-0089-4</a></li>
+            <li id="ref-6">Ballester J, Quijal-Zamorano M, Méndez Turrubiates RF, Pegenaute F, Herrmann FR, Robine JM, et al. Heat-related mortality in Europe during the summer of 2022. <em>Nat Med</em>. 2023;29:1857-1866. DOI: <a href="https://doi.org/10.1038/s41591-023-02419-z" target="_blank" rel="noopener">10.1038/s41591-023-02419-z</a></li>
+            <li id="ref-7">Ebi KL, Capon A, Berry P, Broderick C, de Dear R, Havenith G, et al. Hot weather and heat extremes: health risks. <em>Lancet</em>. 2021;398(10301):698-708. DOI: <a href="https://doi.org/10.1016/S0140-6736(21)01208-3" target="_blank" rel="noopener">10.1016/S0140-6736(21)01208-3</a></li>
+            <li id="ref-8">Bouchama A, Abuyassin B, Lehe C, Laitano O, Jay O, O'Connor FG, Leon LR. Classic and exertional heatstroke. <em>Nat Rev Dis Primers</em>. 2022;8:8. DOI: <a href="https://doi.org/10.1038/s41572-021-00334-6" target="_blank" rel="noopener">10.1038/s41572-021-00334-6</a></li>
+            <li id="ref-9">Liu J, Varghese BM, Hansen A, Zhang Y, Driscoll T, Morgan G, et al. Heat exposure and cardiovascular health outcomes: a systematic review and meta-analysis. <em>Lancet Planet Health</em>. 2022;6(6):e484-e495. DOI: <a href="https://doi.org/10.1016/S2542-5196(22)00117-6" target="_blank" rel="noopener">10.1016/S2542-5196(22)00117-6</a></li>
+            <li id="ref-10">Liu J, Varghese BM, Hansen A, Borg MA, Zhang Y, Driscoll T, et al. Hot weather as a risk factor for kidney disease outcomes: a systematic review and meta-analysis of epidemiological evidence. <em>Sci Total Environ</em>. 2021;801:149806. DOI: <a href="https://doi.org/10.1016/j.scitotenv.2021.149806" target="_blank" rel="noopener">10.1016/j.scitotenv.2021.149806</a></li>
+            <li id="ref-11">Vargas-Herrera J, Pardo Ruiz K, Saravia Martínez H, Rojas-Mezarina L. Implementación de la firma digital en certificados de defunción en el Perú, 2022-2024. <em>Rev Panam Salud Publica</em>. 2025;49:e45. DOI: <a href="https://doi.org/10.26633/RPSP.2025.45" target="_blank" rel="noopener">10.26633/RPSP.2025.45</a></li>
+            <li id="ref-12">Hajat S, Armstrong BG, Gouveia N, Wilkinson P. Mortality displacement of heat-related deaths: a comparison of Delhi, São Paulo, and London. <em>Epidemiology</em>. 2005;16(5):613-620. DOI: <a href="https://doi.org/10.1097/01.ede.0000164559.41092.2a" target="_blank" rel="noopener">10.1097/01.ede.0000164559.41092.2a</a></li>
+            <li id="ref-13">Murage P, Hajat S, Kovats RS. Effect of night-time temperatures on cause and age-specific mortality in London. <em>Environ Epidemiol</em>. 2017;1(2):e005. DOI: <a href="https://doi.org/10.1097/EE9.0000000000000005" target="_blank" rel="noopener">10.1097/EE9.0000000000000005</a></li>
+            <li id="ref-14">Royé D, Sera F, Tobías A, Lowe R, Gasparrini A, Pascal M, et al. Effects of hot nights on mortality in Southern Europe. <em>Epidemiology</em>. 2021;32(4):487-498. DOI: <a href="https://doi.org/10.1097/EDE.0000000000001359" target="_blank" rel="noopener">10.1097/EDE.0000000000001359</a></li>
+            <li id="ref-15">He C, Kim H, Hashizume M, Lee W, Honda Y, Kim SE, et al. The effects of night-time warming on mortality burden under future climate change scenarios: a modelling study. <em>Lancet Planet Health</em>. 2022;6(8):e648-e657. DOI: <a href="https://doi.org/10.1016/S2542-5196(22)00139-5" target="_blank" rel="noopener">10.1016/S2542-5196(22)00139-5</a></li>
+            <li id="ref-16">Steenland K, Vu B, Scovronick N. Effect modification by maximum temperature of the association between PM2.5 and short-term cardiorespiratory mortality and emergency room visits in Lima, Peru, 2010-2016. <em>J Expo Sci Environ Epidemiol</em>. 2022;32(3):439-446. DOI: <a href="https://doi.org/10.1038/s41370-021-00393-7" target="_blank" rel="noopener">10.1038/s41370-021-00393-7</a></li>
+            <li id="ref-17">Bouchama A, Dehbi M, Mohamed G, Matthies F, Shoukri M, Menne B. Prognostic factors in heat wave related deaths: a meta-analysis. <em>Arch Intern Med</em>. 2007;167(20):2170-2176. DOI: <a href="https://doi.org/10.1001/archinte.167.20.ira70009" target="_blank" rel="noopener">10.1001/archinte.167.20.ira70009</a></li>
+            <li id="ref-18">Lane K, Wheeler K, Charles-Guzman K, Ahmed M, Blum M, Gregory K, et al. Extreme heat awareness and protective behaviors in New York City. <em>J Urban Health</em>. 2014;91(3):403-414. DOI: <a href="https://doi.org/10.1007/s11524-013-9850-7" target="_blank" rel="noopener">10.1007/s11524-013-9850-7</a></li>
+            <li id="ref-19">Sampson NR, Gronlund CJ, Buxton MA, Catalano L, White-Newsome JL, Conlon KC, et al. Staying cool in a changing climate: reaching vulnerable populations during heat events. <em>Glob Environ Change</em>. 2013;23(2):475-484. DOI: <a href="https://doi.org/10.1016/j.gloenvcha.2012.12.011" target="_blank" rel="noopener">10.1016/j.gloenvcha.2012.12.011</a></li>
+            <li id="ref-20">Berisha V, Hondula D, Roach M, White JR, McKinney B, Bentz D, et al. Assessing adaptation strategies for extreme heat: a public health evaluation of cooling centers in Maricopa County, Arizona. <em>Weather Clim Soc</em>. 2017;9(1):71-80. DOI: <a href="https://doi.org/10.1175/WCAS-D-16-0033.1" target="_blank" rel="noopener">10.1175/WCAS-D-16-0033.1</a></li>
+            <li id="ref-21">O'Connor FK, Meade RD, Wagar KE, Harris-Mostert R, McCormick JJ, Kenny GP. Effect of electric fans on body core temperature in older adults exposed to extreme indoor heat. <em>JAMA</em>. 2024;332(20):1752-1754. DOI: <a href="https://doi.org/10.1001/jama.2024.19457" target="_blank" rel="noopener">10.1001/jama.2024.19457</a></li>
+            <li id="ref-22">Jay O, Capon A, Berry P, Broderick C, de Dear R, Havenith G, et al. Reducing the health effects of hot weather and heat extremes: from personal cooling strategies to green cities. <em>Lancet</em>. 2021;398(10301):709-724. DOI: <a href="https://doi.org/10.1016/S0140-6736(21)01209-5" target="_blank" rel="noopener">10.1016/S0140-6736(21)01209-5</a></li>
+            <li id="ref-23">Fouillet A, Rey G, Wagner V, Laaidi K, Empereur-Bissonnet P, Le Tertre A, et al. Has the impact of heat waves on mortality changed in France since the European heat wave of summer 2003? A study of the 2006 heat wave. <em>Int J Epidemiol</em>. 2008;37(2):309-317. DOI: <a href="https://doi.org/10.1093/ije/dyn053" target="_blank" rel="noopener">10.1093/ije/dyn053</a></li>
+            <li id="ref-24">Benmarhnia T, Bailey Z, Kaiser D, Auger N, King N, Kaufman JS. A difference-in-differences approach to assess the effect of a heat action plan on heat-related mortality, and differences in effectiveness according to sex, age, and socioeconomic status (Montreal, Quebec). <em>Environ Health Perspect</em>. 2016;124(11):1694-1699. DOI: <a href="https://doi.org/10.1289/EHP203" target="_blank" rel="noopener">10.1289/EHP203</a></li>
+            <li id="ref-25">Ministerio de Salud (Perú). Resolución Ministerial N.° 150-2026-MINSA: Lineamientos para la implementación de estrategias en salud ante las altas temperaturas del Ministerio de Salud, en un contexto de cambio climático [Internet]. Lima: Diario Oficial El Peruano; 20 de febrero de 2026.</li>
+            <li id="ref-26">World Meteorological Organization, World Health Organization. <em>Heatwaves and Health: Guidance on Warning-System Development</em> (WMO-No. 1142). Geneva: WMO/WHO; 2015. Disponible en: <a href="https://library.wmo.int/idurl/4/54600" target="_blank" rel="noopener">library.wmo.int/idurl/4/54600</a></li>
+          </ol>
+        </section>
+
+        <section class="decl-box" id="transparencia" aria-label="Transparencia y declaraciones">
+          <h3>Datos abiertos, reproducibilidad y declaración de vínculo</h3>
+          <p><strong>Autoría:</strong> Luis Cordero-Muñoz (<a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a>), impulsor independiente del <em>Observatorio de Mortalidad Perú</em>.</p>
+          <p><strong>Fuentes y modelos reproducibles:</strong> Microdatos SINADEF–REUNIS (corte 30 dic. 2026; evaluación contrafactual al 28 dic.), clima diario Open-Meteo ERA5 (La Molina, Lima Centro, Piura, Chiclayo, Trujillo; abr. 2024 – dic. 2026) y registros históricos SENAMHI. Repositorio: <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener">github.com/luchocordero001/sinadef-exceso-mortalidad-peru</a>.</p>
+          <p><strong>Transparencia y licencia:</strong> Acceso abierto bajo licencia CC BY 4.0. Se empleó apoyo de IA generativa para modelamiento reproducible de series temporales, revisión bibliográfica y edición; el autor verificó y asumió íntegramente el análisis y las conclusiones finales.</p>
+        </section>
+
+      </article>
+
+      <aside class="rail" aria-label="Herramientas del artículo">
+        <div class="rail-card is-pdf">
+          <div class="rail-title">Versión PDF del artículo</div>
+          <p class="rail-pdf-meta">Edición diagramada en A4 con Figuras 1 y 2 en alta resolución, tablas bioestadísticas y 26 referencias verificadas.</p>
+          <a href="../pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson btn-block" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03.pdf" style="margin-bottom:8px;">⬇ Descargar PDF</a>
+          <a href="../pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-outline btn-block btn-sm" target="_blank" rel="noopener">Abrir PDF en pestaña nueva ↗</a>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">En este artículo</div>
+          <ul class="rail-toc">
+            <li><a href="#sec-1">1. La pregunta del infectólogo</a></li>
+            <li><a href="#sec-2">2. Febrero vs. diciembre de 2026</a></li>
+            <li><a href="#figura-1">Figura 1 · Experimento natural 2026</a></li>
+            <li><a href="#sec-3">3. Prueba contrafactual DLNM</a></li>
+            <li><a href="#figura-2">Figura 2 · Curva DLNM y contrafactual</a></li>
+            <li><a href="#sec-4">4. Calor solo vs. sindemia</a></li>
+            <li><a href="#sec-5">5. La ilusión del mall con AC</a></li>
+            <li><a href="#sec-6">6. Plan Operativo Calor–Salud 2027</a></li>
+            <li><a href="#referencias">Referencias verificadas (26)</a></li>
+          </ul>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Hallazgos DLNM (Lima)</div>
+          <div class="kpi-mini">
+            <div class="km"><div class="v">23,0 %</div><div class="l">Exceso ND 26 explicado por calor</div></div>
+            <div class="km"><div class="v">77,0 %</div><div class="l">Brecha sin explicar por calor</div></div>
+            <div class="km"><div class="v">1,127</div><div class="l">RR noches &gt;20,7 °C en 80+ casa</div></div>
+            <div class="km"><div class="v">96,9 %</div><div class="l">En 20–59 años NO es calor</div></div>
+          </div>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Cómo citar esta nota</div>
+          <div class="cite-txt" id="cite-text">Cordero-Muñoz L. Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027. Apuntes de vigilancia (Observatorio de Mortalidad Perú). 2027;1(3):e03. Disponible en: https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/calor-extremo-y-sindemia-peru-2026/</div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-copy-cite-rail">📋 Copiar cita (Vancouver)</button>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Difundir artículo</div>
+          <div class="share-grid">
+            <a class="btn btn-ghost btn-sm" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+            <a class="btn btn-ghost btn-sm" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-ghost btn-sm" id="sh-x" target="_blank" rel="noopener">X / Twitter</a>
+            <a class="btn btn-ghost btn-sm" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm btn-block" id="btn-copy-link-rail" style="margin-top:8px;">🔗 Copiar enlace directo</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-ftr">
+    <div class="site-ftr-inner">
+      <span><strong>Apuntes de vigilancia</strong> · Observatorio de Mortalidad Perú · Vol. 1 (2026–2027) · CC BY 4.0</span>
+      <span><a href="../">Portada Apuntes</a> · <a href="../../">Monitor SINADEF</a> · <a href="../../../">Mapa Dengue</a></span>
+    </div>
+  </footer>
+
+  <div class="lb" id="fig-lightbox" role="dialog" aria-modal="true" aria-label="Figura ampliada">
+    <div class="lb-inner">
+      <div class="lb-bar">
+        <span id="lb-title">Figura ampliada</span>
+        <div style="display:flex;gap:8px;">
+          <a id="lb-dl" href="../img/figura3a-verano-calor-vs-dic2026.png" download class="lb-close" style="text-decoration:none;">⬇ PNG</a>
+          <button type="button" class="lb-close" id="lb-close-btn">Cerrar ✕</button>
+        </div>
+      </div>
+      <img id="lb-img" src="../img/figura3a-verano-calor-vs-dic2026.png" alt="Figura ampliada" />
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const pageUrl = "https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/calor-extremo-y-sindemia-peru-2026/";
+      const pageTitle = "Calor extremo y sindemia en el Perú (2026–2027)";
+      const citeText = document.getElementById("cite-text").textContent.trim();
+      function copyWithFeedback(btn, text, okLabel) {
+        const orig = btn.textContent;
+        const done = () => { btn.textContent = okLabel; setTimeout(() => { btn.textContent = orig; }, 2200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => done());
+      }
+      ["btn-copy-cite-top", "btn-copy-cite-rail"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", () => copyWithFeedback(b, citeText, "✓ Cita copiada")); });
+      ["btn-copy-link-top", "btn-copy-link-rail"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", () => copyWithFeedback(b, pageUrl, "✓ Enlace copiado")); });
+      const encU = encodeURIComponent(pageUrl), encT = encodeURIComponent(pageTitle + " — " + pageUrl);
+      document.getElementById("sh-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encU;
+      document.getElementById("sh-li").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encU;
+      document.getElementById("sh-x").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(pageTitle) + "&url=" + encU;
+      document.getElementById("sh-wa").href = "https://api.whatsapp.com/send?text=" + encT;
+
+      const figs = {
+        fig1: { src: "../img/figura3a-verano-calor-vs-dic2026.png", title: "Figura 1 · Ola de calor récord (feb–mar 2026) vs. Crisis de nov–dic 2026", dl: "Figura1_Ola_Calor_vs_Dic2026_SINADEF.png" },
+        fig2: { src: "../img/figura3b-dlnm-contrafactual-calor-2026.png", title: "Figura 2 · Modelo DLNM temperatura–mortalidad y contrafactual nov–dic 2026", dl: "Figura2_DLNM_Contrafactual_Calor_Peru_2026.png" },
+      };
+      const lb = document.getElementById("fig-lightbox");
+      const lbImg = document.getElementById("lb-img"), lbTitle = document.getElementById("lb-title"), lbDl = document.getElementById("lb-dl");
+      const openLb = key => {
+        const f = figs[key]; if (!f) return;
+        lbImg.src = f.src; lbTitle.textContent = f.title; lbDl.href = f.src; lbDl.setAttribute("download", f.dl);
+        lb.classList.add("is-open"); document.body.style.overflow = "hidden";
+      };
+      const closeLb = () => { lb.classList.remove("is-open"); document.body.style.overflow = ""; };
+      document.querySelectorAll("[data-zoom]").forEach(el => el.addEventListener("click", () => openLb(el.getAttribute("data-zoom"))));
+      document.getElementById("lb-close-btn").addEventListener("click", closeLb);
+      lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+    })();
+  </script>
+</body>
+</html>

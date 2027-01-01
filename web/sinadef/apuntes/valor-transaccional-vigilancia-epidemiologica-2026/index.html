@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas · Apuntes de vigilancia</title>
+  <meta name="description" content="De la notificación burocrática a la vigilancia colaborativa en tres capas en el Perú. Auditoría empírica de latencia, cobertura y códigos basura del SINADEF frente a la notificación clásica, con 28 referencias verificadas y arquitectura en tres capas." />
+  <link rel="canonical" href="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/valor-transaccional-vigilancia-epidemiologica-2026/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Apuntes de vigilancia" />
+  <meta property="og:title" content="El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas" />
+  <meta property="og:description" content="De la notificación burocrática a la vigilancia colaborativa en tres capas en el Perú." />
+  <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/valor-transaccional-vigilancia-epidemiologica-2026/" />
+  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/img/figura2-valor-transaccional-peru-2026.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="citation_title" content="El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas" />
+  <meta name="citation_author" content="Cordero-Muñoz, Luis" />
+  <meta name="citation_publication_date" content="2027/01/01" />
+  <meta name="citation_journal_title" content="Apuntes de vigilancia" />
+  <meta name="citation_volume" content="1" />
+  <meta name="citation_issue" content="2" />
+  <meta name="citation_pdf_url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/revista.css?v=20270101a" />
+</head>
+<body>
+  <div class="util-bar">
+    <div class="util-inner">
+      <span class="util-brand"><span class="oa-dot"></span>Observatorio de Mortalidad Perú · Acceso abierto (CC BY 4.0)</span>
+      <div class="util-links">
+        <a href="../">← Portada Apuntes</a>
+        <a href="../../">Monitor diario SINADEF</a>
+        <a href="../../../">Mapa de Dengue</a>
+        <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="mast-title-wrap">
+        <a href="../">
+          <div class="mast-kicker">Observatorio de Mortalidad Perú</div>
+          <div class="mast-wordmark">Apuntes de vigilancia</div>
+          <p class="mast-tagline">Análisis, editoriales y notas técnicas sobre vigilancia diaria del exceso de mortalidad en el Perú</p>
+        </a>
+      </div>
+      <div class="mast-meta">
+        <strong>Vol. 1 · N.° 2 · e02</strong>
+        <span>Publicado: 1 de enero de 2027</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="../../">Monitor SINADEF</a><span>/</span><a href="../">Apuntes de vigilancia</a><span>/</span>Análisis · e02
+    </div>
+
+    <header class="art-header">
+      <div class="cat-tag">
+        Análisis · Sistemas de Vigilancia
+        <span class="sep">|</span>
+        <span class="dt">Arquitectura de datos y registro civil</span>
+      </div>
+      <h1 class="art-h1">El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas</h1>
+      <p class="art-sub">De la notificación burocrática a la vigilancia colaborativa en tres capas en el Perú.</p>
+
+      <div class="art-meta-line">
+        <span><strong>Cita:</strong> Apuntes Vig 2027;1(2):e02</span>
+        <span><strong>Publicado:</strong> 1 ene. 2027</span>
+        <span><strong>Corte SINADEF:</strong> 31 dic. 2026</span>
+        <span><strong>Lectura:</strong> 9 min</span>
+        <span><strong>Licencia:</strong> CC BY 4.0</span>
+      </div>
+
+      <div class="art-author-box">
+        <strong>Luis Cordero-Muñoz</strong>, MD, MPH
+        <span class="affil">Médico cirujano, Magíster en Salud Pública · Impulsor independiente del Observatorio de Mortalidad Perú · <a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a></span>
+      </div>
+
+      <div class="action-row">
+        <a href="../pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" class="btn btn-crimson" download="El_Valor_Transaccional_del_Dato_Vigilancia_Peru_2026.pdf">⬇ Descargar PDF (A4 diagramado)</a>
+        <a href="../pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" class="btn btn-primary" target="_blank" rel="noopener">Abrir PDF</a>
+        <button type="button" class="btn btn-outline" id="btn-copy-cite-top">📋 Copiar cita</button>
+        <button type="button" class="btn btn-ghost" id="btn-copy-link-top">🔗 Copiar enlace</button>
+      </div>
+    </header>
+
+    <div class="art-grid">
+      <article class="prose">
+        
+        <section class="bmj-keybox" aria-label="Mensajes clave">
+          <div class="kb-title">Mensajes clave · Lo que aporta este análisis</div>
+          <ul>
+            <li><strong>El defecto es de incentivos, no de vocación:</strong> los sistemas pasivos de notificación (como NotiWeb/NOTI-SP o el NNDSS estadounidense) piden trabajo extra con fin estadístico a clínicos saturados; por ello fallan de modo crónico en completitud (9–99 %; media 49 % en EE. UU.) y oportunidad (12–40 días), y colapsan justo en los picos epidémicos.</li>
+            <li><strong>La paradoja del valor transaccional:</strong> un registro civil electrónico de defunciones (SINADEF) no se llena para hacer estadística sino porque tiene valor legal obligatorio (inhumación, cierre de identidad, herencia, seguros). En el Perú urbano, el <strong>93–96 %</strong> de actas ingresa en <strong>≤3 días</strong> (vs. &gt;16 días consolidados en DGE dengue en dic. 2026).</li>
+            <li><strong>Reconocer el límite biológico y las tres grietas del CRVS:</strong> como advierte la epidemiología clásica, la muerte llega al final de la cadena (trazador de realidad antes que alerta biológica primaria) y el registro civil padece brecha rural (<strong>P90 = 98 días en B3</strong>), fragilidad regulatoria (<strong>−24,5 % en 2023</strong> antes del DNIe) y baja especificidad diagnóstica cruda (<strong>65,0 %</strong> no informativa en Causa A).</li>
+            <li><strong>Invertir la arquitectura en tres capas:</strong> usar los flujos transaccionales públicos existentes (SINADEF, FUA-SIS, HIS/SIHCE, NetLab-INS) como columna vertebral agnóstica, sumar sensores ambientales y comunitarios rurales, y reservar el esfuerzo clínico-laboratorial para una red centinela esbelta con disparo etiológico en ≤72 horas.</li>
+          </ul>
+        </section>
+
+        <h2 id="sec-1">1. El diálogo necesario con la vieja guardia</h2>
+        <p>Al circular el primer apunte de esta serie sobre el exceso de mortalidad en el SINADEF, un epidemiólogo de larga trayectoria —de los que aprendieron el oficio en el terreno y conocen cada rincón de la notificación semanal— dejó un comentario preciso y provocador: <em>«Más que elementos para la alerta temprana, son elementos trazadores de cómo están ocurriendo las cosas»</em>. En una sola frase resumió la tensión intelectual que atraviesa a la salud pública desde hace medio siglo.</p>
+
+        <p>Desde la definición clásica de Alexander Langmuir<sup>(<a href="#ref-1">1</a>)</sup> y el marco de Thacker y Berkelman<sup>(<a href="#ref-2">2</a>)</sup> —vigilancia como «información para la acción»—, el comentario del colega es biológicamente irrebatible. En la historia natural de casi cualquier enfermedad, la secuencia va de la exposición y el contagio a la consulta clínica, la hospitalización y, solo al final, la defunción. Si un centro de salud detecta dos casos de sarampión o un conglomerado de cólera, esperar una señal en el registro de defunciones sería negligencia sanitaria. En ese 80 % de brotes ordinarios y focales, la vigilancia clínica, sindrómica y de laboratorio siempre debe ir por delante.</p>
+
+        <p>El problema surge cuando salimos del libro de texto y miramos qué ocurre realmente en el 20 % restante: las grandes crisis que definen la salud pública de un país —patógenos emergentes sin prueba diagnóstica, epidemias masivas que saturan los servicios o amenazas no infecciosas como el calor extremo—. Ahí, la pregunta incómoda no es por qué la mortalidad llega después del primer contagio, sino <strong>por qué los sistemas construidos expresamente para «alertar temprano» llegan casi siempre tarde, incompletos o mudos en el momento decisivo</strong>.</p>
+
+        <h2 id="sec-2">2. La anatomía de un fracaso anunciado</h2>
+        <p>La inoportunidad y el subregistro de la vigilancia pasiva clásica no son un defecto privativo del Perú ni un problema de «falta de compromiso» del personal de la Red Nacional de Epidemiología (RENACE). La literatura internacional demuestra que el fenómeno persiste incluso en países de altos ingresos con mandatos legales estrictos. En su revisión analítica de 33 estudios sobre 21 enfermedades en Estados Unidos, Doyle y colaboradores comprobaron que, pese a existir leyes estatales que obligan a notificar, la completitud oscilaba entre <strong>9 % y 99 %</strong>, con un promedio de apenas <strong>49 %</strong> para el conjunto de enfermedades notificables generales (y 79 % solo en VIH, ITS y tuberculosis)<sup>(<a href="#ref-3">3</a>)</sup>.</p>
+
+        <p>La oportunidad tampoco resiste la prueba empírica. Jajosky y Groseclose evaluaron el sistema nacional estadounidense (NNDSS) y encontraron medianas de retraso desde el inicio de síntomas que iban desde <strong>12 días para enfermedad meningocócica hasta 40 días para tos ferina</strong>; en patógenos con incubación breve (meningococo, <em>E. coli</em> O157:H7, salmonelosis, shigelosis), <strong>menos del 40 % de los casos se notificaba dentro de un período de incubación</strong><sup>(<a href="#ref-4">4</a>)</sup>. Su conclusión fue lapidaria: tales rezagos limitan severamente el uso de los datos de notificación pasiva para detectar brotes oportunamente. Una década después, Gibbons y colaboradores formalizaron la doble erosión de la pirámide de vigilancia: los sistemas pierden casos primero en la comunidad (<em>under-ascertainment</em>: quien no consulta ni accede a prueba) y luego en el establecimiento (<em>underreporting</em>: el profesional que no notifica), con multiplicadores tan inestables entre enfermedades, edades y momentos epidémicos que vuelven opaco el denominador<sup>(<a href="#ref-5">5</a>)</sup>.</p>
+
+        <p>A inicios de la década de 2000 se prometió que la <strong>vigilancia sindrómica</strong> —monitorear síntomas prediagnósticos en tiempo casi real— resolvería esa ceguera. Arthur Reingold formuló en 2003 la pregunta que el campo nunca respondió del todo: <em>«Si la vigilancia sindrómica es la respuesta, ¿cuál es la pregunta?»</em><sup>(<a href="#ref-6">6</a>)</sup>. Stoto y colaboradores documentaron que la fatiga por falsos positivos y el costo operativo superaban con frecuencia el beneficio de detección anticipada<sup>(<a href="#ref-7">7</a>)</sup>; el propio CDC advirtió que las definiciones sindrómicas no resuelven la baja especificidad ni sustituyen al clínico alerta<sup>(<a href="#ref-8">8</a>)</sup>; y May y colaboradores mostraron las barreras adicionales en países de ingresos medios y bajos<sup>(<a href="#ref-9">9</a>)</sup>. Incluso en una red electrónica madura como OSCOUR en Francia, Josseran y colaboradores hallaron que el <strong>37,5 % de los diagnósticos de urgencias llegaban vacíos o inespecíficos</strong><sup>(<a href="#ref-10">10</a>)</sup>.</p>
+
+        <p>Peor aún: la notificación pasiva sufre una <strong>paradoja de colapso en el peor momento</strong>. Durante el pico de una epidemia de dengue o de COVID-19 en el Perú, el médico de triaje febril debe elegir entre hidratar pacientes en un pasillo desbordado o llenar simultáneamente historia clínica, HIS, FUA-SIS, solicitud de laboratorio NetLab y ficha epidemiológica en NOTI-SP. Cuando la demanda se dispara, el formulario estadístico es racionalmente el primero en postergarse —justo la semana en que el decisor necesita saber si la curva acelera o desciende—.</p>
+
+        <h2 id="sec-3">3. La paradoja del valor transaccional</h2>
+        <p>¿Por qué fracasan de manera tan predecible los sistemas diseñados «para vigilar»? El marco PRISM de Aqil, Lippeveld y Hozumi sobre sistemas rutinarios de información en salud demostró que el rendimiento no depende solo del software o de la capacitación, sino de <strong>determinantes organizacionales y conductuales</strong><sup>(<a href="#ref-11">11</a>)</sup>. Un sistema concebido como obligación de reporte hacia arriba (<em>write-only</em>), sin valor inmediato para el médico ni para el paciente, opera permanentemente en contra de los incentivos del mundo real. Por eso la informática moderna de salud pública —como subrayan Mac Kenzie y colaboradores al fundamentar el <em>electronic case reporting</em> (eCR)— concluye que los datos confiables deben capturarse automáticamente como <strong>subproducto de una transacción operativa indispensable</strong>, nunca como una digitación paralela<sup>(<a href="#ref-12">12</a>)</sup>.</p>
+
+        <p>Ahí reside el poder diferencial de los sistemas de <strong>Registro Civil y Estadísticas Vitales (CRVS)</strong>. Como estableció la serie histórica de <em>The Lancet</em> liderada por Setel, AbouZahr y Phillips<sup>(<a href="#ref-13">13</a>–<a href="#ref-15">15</a>)</sup>, nadie certifica una defunción para alimentar una tabla epidemiológica: la familia y el médico tramitan el certificado porque posee <strong>valor legal-transaccional obligatorio</strong>. Sin él no hay licencia de inhumación o cremación, ni retiro legal del cuerpo, ni cierre de identidad en RENIEC, ni trámite sucesorio, pensión de sobrevivencia o cobro de seguro. Durante el siglo XX, esa fuerza legal coexistía con una lentitud burocrática extrema (formularios en papel que demoraban años en consolidarse). Cuando el Perú digitalizó la emisión médica en línea a través del SINADEF y la blindó con firma criptográfica del DNI electrónico (DNIe)<sup>(<a href="#ref-16">16</a>,<a href="#ref-17">17</a>)</sup>, ocurrió un cambio cualitativo: <strong>por primera vez se unieron cobertura impulsada por valor transaccional y latencia diaria</strong>.</p>
+
+        <p>La comparación justa —a <em>igual desenlace</em>, contrastando defunciones y reportes críticos en crisis reales— lo confirma en cinco continentes. En la ola de calor de agosto de 2003 en Francia, la vigilancia epidemiológica clásica no percibió la catástrofe mientras ocurría; fueron los registros funerarios y del registro civil (INSEE) los que destaparon <strong>15 000 muertes en exceso en veinte días</strong>, concentradas en domicilio y residencias, dando origen a la vigilancia diaria SurSaUD<sup>(<a href="#ref-10">10</a>,<a href="#ref-18">18</a>)</sup>. En Brasil durante 2020, Guedes y colaboradores demostraron que el portal transaccional de notarías del Registro Civil (<strong>RC-Arpen</strong>) actualizó los fallecimientos sistemáticamente más rápido que el sistema epidemiológico (<strong>SIVEP-Gripe</strong>) y que el sistema de mortalidad del Ministerio de Salud (<strong>SIM</strong>), consolidándose como mejor instrumento para monitoreo reciente<sup>(<a href="#ref-19">19</a>)</sup>. En Sudáfrica, el Registro Nacional de Población permitió a Dorrington y Bradshaw medir un exceso natural <strong>2,5 a 3 veces superior</strong> a las muertes oficiales confirmadas por COVID-19<sup>(<a href="#ref-20">20</a>)</sup>. En Europa y España, EuroMOMO y MoMo operan como barómetros continuos frente a pandemias y olas de calor<sup>(<a href="#ref-21">21</a>–<a href="#ref-23">23</a>)</sup>, y los consorcios globales de exceso de mortalidad confirmaron que las estadísticas vitales continuas son el único estándar comparable cuando cambia la política de testeo<sup>(<a href="#ref-24">24</a>,<a href="#ref-25">25</a>)</sup>.</p>
+
+        <figure class="fig-box" id="figura-1">
+          <div class="fig-box-top">
+            <span class="fig-box-label">Figura 1 · Auditoría empírica del valor transaccional en el Perú (SINADEF 2017–2026 vs. DGE Dengue)</span>
+            <div class="fig-box-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-zoom-fig">🔍 Ampliar figura</button>
+              <a href="../img/figura2-valor-transaccional-peru-2026.png" download="Figura1_Valor_Transaccional_SINADEF_Peru_2026.png" class="btn btn-ghost btn-sm">⬇ Descargar PNG</a>
+            </div>
+          </div>
+          <img src="../img/figura2-valor-transaccional-peru-2026.png" alt="Figura 1 · Velocidad transaccional SINADEF por tipología PCM vs DGE Dengue, quiebre DNIe 2023, códigos basura Causa A y arquitectura en 3 capas" class="fig-thumb" id="fig1-img" />
+          <figcaption class="fig-caption">
+            <strong>Figura 1.</strong> Evidencia empírica del paradigma transaccional y sus límites en el Perú. <strong>(A)</strong> Latencia real de ingreso en SINADEF por tipología urbano-rural PCM (cortes diarios incrementales REUNIS, 25–31 dic. 2026, n = 6 187 defunciones 2025–2026) contrastada con el corte DGE Dengue al 28 dic. 2026 (SE 50 truncada en −25,5 % nacional y −47,8 % a −52,3 % en el norte; consolidada recién en SE 49). <strong>(B)</strong> Cobertura mensual y porcentaje de emisión en línea del SINADEF (2017–2026), mostrando el quiebre regulatorio DNIe de 2023 (−24,5 %) y la recuperación post-DNIe desde mayo de 2024 hasta 99,9 % en diciembre de 2026. <strong>(C)</strong> Proporción de códigos no informativos en Causa A cruda (65,0 % sobre 348 666 actas de 2025–2026) y su reducción a 6,3 % al aplicar reglas OMS de causa básica (UCOD). <strong>(D)</strong> Propuesta de Vigilancia Colaborativa en tres capas sobre plataformas públicas existentes.
+          </figcaption>
+        </figure>
+
+        <h2 id="sec-4">4. Evidencia peruana: velocidad urbana, contraprueba centinela y límites reales</h2>
+        <p>Nuestra auditoría directa sobre los microdatos del SINADEF (corte REUNIS del 31 de diciembre de 2026) y el tablero público de dengue de la DGE (corte del 28 de diciembre) ilustra con nitidez tanto la potencia como las condiciones de borde del modelo transaccional (<a href="#figura-1">Figura 1</a>).</p>
+
+        <p>En <strong>oportunidad y completitud espacial</strong>, la brecha es contundente. En Lima y Callao (estrato PCM A0), el <strong>95,6 %</strong> de las defunciones ingresa al SINADEF en <strong>≤3 días</strong> (mediana 1 día; P90 = 2 días); en ciudades intermedias (A1–A3) el <strong>93,4 %</strong>; y a escala nacional el <strong>90,1 %</strong>, con 99,91 % de actas mapeadas a distrito INEI/PCM y apenas 1 día de rezago de publicación en REUNIS (aunque el portal <code>datosabiertos.gob.pe</code> arrastra 24 días de demora administrativa). En la misma semana de fines de diciembre de 2026, mientras el SINADEF ya mostraba la aceleración completa hasta la SE 52 (+67,2 % nacional; +89,5 % en Lima), el mapa de dengue de la DGE llegaba solo hasta la SE 50 con un truncamiento severo por rezago de notificación (una caída artificial de −25,5 % nacional, −47,8 % en Lambayeque y −52,3 % en La Libertad), dejando como última semana consolidada la SE 49 (&gt;16 días atrás) y apenas <strong>67,6 %</strong> de casos georreferenciados a domicilio (63,6 % en Lima y 31,0 % en el distrito de Chiclayo).</p>
+
+        <p>Sin embargo, ser justos con la epidemiología clásica exige incluir dos contrapruebas peruanas igualmente reales. Primero, <strong>cuando el sistema deja de exigir notificación pasiva exhaustiva a más de 8 000 establecimientos sin soporte y concentra recursos en una red acotada y financiada —como la vigilancia centinela de IRAG (CDC-Perú / INS-NetLab)—, la vigilancia tradicional sí cumple su misión</strong>: identifica qué virus circula, cuándo rota un serotipo y qué proporción exige UCI. Segundo, en el arranque focal de un brote (SE 41–44 de 2026), la notificación nominal de dengue en NotiWeb es irremplazable para orientar cercos y control larvario antes de que ocurran fallecimientos. Lo que falla no es la epidemiología de campo, sino la sobrecarga de formularios paralelos sin retorno operativo.</p>
+
+        <div class="table-scroll">
+          <table class="art-table">
+            <thead>
+              <tr>
+                <th>Atributo</th>
+                <th>Notificación pasiva clásica (NOTI-SP / NNDSS)</th>
+                <th>Sindrómica manual / consolidada (VEA)</th>
+                <th>Sindrómica electrónica (EHR / urgencias / eCR)</th>
+                <th class="is-red">Registro civil electrónico (CRVS / SINADEF)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Motor del registro</strong></td>
+                <td>Obligación estadística / normativa (trabajo extra)</td>
+                <td>Reporte periódico consolidado (trabajo extra)</td>
+                <td>Subproducto del acto clínico / facturación</td>
+                <td><strong>Valor legal-transaccional</strong> (entierro, DNI, herencia, seguro)</td>
+              </tr>
+              <tr>
+                <td><strong>Cobertura real</strong></td>
+                <td>Baja e inestable (9–99 %; media ~49 % en EE. UU.)</td>
+                <td>Parcial; pierde automedicados y feriados</td>
+                <td>Alta en red digital; excluye muertes en domicilio</td>
+                <td><strong>Muy alta en urbano (incluye casa)</strong>; menor en rural informal</td>
+              </tr>
+              <tr>
+                <td><strong>Oportunidad</strong></td>
+                <td>Lenta (12–40 días; truncada en pico)</td>
+                <td>Semanas; valles artificiales en feriados</td>
+                <td>24–48 h en red hospitalaria conectada</td>
+                <td><strong>Mediana 1 día en urbano</strong> (95,6 % ≤3 d en A0); lenta en B3</td>
+              </tr>
+              <tr>
+                <td><strong>Precisión etiológica</strong></td>
+                <td>Alta cuando hay acceso a laboratorio</td>
+                <td>Baja (ruido y falsos positivos)</td>
+                <td>Media-baja (37,5 % diagnósticos inespecíficos)</td>
+                <td><strong>Baja en crudo</strong> (65 % Causa A no informativa); exige todas las causas / UCOD</td>
+              </tr>
+              <tr>
+                <td><strong>Rol estratégico</strong></td>
+                <td>Cercos focales y seguimiento programático</td>
+                <td>Tendencias estacionales gruesas</td>
+                <td>Alerta temprana clínica en urgencias</td>
+                <td><strong>Trazador continuo + alerta temprana de severidad oculta</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="sec-5">5. Tres grietas reales del registro civil (para no caer en un nuevo dogma)</h2>
+        <p>Defender el valor transaccional del CRVS no equivale a idealizarlo. Nuestra propia auditoría descubre tres vulnerabilidades estructurales que deben asumirse como <strong>condiciones de borde</strong> y nunca esconderse bajo la alfombra:</p>
+
+        <p><strong>1. El gradiente rural de formalidad (paradoja de equidad).</strong> El valor transaccional del certificado de defunción es casi universal en ciudades con cementerios formales, bancos y notarías, pero se debilita en zonas rurales, altoandinas y amazónicas donde persisten entierros comunitarios informales<sup>(<a href="#ref-13">13</a>,<a href="#ref-16">16</a>)</sup>. En el SINADEF, mientras Lima y Callao exhiben un percentil 90 de rezago de apenas 2 días, los distritos rurales (B1–B3) escalan a <strong>80 días</strong> y los rurales dispersos (B3) a <strong>98 días</strong> (con solo 62,6 % ingresado en ≤3 días y un registro tardío anual <strong>13,4 veces mayor</strong> que en A0). En esos territorios, donde pueden iniciar brotes de fiebre amarilla, rabia o muerte materna, el CRVS jamás reemplaza a los agentes comunitarios ni a la vigilancia basada en comunidad.</p>
+
+        <p><strong>2. Fragilidad ante choques regulatorios y tecnológicos.</strong> Precisamente porque el registro depende de una cadena legal-digital, cualquier fricción en su autenticación altera el sensor de un día para otro. Tras detectarse certificados fraudulentos, la restricción de accesos sin firma digital provocó que las emisiones en línea se desplomaran de 93,5 % en setiembre de 2022 a 49,6 % en noviembre de 2022 y que las actas totales de 2023 cayeran <strong>−24,5 %</strong> (127 850 frente a 169 389 en 2025) hasta consolidarse el uso del DNIe en mayo de 2024<sup>(<a href="#ref-17">17</a>)</sup> (<a href="#figura-1">Figura 1B</a>). Sin auditoría continua de cobertura y líneas base calibradas al período post-DNIe, un quiebre administrativo puede confundirse con una falsa caída o generar falsas alertas en años posteriores.</p>
+
+        <p><strong>3. La tensión velocidad–calidad («códigos basura»).</strong> El mismo apuro transaccional que hace veloz al SINADEF —la familia requiere el acta para retirar el cuerpo— empuja a certificar causas inmediatas o inespecíficas, un problema documentado a escala mundial por Naghavi y colaboradores<sup>(<a href="#ref-26">26</a>)</sup>. En 348 666 actas peruanas de 2025–2026, la <strong>insuficiencia respiratoria (J96, 32,3 %)</strong>, los <strong>síntomas mal definidos (R00–R99, 14,5 %)</strong>, el <strong>paro cardíaco (I46, 2,0 %)</strong> y las <strong>actas sin código CIE-10 (16,3 %)</strong> suman <strong>65,0 % de registros no informativos en Causa A cruda</strong> (<a href="#figura-1">Figura 1C</a>). Aunque aplicar reglas automatizadas de causa básica de la OMS (UCOD sobre las cadenas A–F) reduce los códigos basura de 67,2 % a 6,3 % y recupera 3,9 veces más menciones de dengue, la ley de diseño es clara: <strong>la alerta de primer nivel del CRVS debe descansar en campos jurídicamente robustos (fecha de ocurrencia, edad, sexo, distrito y domicilio frente a establecimiento), nunca en causas finas aisladas</strong>.</p>
+
+        <div class="note-box">
+          <div class="nb-title">Cuatro reglas de higiene analítica para vigilar con CRVS</div>
+          <ul>
+            <li>Analizar siempre por <strong>fecha de ocurrencia</strong> (no de registro) con ajuste por rezago reciente (<em>nowcasting</em>) o etiquetado provisional en los últimos 7–14 días.</li>
+            <li>Usar <strong>líneas base auditadas</strong> (en el Perú, período consolidado post-DNIe desde mayo de 2024) y acompañar los conteos brutos con tasas ajustadas por edad en cohortes de rápido envejecimiento como 80+.</li>
+            <li>Operar la señal primaria sobre <strong>mortalidad por todas las causas y grandes síndromes</strong>, separando estrictamente la detección de exceso de la atribución etiológica.</li>
+            <li>Mantener <strong>cortes diarios inmutables y código abierto</strong> para detectar mutaciones, desapariciones de registros o intentos de opacidad institucional.</li>
+          </ul>
+        </div>
+
+        <h2 id="sec-6">6. Invertir la pirámide: Vigilancia Colaborativa en tres capas</h2>
+        <p>El debate entre «alerta temprana» y «trazador» se resuelve cuando distinguimos dos relojes: la <strong>alerta temprana biológica</strong> (detectar contagios antes de que alguien muera, terreno de centinelas, aguas residuales y clínica) y la <strong>alerta temprana operativa de severidad oculta</strong> (descubrir en días que un evento está matando fuera del radar del laboratorio, terreno del CRVS diario). La agenda global post-pandemia —sintetizada en el marco de <em>Vigilancia Colaborativa</em> de la OMS<sup>(<a href="#ref-27">27</a>)</sup> y el Foro de Inteligencia Pandémica de la OMS<sup>(<a href="#ref-28">28</a>)</sup>— propone justamente acoplar ambas lógicas en tres capas, ejecutables en el Perú mediante directivas ministeriales y convenios sobre plataformas que ya existen:</p>
+
+        <div class="pillars-box" id="propuesta">
+          <div class="ptitle">Agenda realista para MINSA · CDC-Perú · RENIEC · INS (sin requerir nuevas leyes)</div>
+          <ul>
+            <li><strong>1. Institucionalizar un «MoMo-Perú» automatizado sobre SINADEF (Capa 1 · CDC-Perú + OGTI + RENIEC):</strong> directiva sanitaria para operar un tablero semanal —y diario en emergencia— por fecha de ocurrencia, edad, DIRIS/región y lugar de fallecimiento, con <em>nowcasting</em> del rezago, auditoría automática de cobertura post-DNIe y apertura continua en REUNIS / Datos Abiertos.</li>
+            <li><strong>2. Captura única hacia NOTI-SP —«eCR a la peruana»— (Capa 1 · OGTI + CDC-Perú + SIS + INS):</strong> eliminar la doble y triple digitación interoperando transacciones públicas que ya nadie omite (<strong>FUA-SIS</strong> para reembolso, <strong>HIS/SIHCE</strong> de urgencias y hospitalización, y resultados positivos de <strong>NetLab-INS</strong>) para generar pre-notificaciones automáticas en NOTI-SP y liberar al personal de la RENACE para investigar brotes.</li>
+            <li><strong>3. Cerrar la brecha rural e integrar sensores sin sesgo de consulta (Capas 1 y 2 · MINSA + RENIEC + SENAMHI + INS):</strong> módulo SINADEF <em>offline</em> y autopsia verbal comunitaria en distritos rurales B3, convenio operativo para ingesta diaria de temperaturas máximas y mínimas de <strong>SENAMHI</strong>, y vigilancia de aguas residuales en cinco a seis ciudades nodo como alerta biológica previa a la hospitalización.</li>
+            <li><strong>4. Red centinela esbelta con protocolo de disparo en ≤72 horas (Capa 3 · CDC-Perú + INS + DIRIS/DIRESA):</strong> proteger presupuestalmente las unidades centinela de IRAG y febriles y establecer una regla vinculante: cuando Capa 1 (exceso SINADEF en 80+ o domicilio por dos semanas) o Capa 2 (ola de calor o señal ambiental) crucen el umbral, desplegar en ≤72 horas un equipo de muestreo etiológico focalizado y auditoría express de historias y actas.</li>
+          </ul>
+        </div>
+
+        <div class="close-callout">
+          <p>El epidemiólogo de la vieja guardia tenía razón en recordar que la muerte traza el desenlace final de la cadena biológica. Lo que cambia la ecuación es reconocer por qué nuestros sistemas diseñados para avisar antes fallan una y otra vez: <strong>nadie sostiene una red de alerta en tiempo real pidiendo favores estadísticos a médicos exhaustos</strong>. Construir sobre el valor transaccional del registro civil —y acoplarlo a una red centinela esbelta que ponga nombre al patógeno— no reemplaza a la epidemiología clásica: le devuelve los ojos para dejar de volar a ciegas.</p>
+        </div>
+
+        <section class="refs-section" id="referencias">
+          <h2>Fuentes y referencias verificadas (28)</h2>
+          <ol class="ref-list">
+            <li id="ref-1">Langmuir AD. The surveillance of communicable diseases of national importance. <em>N Engl J Med</em>. 1963;268(4):182-192. DOI: <a href="https://doi.org/10.1056/NEJM196301242680405" target="_blank" rel="noopener">10.1056/NEJM196301242680405</a></li>
+            <li id="ref-2">Thacker SB, Berkelman RL. Public health surveillance in the United States. <em>Epidemiol Rev</em>. 1988;10:164-190. DOI: <a href="https://doi.org/10.1093/oxfordjournals.epirev.a036021" target="_blank" rel="noopener">10.1093/oxfordjournals.epirev.a036021</a></li>
+            <li id="ref-3">Doyle TJ, Glynn MK, Groseclose SL. Completeness of notifiable infectious disease reporting in the United States: an analytical literature review. <em>Am J Epidemiol</em>. 2002;155(9):866-874. DOI: <a href="https://doi.org/10.1093/aje/155.9.866" target="_blank" rel="noopener">10.1093/aje/155.9.866</a></li>
+            <li id="ref-4">Jajosky RA, Groseclose SL. Evaluation of reporting timeliness of public health surveillance systems for infectious diseases. <em>BMC Public Health</em>. 2004;4:29. DOI: <a href="https://doi.org/10.1186/1471-2458-4-29" target="_blank" rel="noopener">10.1186/1471-2458-4-29</a></li>
+            <li id="ref-5">Gibbons CL, Mangen MJJ, Plass D, Havelaar AH, Brooke RJ, Kramarz P, et al. Measuring underreporting and under-ascertainment in infectious disease datasets: a comparison of methods. <em>BMC Public Health</em>. 2014;14:147. DOI: <a href="https://doi.org/10.1186/1471-2458-14-147" target="_blank" rel="noopener">10.1186/1471-2458-14-147</a></li>
+            <li id="ref-6">Reingold A. If syndromic surveillance is the answer, what is the question? <em>Biosecur Bioterror</em>. 2003;1(2):77-81. DOI: <a href="https://doi.org/10.1089/153871303766275745" target="_blank" rel="noopener">10.1089/153871303766275745</a></li>
+            <li id="ref-7">Stoto MA, Schonlau M, Mariano LT. Syndromic surveillance: is it worth the effort? <em>CHANCE</em>. 2004;17(1):19-24. DOI: <a href="https://doi.org/10.1080/09332480.2004.10554882" target="_blank" rel="noopener">10.1080/09332480.2004.10554882</a></li>
+            <li id="ref-8">Henning KJ. What is syndromic surveillance? <em>MMWR Suppl</em>. 2004;53:5-11. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/15714620/" target="_blank" rel="noopener">15714620</a></li>
+            <li id="ref-9">May L, Chretien JP, Pavlin JA. Beyond traditional surveillance: applying syndromic surveillance to developing settings—opportunities and challenges. <em>BMC Public Health</em>. 2009;9:242. DOI: <a href="https://doi.org/10.1186/1471-2458-9-242" target="_blank" rel="noopener">10.1186/1471-2458-9-242</a></li>
+            <li id="ref-10">Josseran L, Fouillet A, Caillère N, Brun-Ney D, Ilef D, Brucker G, et al. Assessment of a syndromic surveillance system based on morbidity data: results from the Oscour network during a heat wave. <em>PLoS One</em>. 2010;5(8):e11984. DOI: <a href="https://doi.org/10.1371/journal.pone.0011984" target="_blank" rel="noopener">10.1371/journal.pone.0011984</a></li>
+            <li id="ref-11">Aqil A, Lippeveld T, Hozumi D. PRISM framework: a paradigm shift for designing, strengthening and evaluating routine health information systems. <em>Health Policy Plan</em>. 2009;24(3):217-228. DOI: <a href="https://doi.org/10.1093/heapol/czp010" target="_blank" rel="noopener">10.1093/heapol/czp010</a></li>
+            <li id="ref-12">Mac Kenzie WR, Davidson AJ, Wiesenthal A, Engel JP, Turner K, Conn L, et al. The promise of electronic case reporting. <em>Public Health Rep</em>. 2016;131(6):742-746. DOI: <a href="https://doi.org/10.1177/0033354916670871" target="_blank" rel="noopener">10.1177/0033354916670871</a></li>
+            <li id="ref-13">Setel PW, Macfarlane SB, Szreter S, Mikkelsen L, Jha P, Stout S, AbouZahr C. A scandal of invisibility: making everyone count by counting everyone. <em>Lancet</em>. 2007;370(9598):1569-1577. DOI: <a href="https://doi.org/10.1016/S0140-6736(07)61307-5" target="_blank" rel="noopener">10.1016/S0140-6736(07)61307-5</a></li>
+            <li id="ref-14">AbouZahr C, de Savigny D, Mikkelsen L, Setel PW, Lozano R, Nichols E, et al. Civil registration and vital statistics: progress in the data revolution for counting and accountability. <em>Lancet</em>. 2015;386(10001):1373-1385. DOI: <a href="https://doi.org/10.1016/S0140-6736(15)60173-8" target="_blank" rel="noopener">10.1016/S0140-6736(15)60173-8</a></li>
+            <li id="ref-15">Phillips DE, AbouZahr C, Lopez AD, Mikkelsen L, de Savigny D, Lozano R, et al. Are well functioning civil registration and vital statistics systems associated with better health outcomes? <em>Lancet</em>. 2015;386(10001):1386-1394. DOI: <a href="https://doi.org/10.1016/S0140-6736(15)60172-6" target="_blank" rel="noopener">10.1016/S0140-6736(15)60172-6</a></li>
+            <li id="ref-16">Vargas-Herrera J, Pardo Ruiz K, Garro Nuñez G, Miki Ohno J, Pérez-Lu JE, Valdez Huarcaya W, et al. Resultados preliminares del fortalecimiento del sistema informático nacional de defunciones. <em>Rev Peru Med Exp Salud Publica</em>. 2018;35(3):505-514. DOI: <a href="https://doi.org/10.17843/rpmesp.2018.353.3913" target="_blank" rel="noopener">10.17843/rpmesp.2018.353.3913</a></li>
+            <li id="ref-17">Vargas-Herrera J, Pardo Ruiz K, Saravia Martínez H, Rojas-Mezarina L. Implementación de la firma digital en certificados de defunción en el Perú, 2022-2024. <em>Rev Panam Salud Publica</em>. 2025;49:e45. DOI: <a href="https://doi.org/10.26633/RPSP.2025.45" target="_blank" rel="noopener">10.26633/RPSP.2025.45</a></li>
+            <li id="ref-18">Fouillet A, Rey G, Laurent F, Pavillon G, Bellec S, Guihenneuc-Jouyaux C, et al. Excess mortality related to the August 2003 heat wave in France. <em>Int Arch Occup Environ Health</em>. 2006;80(1):16-24. DOI: <a href="https://doi.org/10.1007/s00420-006-0089-4" target="_blank" rel="noopener">10.1007/s00420-006-0089-4</a></li>
+            <li id="ref-19">Guedes R, Dutra GJ, Machado C, Palma MA. Avaliação dos dados de mortes por COVID-19 nas bases dos cartórios do RC-Arpen, SIVEP-Gripe e SIM no Brasil em 2020. <em>Cad Saude Publica</em>. 2023;39(3):e00077222. DOI: <a href="https://doi.org/10.1590/0102-311XPT077222" target="_blank" rel="noopener">10.1590/0102-311XPT077222</a></li>
+            <li id="ref-20">Dorrington RE, Moultrie TA, Laubscher R, Groenewald PJ, Bradshaw D. Rapid mortality surveillance using a national population register to monitor excess deaths during SARS-CoV-2 pandemic in South Africa. <em>Genus</em>. 2021;77(1):19. DOI: <a href="https://doi.org/10.1186/s41118-021-00134-6" target="_blank" rel="noopener">10.1186/s41118-021-00134-6</a></li>
+            <li id="ref-21">Vestergaard LS, Nielsen J, Richter L, Schmid D, Bustos N, Braeye T, et al. Excess all-cause mortality during the COVID-19 pandemic in Europe—preliminary pooled estimates from the EuroMOMO network, March to April 2020. <em>Euro Surveill</em>. 2020;25(26):2001214. DOI: <a href="https://doi.org/10.2807/1560-7917.ES.2020.25.26.2001214" target="_blank" rel="noopener">10.2807/1560-7917.ES.2020.25.26.2001214</a></li>
+            <li id="ref-22">León-Gómez I, Mazagatos C, Delgado-Sanz C, Frías L, Vega-Piris L, Rojas-Benedicto A, et al. The impact of COVID-19 on mortality in Spain: Monitoring Excess Mortality (MoMo) and the surveillance of confirmed COVID-19 deaths. <em>Viruses</em>. 2021;13(12):2423. DOI: <a href="https://doi.org/10.3390/v13122423" target="_blank" rel="noopener">10.3390/v13122423</a></li>
+            <li id="ref-23">Barba-Sánchez R, León-Gómez I, Pérez-Marín L, García-García D, Gómez-Barroso D. Excess mortality attributable to high temperatures during the summers of 2021 to 2024 in Spain: description of the MoMo system. <em>BMC Public Health</em>. 2026;26(1). DOI: <a href="https://doi.org/10.1186/s12889-026-26354-z" target="_blank" rel="noopener">10.1186/s12889-026-26354-z</a></li>
+            <li id="ref-24">Karlinsky A, Kobak D. Tracking excess mortality across countries during the COVID-19 pandemic with the World Mortality Dataset. <em>eLife</em>. 2021;10:e69336. DOI: <a href="https://doi.org/10.7554/eLife.69336" target="_blank" rel="noopener">10.7554/eLife.69336</a></li>
+            <li id="ref-25">Msemburi W, Karlinsky A, Knutson V, Aleshin-Guendel S, Chatterji S, Wakefield J. The WHO estimates of excess mortality associated with the COVID-19 pandemic. <em>Nature</em>. 2023;613(7942):130-137. DOI: <a href="https://doi.org/10.1038/s41586-022-05522-2" target="_blank" rel="noopener">10.1038/s41586-022-05522-2</a></li>
+            <li id="ref-26">Naghavi M, Makela S, Foreman K, O'Brien J, Pourmalek F, Lozano R. Algorithms for enhancing public health utility of national causes-of-death data. <em>Popul Health Metr</em>. 2010;8:9. DOI: <a href="https://doi.org/10.1186/1478-7954-8-9" target="_blank" rel="noopener">10.1186/1478-7954-8-9</a></li>
+            <li id="ref-27">World Health Organization. <em>Defining collaborative surveillance: a core concept for strengthening the global architecture for health emergency preparedness, response, and resilience (HEPR)</em>. Geneva: WHO; 2023. Disponible en: <a href="https://www.who.int/publications/i/item/9789240074064" target="_blank" rel="noopener">who.int/publications/i/item/9789240074064</a></li>
+            <li id="ref-28">Tornimbene B, Leiva Rioja ZB, Barral-Netto M, Castillo-Salgado C, Djordjevic I, Kraemer M, et al. Data integration and synthesis for pandemic and epidemic intelligence. <em>BMC Proc</em>. 2025;19(Suppl 4):12. DOI: <a href="https://doi.org/10.1186/s12919-025-00321-9" target="_blank" rel="noopener">10.1186/s12919-025-00321-9</a></li>
+          </ol>
+        </section>
+
+        <section class="decl-box" id="transparencia" aria-label="Transparencia y declaraciones">
+          <h3>Datos abiertos, reproducibilidad y declaración de vínculo</h3>
+          <p><strong>Autoría:</strong> Luis Cordero-Muñoz (<a href="mailto:luchocordero@gmail.com">luchocordero@gmail.com</a>), impulsor independiente del <em>Observatorio de Mortalidad Perú</em>.</p>
+          <p><strong>Fuentes y código reproducible:</strong> Microdatos SINADEF–REUNIS (corte 31 dic. 2026), tipología distrital PCM (RVM N.° 001-2025-PCM/DVGT) y DGE–MINSA Dengue (corte 28 dic. 2026). Repositorio: <a href="https://github.com/luchocordero001/sinadef-exceso-mortalidad-peru" target="_blank" rel="noopener">github.com/luchocordero001/sinadef-exceso-mortalidad-peru</a>.</p>
+          <p><strong>Transparencia y licencia:</strong> Acceso abierto bajo licencia CC BY 4.0. Se empleó apoyo de IA generativa para revisión bibliográfica estructurada, auditoría reproducible de microdatos y edición; el autor verificó y asumió íntegramente el análisis y las conclusiones finales.</p>
+        </section>
+
+      </article>
+
+      <aside class="rail" aria-label="Herramientas del artículo">
+        <div class="rail-card is-pdf">
+          <div class="rail-title">Versión PDF del artículo</div>
+          <p class="rail-pdf-meta">Edición diagramada en A4 con Figura 1 en alta resolución, tabla comparada y las 28 referencias verificadas.</p>
+          <a href="../pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" class="btn btn-crimson btn-block" download="El_Valor_Transaccional_del_Dato_Vigilancia_Peru_2026.pdf" style="margin-bottom:8px;">⬇ Descargar PDF</a>
+          <a href="../pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" class="btn btn-outline btn-block btn-sm" target="_blank" rel="noopener">Abrir PDF en pestaña nueva ↗</a>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">En este artículo</div>
+          <ul class="rail-toc">
+            <li><a href="#sec-1">1. Diálogo con la vieja guardia</a></li>
+            <li><a href="#sec-2">2. Anatomía de un fracaso anunciado</a></li>
+            <li><a href="#sec-3">3. La paradoja del valor transaccional</a></li>
+            <li><a href="#figura-1">Figura 1 · Auditoría SINADEF vs. DGE</a></li>
+            <li><a href="#sec-4">4. Evidencia peruana y contrapruebas</a></li>
+            <li><a href="#sec-5">5. Tres grietas reales del CRVS</a></li>
+            <li><a href="#sec-6">6. Vigilancia Colaborativa en 3 capas</a></li>
+            <li><a href="#referencias">Referencias verificadas (28)</a></li>
+          </ul>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Cifras clave (Perú)</div>
+          <div class="kpi-mini">
+            <div class="km"><div class="v">95,6 %</div><div class="l">En Lima/Callao registrado en ≤3 d</div></div>
+            <div class="km"><div class="v">98 d</div><div class="l">P90 rezago en rural disperso (B3)</div></div>
+            <div class="km"><div class="v">65,0 %</div><div class="l">Causa A cruda no informativa</div></div>
+            <div class="km"><div class="v">28</div><div class="l">Referencias peer-reviewed con DOI</div></div>
+          </div>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Cómo citar esta nota</div>
+          <div class="cite-txt" id="cite-text">Cordero-Muñoz L. El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas. Apuntes de vigilancia (Observatorio de Mortalidad Perú). 2027;1(2):e02. Disponible en: https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/valor-transaccional-vigilancia-epidemiologica-2026/</div>
+          <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-copy-cite-rail">📋 Copiar cita (Vancouver)</button>
+        </div>
+
+        <div class="rail-card">
+          <div class="rail-title">Difundir artículo</div>
+          <div class="share-grid">
+            <a class="btn btn-ghost btn-sm" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+            <a class="btn btn-ghost btn-sm" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn btn-ghost btn-sm" id="sh-x" target="_blank" rel="noopener">X / Twitter</a>
+            <a class="btn btn-ghost btn-sm" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm btn-block" id="btn-copy-link-rail" style="margin-top:8px;">🔗 Copiar enlace directo</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-ftr">
+    <div class="site-ftr-inner">
+      <span><strong>Apuntes de vigilancia</strong> · Observatorio de Mortalidad Perú · Vol. 1 (2026–2027) · CC BY 4.0</span>
+      <span><a href="../">Portada Apuntes</a> · <a href="../../">Monitor SINADEF</a> · <a href="../../../">Mapa Dengue</a></span>
+    </div>
+  </footer>
+
+  <div class="lb" id="fig-lightbox" role="dialog" aria-modal="true" aria-label="Figura 1 ampliada">
+    <div class="lb-inner">
+      <div class="lb-bar">
+        <span>Figura 1 · Valor transaccional, gradiente territorial y arquitectura en 3 capas (SINADEF vs. DGE Perú)</span>
+        <div style="display:flex;gap:8px;">
+          <a href="../img/figura2-valor-transaccional-peru-2026.png" download="Figura1_Valor_Transaccional_SINADEF_Peru_2026.png" class="lb-close" style="text-decoration:none;">⬇ PNG</a>
+          <button type="button" class="lb-close" id="lb-close-btn">Cerrar ✕</button>
+        </div>
+      </div>
+      <img src="../img/figura2-valor-transaccional-peru-2026.png" alt="Figura 1 ampliada" />
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const pageUrl = "https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/valor-transaccional-vigilancia-epidemiologica-2026/";
+      const pageTitle = "El valor transaccional del dato en vigilancia epidemiológica";
+      const citeText = document.getElementById("cite-text").textContent.trim();
+      function copyWithFeedback(btn, text, okLabel) {
+        const orig = btn.textContent;
+        const done = () => { btn.textContent = okLabel; setTimeout(() => { btn.textContent = orig; }, 2200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => done());
+      }
+      ["btn-copy-cite-top", "btn-copy-cite-rail"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", () => copyWithFeedback(b, citeText, "✓ Cita copiada")); });
+      ["btn-copy-link-top", "btn-copy-link-rail"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", () => copyWithFeedback(b, pageUrl, "✓ Enlace copiado")); });
+      const encU = encodeURIComponent(pageUrl), encT = encodeURIComponent(pageTitle + " — " + pageUrl);
+      document.getElementById("sh-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encU;
+      document.getElementById("sh-li").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encU;
+      document.getElementById("sh-x").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(pageTitle) + "&url=" + encU;
+      document.getElementById("sh-wa").href = "https://api.whatsapp.com/send?text=" + encT;
+      const lb = document.getElementById("fig-lightbox");
+      const openLb = () => { lb.classList.add("is-open"); document.body.style.overflow = "hidden"; };
+      const closeLb = () => { lb.classList.remove("is-open"); document.body.style.overflow = ""; };
+      document.getElementById("btn-zoom-fig").addEventListener("click", openLb);
+      document.getElementById("fig1-img").addEventListener("click", openLb);
+      document.getElementById("lb-close-btn").addEventListener("click", closeLb);
+      lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
+    })();
+  </script>
+</body>
+</html>

@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Apuntes de vigilancia · Observatorio de Mortalidad Perú</title>
-  <meta name="description" content="Publicación de análisis, editoriales y notas técnicas de acceso abierto del Observatorio de Mortalidad Perú sobre vigilancia diaria del exceso de mortalidad en el SINADEF." />
+  <meta name="description" content="Publicación de análisis, editoriales y notas técnicas de acceso abierto del Observatorio de Mortalidad Perú sobre vigilancia diaria del exceso de mortalidad, valor transaccional del CRVS y estrés térmico en el SINADEF." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Apuntes de vigilancia · Observatorio de Mortalidad Perú" />
-  <meta property="og:description" content="Vol. 1, N.° 1 · Los muertos ya avisaron dos veces. ¿Aprendimos a escuchar? — La vigilancia diaria del exceso de mortalidad como sistema de alerta temprana en el Perú." />
+  <meta property="og:description" content="Vol. 1 (e01–e03) · Vigilancia diaria del exceso de mortalidad, valor transaccional del dato (CRVS vs. notificación clásica) y calor extremo vs. sindemia en el Perú." />
   <meta property="og:url" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/" />
-  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/img/og-los-muertos-ya-avisaron-2026.png" />
+  <meta property="og:image" content="https://dengue-peru-heatmap-2026.pages.dev/sinadef/apuntes/img/figura3b-dlnm-contrafactual-calor-2026.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/revista.css?v=20261231b" />
+  <link rel="stylesheet" href="css/revista.css?v=20270101a" />
 </head>
 <body>
   <div class="util-bar">
@@ -38,8 +38,8 @@
         </a>
       </div>
       <div class="mast-meta">
-        <strong>Volumen 1 · Número 1</strong>
-        <span>Lima, diciembre de 2026</span><br/>
+        <strong>Volumen 1 · N.° 1–3 (e01–e03)</strong>
+        <span>Lima, dic. 2026 – ene. 2027</span><br/>
         <span>Datos abiertos · Código reproducible</span>
       </div>
     </div>
@@ -48,73 +48,105 @@
   <nav class="subnav" aria-label="Secciones de la revista">
     <div class="subnav-inner">
       <div class="subnav-tabs">
-        <a href="./" class="is-active">Portada · N.° 1 (2026)</a>
-        <a href="los-muertos-ya-avisaron-dos-veces-2026/">Nota principal</a>
-        <a href="pdf/los-muertos-ya-avisaron-dos-veces-2026.pdf" target="_blank" rel="noopener">Descargar PDF ↓</a>
+        <a href="./" class="is-active">Portada · Vol. 1 (3 apuntes)</a>
+        <a href="calor-extremo-y-sindemia-peru-2026/">e03 · Calor extremo</a>
+        <a href="valor-transaccional-vigilancia-epidemiologica-2026/">e02 · Valor transaccional</a>
+        <a href="los-muertos-ya-avisaron-dos-veces-2026/">e01 · Alerta temprana</a>
         <a href="../">Monitor en vivo ↗</a>
       </div>
-      <span class="subnav-oa">Calendario epidemiológico CDC (dom–sáb) · SINADEF / DGE</span>
+      <span class="subnav-oa">Base calibrada post-DNIe · SINADEF / DGE / ERA5</span>
     </div>
   </nav>
 
   <main class="container">
-    <section class="issue-lead" aria-label="Artículo principal">
+    <!-- FEATURED NEWEST ISSUE (e03) -->
+    <section class="issue-lead" aria-label="Artículo destacado">
       <div>
+        <div class="cat-tag">
+          Análisis · Clima, Salud y Sindemia
+          <span class="sep">|</span>
+          <span class="dt">1 de enero de 2027 · e03 · Nuevo</span>
+        </div>
+        <h2 class="lead-h1">
+          <a href="calor-extremo-y-sindemia-peru-2026/">Dos excesos, dos relojes: cuánto mata el calor extremo en el Perú, por qué no basta para explicar diciembre de 2026 y qué hacer antes de febrero de 2027</a>
+        </h2>
+        <p class="lead-sub">Análisis bioestadístico con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial sindémico y plan operativo sobre la RM N.° 150-2026-MINSA.</p>
+        <div class="byline-row">
+          <strong>Luis Cordero-Muñoz</strong> · Médico cirujano, Magíster en Salud Pública · Observatorio de Mortalidad Perú
+        </div>
+        <p class="lead-excerpt">
+          Entrenando modelos Quasi-Poisson DLNM sin fuga en 914 días post-DNIe, demostramos que el calor extremo mata en Lima sin efecto cosecha a 21 días (noches tropicales &gt;20,7 °C: RR = 1,127 en 80+ domicilio) y aporta un piso real del <strong>23 %</strong> en nov–dic 2026, pero deja <strong>77–82 % sin explicar</strong> (97 % en adultos 20–59 años). Explicamos por qué un centro comercial con aire acondicionado no salva al 70 % que muere en casa y proponemos cuatro módulos operativos antes del verano 2027.
+        </p>
+        <div class="action-row">
+          <a href="calor-extremo-y-sindemia-peru-2026/" class="btn btn-primary">Leer artículo completo →</a>
+          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03.pdf">⬇ Descargar PDF (A4)</a>
+          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-outline" target="_blank" rel="noopener">Abrir PDF</a>
+        </div>
+      </div>
+
+      <aside class="lead-fig-card">
+        <a href="calor-extremo-y-sindemia-peru-2026/#figura-2" title="Ver Figura 2 en el artículo">
+          <img src="img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 · Modelo DLNM temperatura-mortalidad y prueba contrafactual noviembre-diciembre 2026" loading="eager" />
+        </a>
+        <p class="lead-fig-cap">
+          <strong>Figura 2 (e03).</strong> Observado 2026 frente al contrafactual «solo calor» (Tmax &gt; 27,1 °C), curva dosis–respuesta DLNM y descomposición por edad y domicilio en Lima y Costa Norte.
+        </p>
+      </aside>
+    </section>
+
+    <!-- SERIES ARCHIVE: e02 & e01 -->
+    <div class="issue-section-hd">
+      <h2>Más en Volumen 1 · Apuntes de vigilancia</h2>
+      <span>e01 y e02 · Acceso abierto con PDF y figuras descargables</span>
+    </div>
+
+    <section class="archive-grid" aria-label="Artículos anteriores del Volumen 1">
+      <article class="archive-card is-crimson">
+        <div class="cat-tag">
+          Análisis · Sistemas de Vigilancia
+          <span class="sep">|</span>
+          <span class="dt">1 de enero de 2027 · e02</span>
+        </div>
+        <h3><a href="valor-transaccional-vigilancia-epidemiologica-2026/">El valor transaccional del dato: por qué la vigilancia epidemiológica clásica llega tarde y cómo el registro civil electrónico cambia las reglas</a></h3>
+        <p class="ac-sub">De la notificación burocrática a la vigilancia colaborativa en tres capas en el Perú.</p>
+        <a href="valor-transaccional-vigilancia-epidemiologica-2026/">
+          <img class="ac-thumb" src="img/figura2-valor-transaccional-peru-2026.png" alt="Figura 1 e02 · Valor transaccional SINADEF vs DGE Dengue" loading="lazy" />
+        </a>
+        <p class="ac-exc">
+          ¿Por qué los sistemas construidos para reportar estadística fallan justo en los picos epidémicos mientras el SINADEF registra 95,6 % de las muertes urbanas en ≤3 días? Auditoría empírica de latencia, brecha rural (P90 = 98 días en B3), quiebre DNIe 2023 (−24,5 %) y Causa A cruda (65 % no informativa), con 28 referencias verificadas y agenda en 3 capas.
+        </p>
+        <div class="action-row">
+          <a href="valor-transaccional-vigilancia-epidemiologica-2026/" class="btn btn-primary btn-sm">Leer e02 →</a>
+          <a href="pdf/valor-transaccional-vigilancia-epidemiologica-2026.pdf" class="btn btn-crimson btn-sm" download="El_Valor_Transaccional_del_Dato_Vigilancia_Peru_2026.pdf">⬇ PDF</a>
+        </div>
+      </article>
+
+      <article class="archive-card">
         <div class="cat-tag">
           Editorial · Análisis
           <span class="sep">|</span>
           <span class="dt">31 de diciembre de 2026 · e01</span>
         </div>
-        <h2 class="lead-h1">
-          <a href="los-muertos-ya-avisaron-dos-veces-2026/">Los muertos ya avisaron dos veces. ¿Aprendimos a escuchar?</a>
-        </h2>
-        <p class="lead-sub">La vigilancia diaria del exceso de mortalidad como sistema de alerta temprana en el Perú.</p>
-        <div class="byline-row">
-          <strong>Luis Cordero-Muñoz</strong> · Médico cirujano, Magíster en Salud Pública · Impulsor del Observatorio de Mortalidad Perú
-        </div>
-        <p class="lead-excerpt">
-          Dos episodios separados por seis años en Lima Metropolitana —febrero de 2020 y noviembre–diciembre de 2026— muestran qué revela el registro electrónico diario de defunciones (SINADEF) cuando se lee desagregado por lugar de fallecimiento, grupos de causas y edad, bajo el calendario epidemiológico oficial del CDC Perú. Incluye 15 referencias verificadas y una propuesta concreta en cuatro pilares auditables.
+        <h3><a href="los-muertos-ya-avisaron-dos-veces-2026/">Los muertos ya avisaron dos veces. ¿Aprendimos a escuchar?</a></h3>
+        <p class="ac-sub">La vigilancia diaria del exceso de mortalidad como sistema de alerta temprana en el Perú.</p>
+        <a href="los-muertos-ya-avisaron-dos-veces-2026/">
+          <img class="ac-thumb" src="img/figura1-2020-vs-2026-cdc.png" alt="Figura 1 e01 · Lima Metropolitana SINADEF 2020 vs 2026" loading="lazy" />
+        </a>
+        <p class="ac-exc">
+          Comparación vis a vis de dos episodios en Lima Metropolitana bajo el calendario oficial CDC (dom–sáb): febrero de 2020 (cruce del techo de 705/sem. semanas antes del primer caso oficial) y noviembre–diciembre de 2026 (+3 049 en exceso en 8 semanas, con apenas 2,2 % mencionando dengue). Incluye 15 referencias verificadas y propuesta en cuatro pilares auditables.
         </p>
         <div class="action-row">
-          <a href="los-muertos-ya-avisaron-dos-veces-2026/" class="btn btn-primary">Leer artículo completo →</a>
-          <a href="pdf/los-muertos-ya-avisaron-dos-veces-2026.pdf" class="btn btn-crimson" download="Los_Muertos_Ya_Avisaron_Dos_Veces_SINADEF_2026.pdf">⬇ Descargar PDF (5 págs. · 4,1 MB)</a>
-          <a href="pdf/los-muertos-ya-avisaron-dos-veces-2026.pdf" class="btn btn-outline" target="_blank" rel="noopener">Ver PDF en navegador</a>
+          <a href="los-muertos-ya-avisaron-dos-veces-2026/" class="btn btn-primary btn-sm">Leer e01 →</a>
+          <a href="pdf/los-muertos-ya-avisaron-dos-veces-2026.pdf" class="btn btn-crimson btn-sm" download="Los_Muertos_Ya_Avisaron_Dos_Veces_SINADEF_2026.pdf">⬇ PDF</a>
         </div>
-      </div>
-
-      <aside class="lead-fig-card">
-        <a href="los-muertos-ya-avisaron-dos-veces-2026/#figura-1" title="Ver Figura 1 en el artículo">
-          <img src="img/figura1-2020-vs-2026-cdc.png" alt="Figura 1 · Lima Metropolitana SINADEF 2020 vs 2026" loading="eager" />
-        </a>
-        <p class="lead-fig-cap">
-          <strong>Figura 1.</strong> Comparación vis a vis de Lima Metropolitana en el SINADEF (2020 vs. 2026, calendario CDC dom–sáb). Clic para leer el análisis completo y ampliar la figura.
-        </p>
-      </aside>
-    </section>
-
-    <section class="digest-grid" aria-label="Resumen visual del número">
-      <div class="digest-card">
-        <div class="d-kicker">Episodio 2020 · COVID-19</div>
-        <div class="d-val">9–22 feb. 2020</div>
-        <p>Las defunciones en Lima Metropolitana cruzaron el techo histórico de 705/sem. en domicilio y mayores de 80 años semanas antes del primer caso (6 mar.) y 102 días antes de abrirse los microdatos del SINADEF (21 may.).</p>
-      </div>
-      <div class="digest-card is-red">
-        <div class="d-kicker">Episodio 2026 · Exceso actual</div>
-        <div class="d-val">+3 049 en 8 sem.</div>
-        <p>Del 1 de noviembre al 26 de diciembre (SE 51 provisional), sobre 10 362 actas, el exceso se concentra en neumonías (+978), causas cardiovasculares (+810) y mayores de 80 años (+1 634); solo 2,2 % del exceso menciona dengue.</p>
-      </div>
-      <div class="digest-card">
-        <div class="d-kicker">Agenda operativa</div>
-        <div class="d-val">4 pilares auditables</div>
-        <p><i>Nowcasting</i> del rezago reciente, detección desagregada de anomalías, apoyo a la codificación CIE-10 con validación clínica local y código abierto integrado con vigilancia epidemiológica y climática.</p>
-      </div>
+      </article>
     </section>
 
     <section class="about-band" aria-label="Acerca de Apuntes de vigilancia">
       <div>
         <h2>Acerca de Apuntes de vigilancia</h2>
         <p><strong>Apuntes de vigilancia</strong> reúne notas de análisis, ensayos y reportes técnicos elaborados desde el <strong>Observatorio de Mortalidad Perú</strong> para impulsar el uso oportuno, riguroso y auditable de las estadísticas vitales en el Perú.</p>
-        <p>Cada apunte se publica en formato web responsivo y en PDF descargable, con fuentes primarias abiertas (SINADEF–MINSA y DGE–MINSA), referencias científicas verificadas y código reproducible disponible en GitHub bajo licencia Creative Commons Atribución 4.0 (CC BY 4.0).</p>
+        <p>Cada apunte se publica en formato web responsivo y en PDF diagramado descargable, con fuentes primarias abiertas (SINADEF–MINSA, DGE–MINSA, SENAMHI/ERA5), referencias científicas verificadas y código reproducible en GitHub bajo licencia Creative Commons Atribución 4.0 (CC BY 4.0).</p>
       </div>
       <div>
         <ul class="about-list">
