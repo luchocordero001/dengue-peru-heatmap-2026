@@ -1010,6 +1010,86 @@ table.art-table tbody td.num, table.art-table thead th.num { text-align: right; 
   color: #334155;
   margin: 0 !important;
 }
+/* Visual tree breakdown for the 3 fronts */
+.decisor-tree {
+  margin-top: 9px;
+}
+.dt-root {
+  display: inline-block;
+  background: var(--bmj-blue-dark);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 12.2px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 4px;
+  line-height: 1.32;
+}
+.dt-branches {
+  list-style: none;
+  margin: 0 0 0 14px;
+  padding: 9px 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dt-branch {
+  position: relative;
+  background: #f8fafd;
+  border: 1px solid #d5e2f0;
+  border-left: 3.5px solid var(--bmj-blue-dark);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: var(--sans);
+  font-size: 13.3px;
+  line-height: 1.46;
+  color: #334155;
+}
+.dt-branch::after {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: -9px;
+  bottom: -9px;
+  width: 2px;
+  background: #94aec9;
+}
+.dt-branch:last-child::after {
+  bottom: auto;
+  height: 26px;
+}
+.dt-branch::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 16px;
+  width: 17px;
+  height: 2px;
+  background: #94aec9;
+}
+.dt-branch.is-calor { border-left-color: #c2410c; background: #fff9f5; border-color: #f4d3bd; }
+.dt-branch.is-dengue { border-left-color: var(--crimson); background: #fff7f7; border-color: #efc8cb; }
+.dt-branch.is-resp { border-left-color: var(--bmj-blue); background: #f5f9fe; border-color: #c9ddf2; }
+.dt-tag {
+  display: inline-block;
+  font-size: 10.8px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.dt-branch.is-calor .dt-tag { background: #ffedd5; color: #9a3412; }
+.dt-branch.is-dengue .dt-tag { background: #fee2e2; color: var(--crimson); }
+.dt-branch.is-resp .dt-tag { background: #dbeafe; color: var(--bmj-blue-dark); }
+.dt-act {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 12.8px;
+}
 .close-callout .cc-tag {
   font-family: var(--sans);
   font-size: 10.5px;
