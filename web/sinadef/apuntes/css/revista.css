@@ -948,6 +948,25 @@ table.art-table tbody td.num, table.art-table thead th.num { text-align: right; 
   font-weight: 600;
   color: var(--muted);
 }
+.decisor-decision {
+  padding: 13px 20px;
+  background: #fff6f6;
+  border-bottom: 1.5px solid #efc8cb;
+  border-left: 4px solid var(--crimson);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.42;
+  color: var(--ink);
+}
+.decisor-decision strong {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-right: 6px;
+}
 .decisor-rows {
   display: flex;
   flex-direction: column;
