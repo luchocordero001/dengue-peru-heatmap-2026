@@ -916,6 +916,41 @@ table.art-table tbody td.num, table.art-table thead th.num { text-align: right; 
   flex: 1;
 }
 
+/* ---- EN LIMPIO PARA EL DECISOR (cierre operativo por sección) ---- */
+.decisor-strip {
+  background: #f5f8fc;
+  border: 1px solid #d5e2f0;
+  border-left: 4px solid var(--bmj-blue-dark);
+  border-radius: 4px;
+  padding: 13px 17px;
+  margin: 16px 0 24px;
+}
+.decisor-strip .ds-tag {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: var(--bmj-blue-dark);
+  margin-bottom: 4px;
+}
+.decisor-strip p {
+  font-family: var(--serif);
+  font-size: 15.8px;
+  line-height: 1.52;
+  color: var(--ink);
+  margin: 0 !important;
+}
+.close-callout .cc-tag {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 5px;
+}
+
 /* ---- RESPONSIVE ---- */
 @media (max-width: 960px) {
   .issue-lead { grid-template-columns: minmax(0, 1fr); gap: 24px; }
