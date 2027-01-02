@@ -59,7 +59,7 @@ def log(msg: str) -> None:
         print(msg, flush=True)
 
 
-def build_2026_weeks(include_se0: bool = True, max_se: int = 50) -> list[dict[str, Any]]:
+def build_2026_weeks(include_se0: bool = True, max_se: int = 51) -> list[dict[str, Any]]:
     weeks: list[dict[str, Any]] = []
     if include_se0:
         weeks.append({"se": 0, "inicio": "2026-01-01", "fin": "2026-01-03", "expected_dias": 2})
@@ -270,7 +270,7 @@ def worker_run(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Extrae SE 00–SE N (2026) desde DGE Shiny.")
     parser.add_argument("--departments", help="Subconjunto separado por comas.")
-    parser.add_argument("--max-se", type=int, default=50, help="Última semana epidemiológica a extraer (default 50).")
+    parser.add_argument("--max-se", type=int, default=51, help="Última semana epidemiológica a extraer (default 51).")
     parser.add_argument("--refresh-from", type=int, default=None, help="Re-extraer desde esta SE aunque exista en caché (para rezagos).")
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--base-port", type=int, default=9240)

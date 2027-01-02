@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dengue en el Perú · Mapa interactivo 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <style>
+    :root {
+      --bg: #14090f;
+      --bg-2: #1b0d15;
+      --surface: rgba(30, 15, 23, 0.90);
+      --border: rgba(255, 224, 194, 0.14);
+      --border-strong: rgba(255, 224, 194, 0.24);
+      --ink: #fdf6f0;
+      --muted: #b8a3ac;
+      --muted-2: #8a737e;
+      --gold: #f5b041;
+      --gold-bright: #ffbe55;
+      --gold-ink: #1a0d05;
+      --red-soft: #fca5a5;
+      --red-bg: rgba(239, 83, 80, 0.14);
+      --red-line: rgba(239, 83, 80, 0.35);
+      --green-soft: #86efac;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       VISTA 1: PORTADA PERÚ (OSCURA MINIMALISTA — MISMO SISTEMA VISUAL)
+       ===================================================================== */
+    .peru-view {
+      position: fixed; inset: 0; z-index: 10;
+      background: var(--bg);
+    }
+    #map-peru { position: absolute; inset: 0; }
+    .dark-map-tint .maplibregl-canvas { filter: contrast(1.06) brightness(0.86) saturate(0.85); cursor: pointer; }
+
+    .hero-overlay {
+      position: fixed; top: 22px; left: 24px; z-index: 20;
+      width: min(410px, calc(100vw - 48px));
+      display: flex; flex-direction: column; gap: 10px;
+      pointer-events: none;
+    }
+    .hero-overlay > * { pointer-events: auto; }
+    .brand-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 700; line-height: 1.04; letter-spacing: -0.4px;
+      color: var(--ink); margin: 0;
+      text-shadow: 0 2px 16px rgba(10, 4, 8, 0.85);
+    }
+
+    .search-bar {
+      position: relative;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(34, 18, 26, 0.90);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 6px 6px 6px 15px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .search-bar:focus-within { border-color: rgba(245, 176, 65, 0.72); }
+    .search-bar input {
+      flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+      color: var(--ink); font-family: var(--sans); font-size: 14.5px; font-weight: 500; padding: 7px 0;
+    }
+    .search-bar input::placeholder { color: var(--muted-2); }
+    .btn-mizona {
+      flex-shrink: 0; border: 0; border-radius: 9px;
+      background: var(--gold); color: var(--gold-ink);
+      font-family: var(--sans); font-size: 13.5px; font-weight: 800;
+      padding: 10px 16px; cursor: pointer; white-space: nowrap;
+      transition: background 0.14s;
+    }
+    .btn-mizona:hover { background: var(--gold-bright); }
+
+    .hero-hint {
+      font-size: 12.2px; color: var(--muted); line-height: 1.4; margin: -2px 2px 0;
+      text-shadow: 0 1px 10px rgba(10, 4, 8, 0.9);
+    }
+    .hero-hint strong { color: var(--ink); }
+
+    .search-dd {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 80;
+      background: #1f1018; border: 1px solid var(--border-strong);
+      border-radius: 11px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      max-height: 240px; overflow-y: auto; list-style: none; margin: 0; padding: 5px;
+    }
+    .search-dd li {
+      padding: 8px 11px; border-radius: 7px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--ink);
+    }
+    .search-dd li:hover { background: rgba(245, 176, 65, 0.16); }
+    .sdd-sub { display: block; font-size: 11px; color: var(--muted); }
+    .sdd-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted); }
+    .sdd-tag.is-addr { background: rgba(245,176,65,0.16); color: var(--gold); }
+
+    .top-links {
+      position: fixed; top: 24px; right: 24px; z-index: 20;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tl-link {
+      font-size: 12px; font-weight: 700; color: var(--muted); text-decoration: none;
+      background: rgba(24, 12, 18, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 999px; white-space: nowrap; transition: all 0.14s;
+    }
+    .tl-link:hover { color: var(--ink); border-color: var(--border-strong); background: rgba(40, 20, 30, 0.92); }
+    .tl-link.is-sinadef { color: var(--red-soft); }
+
+    /* Bottom Editorial Golden Timeline Bar */
+    .timeline-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      background: linear-gradient(180deg, rgba(20,9,15,0) 0%, rgba(20,9,15,0.92) 20%, rgba(24,11,18,0.98) 100%);
+      padding: 20px 26px 18px;
+      display: grid; grid-template-columns: auto minmax(185px, 275px) 1fr;
+      align-items: center; gap: 18px;
+    }
+    .play-btn {
+      width: 54px; height: 54px; border-radius: 50%; border: 0;
+      background: var(--gold); color: var(--gold-ink);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 6px 22px rgba(245, 176, 65, 0.35);
+    }
+    .play-btn:hover { background: var(--gold-bright); }
+    .tl-dates { font-size: 16.5px; font-weight: 800; color: var(--ink); line-height: 1.15; }
+    .tl-sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .tl-sub .frac-note { color: #e9cfa8; font-weight: 600; }
+
+    .tl-chart-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .bars-wrap { display: grid; grid-template-columns: repeat(50, 1fr); gap: 3px; align-items: end; height: 56px; cursor: pointer; }
+    .wbar { background: var(--gold); border-radius: 2px 2px 0 0; min-height: 3px; opacity: 0.30; transition: opacity 0.12s; }
+    .wbar.is-in { opacity: 0.94; }
+    .wbar.is-incomplete { opacity: 0.36; }
+    .wbar.is-in.is-incomplete { opacity: 0.48; }
+    .wbar.is-active { background: #fff3c4; opacity: 1 !important; }
+    .scrubber {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(245, 176, 65, 0.25); outline: none; cursor: pointer; margin: 0;
+    }
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
+      background: var(--gold-bright); border: 2px solid var(--bg); cursor: grab;
+    }
+
+    /* =====================================================================
+       VISTA 2: COMPARADOR LADO A LADO — MISMO DISEÑO OSCURO UNIFICADO!
+       ===================================================================== */
+    .compare-view {
+      position: fixed; inset: 0; z-index: 30;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex; flex-direction: column;
+    }
+
+    /* Unified Dark Top Bar */
+    .cv-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-2);
+      flex-shrink: 0;
+    }
+    .cv-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; flex-wrap: wrap; }
+    .btn-back {
+      border: 1px solid var(--border-strong); background: rgba(255, 255, 255, 0.05); color: var(--ink);
+      font-family: var(--sans); font-size: 12.5px; font-weight: 700;
+      padding: 7px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+      transition: background 0.14s;
+    }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .cv-search-wrap {
+      position: relative;
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(36, 19, 28, 0.92); border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 4px 4px 4px 12px;
+      flex: 1; max-width: 340px; min-width: 150px;
+    }
+    .cv-search-wrap:focus-within { border-color: rgba(245, 176, 65, 0.72); }
+    .cv-search-wrap input {
+      flex: 1; min-width: 0; border: 0; background: transparent; outline: none;
+      font-family: var(--sans); font-size: 13px; color: var(--ink); padding: 4px 0;
+    }
+    .cv-search-wrap input::placeholder { color: var(--muted-2); }
+    .cv-btn-gps {
+      border: 0; border-radius: 7px;
+      background: var(--gold); color: var(--gold-ink);
+      font-family: var(--sans); font-size: 12px; font-weight: 800;
+      padding: 6px 11px; cursor: pointer; white-space: nowrap;
+    }
+    .cv-btn-gps:hover { background: var(--gold-bright); }
+
+    /* Scope Toggle: [ Mi zona ] | [ Distrito ] */
+    .scope-toggle {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .scope-btn {
+      border: 0; background: transparent; color: var(--muted);
+      font-family: var(--sans); font-size: 12px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+      white-space: nowrap; transition: all 0.14s;
+    }
+    .scope-btn:hover { color: var(--ink); }
+    .scope-btn.is-active { background: var(--gold); color: var(--gold-ink); }
+
+    .cv-nav { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cv-nav a {
+      font-size: 12px; font-weight: 700; color: var(--muted); text-decoration: none;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); white-space: nowrap; transition: all 0.14s;
+    }
+    .cv-nav a:hover { color: var(--ink); border-color: var(--border-strong); }
+    .cv-nav a.is-sinadef { color: var(--red-soft); border-color: var(--red-line); background: var(--red-bg); }
+
+    /* TWO CLEAN SYNCHRONIZED DARK-EMBER MAPS SIDE BY SIDE */
+    .cv-maps-grid {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      padding: 14px 22px 12px;
+      background: var(--bg);
+    }
+    .cv-pane { display: flex; flex-direction: column; min-height: 0; }
+    .cv-pane-head {
+      text-align: center;
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .cv-pane-title {
+      font-family: var(--serif);
+      font-size: clamp(20px, 2.2vw, 27px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.12;
+      margin: 0;
+    }
+    .cv-pane-title.is-now { color: var(--gold-bright); }
+    .cv-pane-sub {
+      font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 3px;
+    }
+    .cv-pane-sub strong { color: var(--ink); }
+    .cv-pane-sub .up { color: var(--red-soft); font-weight: 800; }
+    .cv-pane-sub .dn { color: var(--green-soft); font-weight: 800; }
+
+    .cv-map-frame {
+      flex: 1; min-height: 0; position: relative;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .cv-map-canvas { position: absolute; inset: 0; cursor: pointer; }
+
+    /* Dark scale bar readability */
+    .cv-map-frame .maplibregl-ctrl-scale {
+      background: rgba(20, 9, 15, 0.78);
+      color: var(--ink);
+      border-color: rgba(255, 224, 194, 0.45);
+      font-size: 10.5px;
+    }
+
+    /* Unified Dark Bottom Summary + Fraction Warning Strip */
+    .cv-bottom {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: var(--bg-2);
+      padding: 11px 22px 13px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cv-stats-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .cv-place-block { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .cv-place-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .cv-trend-badge {
+      font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: var(--red-bg); color: var(--red-soft); border: 1px solid var(--red-line);
+    }
+    .cv-trend-badge.is-rising { background: rgba(245,176,65,0.14); color: var(--gold); border-color: rgba(245,176,65,0.38); }
+    .cv-trend-badge.is-steady { background: rgba(255,255,255,0.06); color: var(--ink); border-color: var(--border-strong); }
+    .cv-trend-badge.is-cooling { background: rgba(74,222,128,0.12); color: var(--green-soft); border-color: rgba(74,222,128,0.32); }
+
+    .cv-radii-inline {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .cv-radii-inline b { color: var(--ink); font-weight: 800; }
+    .cv-radii-inline .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .cv-radii-inline .d250 { background: #ef4444; }
+    .cv-radii-inline .d500 { background: #f97316; }
+    .cv-radii-inline .d1000 { background: #38bdf8; }
+
+    .cv-share-btn {
+      background: rgba(74, 222, 128, 0.16); color: var(--green-soft);
+      border: 1px solid rgba(74, 222, 128, 0.36); border-radius: 8px;
+      padding: 6px 12px; font-family: var(--sans); font-size: 12px; font-weight: 800;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .cv-share-btn:hover { background: rgba(74, 222, 128, 0.26); }
+
+    .cv-warning-strip {
+      background: rgba(245, 176, 65, 0.09);
+      border: 1px solid rgba(245, 176, 65, 0.26);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px; line-height: 1.4; color: #edd7b6;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .cv-warning-strip strong { color: var(--ink); }
+    .cv-warning-strip a { color: var(--gold-bright); font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .cv-warning-strip a:hover { text-decoration: underline; }
+
+    /* Loading veil */
+    .loader {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      font-size: 13.5px; color: var(--muted); font-weight: 600;
+    }
+    .spinner {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 3px solid rgba(245, 176, 65, 0.2); border-top-color: var(--gold);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- RESPONSIVE MOBILE ---- */
+    @media (max-width: 820px) {
+      .hero-overlay { top: 14px; left: 14px; right: 14px; width: auto; gap: 7px; }
+      .brand-title { font-size: 25px; }
+      .top-links { top: 15px; right: 14px; }
+      .tl-link.hide-mob { display: none; }
+      .timeline-bar { grid-template-columns: auto 1fr; padding: 14px 14px 12px; gap: 10px 12px; }
+      .play-btn { width: 44px; height: 44px; }
+      .tl-dates { font-size: 14.5px; }
+      .tl-sub { font-size: 11px; }
+      .tl-chart-col { grid-column: 1 / -1; }
+      .bars-wrap { height: 40px; gap: 2px; }
+
+      .cv-top { padding: 8px 12px; gap: 7px; }
+      .cv-nav .hide-mob { display: none; }
+      .cv-maps-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 10px;
+        padding: 10px 12px 8px;
+      }
+      .cv-pane-head { padding-bottom: 5px; }
+      .cv-pane-title { font-size: 17px; }
+      .cv-pane-sub { font-size: 11.2px; }
+      .cv-bottom { padding: 9px 12px 10px; gap: 6px; }
+      .cv-warning-strip { font-size: 11.2px; padding: 6px 9px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================== -->
+  <!-- VISTA 1: PORTADA PERÚ (OSCURA MINIMALISTA)                          -->
+  <!-- =================================================================== -->
+  <section id="peru-view" class="peru-view">
+    <div id="map-peru" class="dark-map-tint" aria-label="Mapa de calor de dengue en el Perú"></div>
+
+    <div class="hero-overlay">
+      <h1 class="brand-title">Dengue en el Perú</h1>
+      <div class="search-bar">
+        <input id="search-input" type="search" autocomplete="off" placeholder="Busca tu distrito o calle" />
+        <button type="button" id="btn-mizona" class="btn-mizona" title="Usa tu GPS (100 % privado) si estás en casa o trabajo">Mi zona</button>
+        <ul id="search-dd" class="search-dd hidden" role="listbox"></ul>
+      </div>
+      <p class="hero-hint">
+        ¿Estás en tu casa o trabajo? Clic en <strong>Mi zona</strong>, o haz clic directo en cualquier parte del mapa que te interese.
+      </p>
+    </div>
+
+    <nav class="top-links" aria-label="Ecosistema">
+      <a href="sinadef/" class="tl-link is-sinadef hide-mob">Mortalidad SINADEF</a>
+      <a href="sinadef/apuntes/" class="tl-link hide-mob">Apuntes</a>
+      <a href="index.html" class="tl-link" title="Visor técnico completo">Técnico ↗</a>
+    </nav>
+
+    <footer class="timeline-bar" aria-label="Línea de tiempo semanal 2026">
+      <button type="button" id="btn-play" class="play-btn" aria-label="Reproducir evolución semanal">
+        <svg id="play-ico" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+      </button>
+      <div>
+        <div id="tl-range" class="tl-dates">4 ene al 26 dic</div>
+        <div class="tl-sub">
+          <span id="tl-sub-main">Semanas 1 a 51. Las dos últimas, incompletas.</span>
+          <span class="frac-note"> Solo una fracción de los casos reales.</span>
+        </div>
+      </div>
+      <div class="tl-chart-col">
+        <div id="bars-wrap" class="bars-wrap" title="Clic en cualquier semana"></div>
+        <input id="scrubber" class="scrubber" type="range" min="1" max="50" value="50" aria-label="Seleccionar semana" />
+      </div>
+    </footer>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- VISTA 2: COMPARADOR LADO A LADO — MISMA ESTÉTICA OSCURA + DISTRITO  -->
+  <!-- =================================================================== -->
+  <section id="compare-view" class="compare-view hidden" aria-label="Comparación hace 3 semanas vs última semana">
+    <header class="cv-top">
+      <div class="cv-left">
+        <button type="button" id="btn-back" class="btn-back">← Perú</button>
+        <div class="cv-search-wrap">
+          <input id="cv-search" type="search" autocomplete="off" placeholder="Buscar otro distrito o calle…" />
+          <button type="button" id="cv-gps" class="cv-btn-gps" title="Ubicar mi posición actual con GPS">📍 GPS</button>
+          <ul id="cv-dd" class="search-dd hidden" role="listbox"></ul>
+        </div>
+        <!-- 1-CLICK SCALE SWITCH: MI ZONA vs. DISTRITO COMPLETO -->
+        <div class="scope-toggle" role="group" aria-label="Escala de vista">
+          <button type="button" id="btn-scope-zone" class="scope-btn is-active" title="Acercar alrededor de tu punto (anillos 250 m / 500 m / 1 km)">Mi zona</button>
+          <button type="button" id="btn-scope-dist" class="scope-btn" title="Ver todo tu distrito completo resaltado en ambos mapas">Distrito</button>
+        </div>
+      </div>
+      <nav class="cv-nav">
+        <a href="sinadef/" class="is-sinadef hide-mob">Mortalidad SINADEF</a>
+        <a href="sinadef/apuntes/" class="hide-mob">Apuntes</a>
+        <a href="index.html">Técnico ↗</a>
+      </nav>
+    </header>
+
+    <main class="cv-maps-grid">
+      <div class="cv-pane">
+        <div class="cv-pane-head">
+          <h2 class="cv-pane-title" id="left-title">Última semana de noviembre</h2>
+          <div class="cv-pane-sub" id="left-sub">22 al 28 de noviembre · —</div>
+        </div>
+        <div class="cv-map-frame">
+          <div id="map-before" class="cv-map-canvas dark-map-tint" aria-label="Mapa hace tres semanas"></div>
+        </div>
+      </div>
+
+      <div class="cv-pane">
+        <div class="cv-pane-head">
+          <h2 class="cv-pane-title is-now" id="right-title">Tercera semana de diciembre</h2>
+          <div class="cv-pane-sub" id="right-sub">13 al 19 de diciembre* · —</div>
+        </div>
+        <div class="cv-map-frame">
+          <div id="map-after" class="cv-map-canvas dark-map-tint" aria-label="Mapa última semana reportada"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="cv-bottom">
+      <div class="cv-stats-row">
+        <div class="cv-place-block">
+          <span class="cv-place-name" id="cv-place-name">—</span>
+          <span class="cv-trend-badge" id="cv-trend-badge">—</span>
+          <span style="font-size:11.5px;color:var(--muted);">· Clic en cualquier punto de los mapas para mover el círculo</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div class="cv-radii-inline" id="cv-radii-inline"></div>
+          <a id="cv-wa" href="#" target="_blank" rel="noopener" class="cv-share-btn">Compartir</a>
+        </div>
+      </div>
+      <div class="cv-warning-strip" id="cv-warning-strip"></div>
+    </footer>
+  </section>
+
+  <div id="loader" class="loader">
+    <div class="spinner"></div>
+    <div id="loader-msg">Cargando datos de dengue del Perú…</div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="js/config.js?v=20270102se51"></script>
+  <script src="js/data-loader.js?v=20261222a"></script>
+  <script src="js/my-zone.js?v=20261222a"></script>
+  <script>
+  (function () {
+    const MESES = ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const MESES_FULL = ["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+    const fmtRange = (a, b) => {
+      if (!a || !b) return "";
+      const [, ma, da] = a.split("-").map(Number), [, mb, db] = b.split("-").map(Number);
+      return ma === mb ? `${da} al ${db} de ${MESES_FULL[ma]}` : `${da} ${MESES[ma]} al ${db} ${MESES[mb]}`;
+    };
+    const fmtShort = (a, b) => {
+      if (!a || !b) return "";
+      const [, ma, da] = a.split("-").map(Number), [, mb, db] = b.split("-").map(Number);
+      return ma === mb ? `${da}–${db} ${MESES[ma]}` : `${da} ${MESES[ma]}–${db} ${MESES[mb]}`;
+    };
+    const fmtNum = n => Math.round(Number(n || 0)).toLocaleString("es-PE");
+    const $ = id => document.getElementById(id);
+
+    const state = {
+      allData: null,
+      calMap: new Map(),
+      lastSe: 51,
+      curSe: 51,
+      playing: false,
+      playTimer: null,
+      inCompare: false,
+      compareMapsInit: false,
+      syncing: false,
+      scope: "zone", // "zone" | "district"
+      zone: null,
+    };
+
+    // UNIFIED DARK-PLUM BASEMAP STYLE FOR ALL 3 MAPS!
+    function makeDarkStyle() {
+      return {
+        version: 8,
+        sources: {
+          base: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16 },
+          labels: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16 },
+        },
+        layers: [
+          { id: "bg", type: "background", paint: { "background-color": "#14090f" } },
+          { id: "base", type: "raster", source: "base", minzoom: 0, maxzoom: 22, paint: { "raster-opacity": 0.72 } },
+          { id: "labels", type: "raster", source: "labels", minzoom: 0, maxzoom: 22, paint: { "raster-opacity": 0.88 } },
+        ],
+      };
+    }
+
+    // UNIFIED EMBER HEATMAP RAMP (calibrated smoothly: zero blown-out white blobs on national view, glowing embers at barrio/district scale!)
+    function buildEmberHeat(id, srcId, isNationalAllYear) {
+      return {
+        id, type: "heatmap", source: srcId, maxzoom: 22,
+        paint: {
+          "heatmap-weight": isNationalAllYear
+            ? ["interpolate", ["linear"], ["get", "w"], 1, 0.14, 10, 0.34, 60, 0.65, 300, 1.05]
+            : ["interpolate", ["linear"], ["get", "w"], 1, 0.48, 5, 0.88, 20, 1.35, 80, 1.9],
+          "heatmap-intensity": isNationalAllYear
+            ? ["interpolate", ["linear"], ["zoom"], 4, 0.24, 6, 0.42, 9, 0.78, 12, 1.25]
+            : ["interpolate", ["linear"], ["zoom"], 6, 0.85, 10, 1.25, 12, 1.55, 14, 1.85, 16, 2.1],
+          "heatmap-radius": isNationalAllYear
+            ? ["interpolate", ["linear"], ["zoom"], 4, 9, 6, 13, 9, 18, 12, 24]
+            : ["interpolate", ["linear"], ["zoom"], 6, 12, 10, 18, 12, 22, 14, 28, 16, 36],
+          "heatmap-color": [
+            "interpolate", ["linear"], ["heatmap-density"],
+            0.0,  "rgba(20, 9, 15, 0)",
+            0.10, "rgba(98, 22, 68, 0.42)",
+            0.30, "rgba(186, 44, 68, 0.72)",
+            0.55, "rgba(242, 114, 42, 0.88)",
+            0.80, "rgba(253, 186, 78, 0.95)",
+            1.0,  "rgba(255, 244, 202, 0.98)",
+          ],
+          "heatmap-opacity": 0.90,
+        },
+      };
+    }
+
+    const mapPeru = new maplibregl.Map({
+      container: "map-peru", style: makeDarkStyle(),
+      center: [-75.4, -9.4], zoom: 5.1, attributionControl: false,
+    });
+
+    let mapBefore = null, mapAfter = null;
+
+    function addDistrictHighlightLayer(m) {
+      if (!m.getSource("active-dist-src")) {
+        m.addSource("active-dist-src", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      }
+      if (!m.getLayer("active-dist-fill")) {
+        m.addLayer({
+          id: "active-dist-fill", type: "fill", source: "active-dist-src",
+          paint: { "fill-color": "#f5b041", "fill-opacity": 0.08 },
+        });
+      }
+      if (!m.getLayer("active-dist-line")) {
+        m.addLayer({
+          id: "active-dist-line", type: "line", source: "active-dist-src",
+          paint: { "line-color": "#ffbe55", "line-width": 2.4, "line-dasharray": [4, 2], "line-opacity": 0.92 },
+        });
+      }
+    }
+
+    function updateDistrictHighlight(distObj) {
+      const feats = [];
+      if (distObj && state.allData?.boundaries?.features) {
+        const match = state.allData.boundaries.features.find(f => f.properties?.ubigeo === distObj.ubigeo);
+        if (match) feats.push(match);
+      }
+      const fc = { type: "FeatureCollection", features: feats };
+      [mapBefore, mapAfter].forEach(m => {
+        if (m && m.getSource("active-dist-src")) m.getSource("active-dist-src").setData(fc);
+      });
+    }
+
+    function ensureCompareMaps(onReadyCb) {
+      if (state.compareMapsInit) { onReadyCb(); return; }
+      mapBefore = new maplibregl.Map({ container: "map-before", style: makeDarkStyle(), center: [-77.01, -12.11], zoom: 12.8, attributionControl: false });
+      mapAfter = new maplibregl.Map({ container: "map-after", style: makeDarkStyle(), center: [-77.01, -12.11], zoom: 12.8, attributionControl: false });
+      mapBefore.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), "bottom-left");
+      mapAfter.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), "bottom-left");
+      mapAfter.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+      const sync = (src, dst) => src.on("move", () => {
+        if (state.syncing) return;
+        state.syncing = true;
+        dst.jumpTo({ center: src.getCenter(), zoom: src.getZoom(), bearing: src.getBearing(), pitch: src.getPitch() });
+        state.syncing = false;
+      });
+      sync(mapBefore, mapAfter);
+      sync(mapAfter, mapBefore);
+
+      // Clicking anywhere on either map moves the rings & updates stats instantly!
+      [mapBefore, mapAfter].forEach(m => m.on("click", (e) => {
+        openZoneCompare(e.lngLat.lng, e.lngLat.lat, null, false);
+      }));
+
+      let loaded = 0;
+      const done = () => {
+        if (++loaded < 2) return;
+        const bSe = Math.max(1, state.lastSe - 3);
+        const aSe = state.lastSe;
+
+        if (state.allData?.boundaries) {
+          [mapBefore, mapAfter].forEach(m => {
+            m.addSource("all-dist", { type: "geojson", data: state.allData.boundaries });
+            m.addLayer({ id: "all-dist-line", type: "line", source: "all-dist", paint: { "line-color": "rgba(255,224,194,0.12)", "line-width": 0.6 } });
+          });
+        }
+
+        mapBefore.addSource("src-before", { type: "geojson", data: buildGeoJSON([bSe]) });
+        mapBefore.addLayer(buildEmberHeat("heat-before", "src-before", false));
+        addDistrictHighlightLayer(mapBefore);
+
+        mapAfter.addSource("src-after", { type: "geojson", data: buildGeoJSON([aSe]) });
+        mapAfter.addLayer(buildEmberHeat("heat-after", "src-after", false));
+        addDistrictHighlightLayer(mapAfter);
+
+        state.compareMapsInit = true;
+        onReadyCb();
+      };
+      mapBefore.on("load", done);
+      mapAfter.on("load", done);
+    }
+
+    function buildGeoJSON(seList) {
+      const feats = [], seen = new Map(), bySe = state.allData.pointsBySe;
+      for (const se of seList) {
+        const arr = bySe.get(se) || [];
+        for (let i = 0; i < arr.length; i++) {
+          const p = arr[i];
+          const k = `${p[0].toFixed(4)}_${p[1].toFixed(4)}_${p[4]}`;
+          const prev = seen.get(k);
+          if (prev) prev.properties.w += p[2];
+          else {
+            const f = { type: "Feature", geometry: { type: "Point", coordinates: [p[0], p[1]] }, properties: { w: p[2], t: p[4] } };
+            seen.set(k, f); feats.push(f);
+          }
+        }
+      }
+      return { type: "FeatureCollection", features: feats };
+    }
+
+    function sumDistSes(distObj, ses) {
+      if (!distObj?.semanal) return 0;
+      const set = new Set(ses); let s = 0;
+      for (const r of distObj.semanal) if (set.has(Number(r[0]))) s += Number(r[1] || 0);
+      return s;
+    }
+
+    function sumRadiusSes(lng, lat, radiusM, ses) {
+      const set = new Set(ses), pts = state.allData.weeklyPoints || [];
+      const dLatBox = 0.0115, dLngBox = 0.0125, R = 6371000, D = Math.PI / 180;
+      let total = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (!set.has(p[5]) || p[4] !== 0) continue;
+        if (Math.abs(p[1] - lat) > dLatBox || Math.abs(p[0] - lng) > dLngBox) continue;
+        const dLat = (p[1] - lat) * D, dLng = (p[0] - lng) * D;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat * D) * Math.cos(p[1] * D) * Math.sin(dLng / 2) ** 2;
+        if (2 * R * Math.asin(Math.min(1, Math.sqrt(a))) <= radiusM) total += Number(p[2] || 1);
+      }
+      return total;
+    }
+
+    function getDistrictBounds(distObj) {
+      // Prefer exact GeoJSON polygon bounds; fallback to distObj.bbox
+      if (distObj && state.allData?.boundaries?.features) {
+        const f = state.allData.boundaries.features.find(x => x.properties?.ubigeo === distObj.ubigeo);
+        if (f?.geometry) {
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          const walk = arr => {
+            if (typeof arr[0] === "number") {
+              if (arr[0] < minX) minX = arr[0]; if (arr[0] > maxX) maxX = arr[0];
+              if (arr[1] < minY) minY = arr[1]; if (arr[1] > maxY) maxY = arr[1];
+            } else { for (const c of arr) walk(c); }
+          };
+          walk(f.geometry.coordinates);
+          if (Number.isFinite(minX) && maxX > minX) return [[minX, minY], [maxX, maxY]];
+        }
+      }
+      if (distObj?.bbox && distObj.bbox.length === 4 && distObj.bbox[2] > distObj.bbox[0]) {
+        return [[distObj.bbox[0], distObj.bbox[1]], [distObj.bbox[2], distObj.bbox[3]]];
+      }
+      return null;
+    }
+
+    function applyCompareScope(scope, animate) {
+      if (!state.zone || !state.compareMapsInit) return;
+      state.scope = scope;
+      $("btn-scope-zone").classList.toggle("is-active", scope === "zone");
+      $("btn-scope-dist").classList.toggle("is-active", scope === "district");
+
+      const { lng, lat, distObj } = state.zone;
+      if (scope === "district") {
+        updateDistrictHighlight(distObj);
+        const b = getDistrictBounds(distObj);
+        if (b) {
+          state.syncing = true;
+          mapBefore.fitBounds(b, { padding: 34, maxZoom: 13.4, duration: animate ? 650 : 0 });
+          mapAfter.fitBounds(b, { padding: 34, maxZoom: 13.4, duration: animate ? 650 : 0 });
+          setTimeout(() => { state.syncing = false; }, animate ? 700 : 50);
+          return;
+        }
+      }
+      // "zone": crisp ~4-5 km view centered on user's rings (zoom 13.1), subtle district outline kept
+      updateDistrictHighlight(null);
+      state.syncing = true;
+      const opts = { center: [lng, lat], zoom: 13.1, duration: animate ? 650 : 0 };
+      if (animate) {
+        mapBefore.flyTo(opts);
+        mapAfter.flyTo(opts);
+        setTimeout(() => { state.syncing = false; }, 700);
+      } else {
+        mapBefore.jumpTo({ center: [lng, lat], zoom: 13.1 });
+        mapAfter.jumpTo({ center: [lng, lat], zoom: 13.1 });
+        state.syncing = false;
+      }
+    }
+
+    $("btn-scope-zone").addEventListener("click", () => applyCompareScope("zone", true));
+    $("btn-scope-dist").addEventListener("click", () => applyCompareScope("district", true));
+
+    // ---- OPEN SIDE-BY-SIDE VIEW ----
+    function openZoneCompare(lng, lat, customLabel, recenter = true, initialScope = "zone") {
+      if (!state.allData || !window.DengueMyZone.isInsidePeru(lng, lat)) return;
+      stopPlay();
+
+      const res = window.DengueMyZone.evaluateZone(lng, lat, state.allData);
+      const distObj = res.district?.ubigeo
+        ? state.allData.index.distritos.find(d => d.ubigeo === res.district.ubigeo) || null
+        : null;
+      state.zone = { lng, lat, label: customLabel || (distObj ? distObj.distrito : "Zona seleccionada"), distObj, res };
+      state.inCompare = true;
+
+      $("compare-view").classList.remove("hidden");
+
+      // Label the Distrito button with the actual district name (shortened if very long)
+      const dShort = distObj ? (distObj.distrito.length > 18 ? "Distrito" : `Distrito: ${distObj.distrito}`) : "Distrito";
+      $("btn-scope-dist").textContent = dShort;
+
+      ensureCompareMaps(() => {
+        mapBefore.resize();
+        mapAfter.resize();
+        window.DengueMyZone.setMarkerAndRings(mapBefore, lng, lat);
+        window.DengueMyZone.setMarkerAndRings(mapAfter, lng, lat);
+
+        if (recenter) {
+          applyCompareScope(initialScope, false);
+        } else if (state.scope === "district") {
+          updateDistrictHighlight(distObj);
+        }
+        renderCompareFooter();
+      });
+    }
+
+    function renderCompareFooter() {
+      const { lng, lat, distObj, res, label } = state.zone;
+      const L = state.lastSe, bSe = L - 3;
+      const c47 = sumDistSes(distObj, [bSe]);
+      const c48 = sumDistSes(distObj, [L - 2]);
+      const c49 = sumDistSes(distObj, [L - 1]);
+      const c50 = sumDistSes(distObj, [L]);
+      const b1k = sumRadiusSes(lng, lat, 1000, [bSe]);
+      const a1k = sumRadiusSes(lng, lat, 1000, [L]);
+      const prev2 = c47 + c48, curr2 = c49 + c50;
+      const ratio2 = prev2 > 0 ? curr2 / prev2 : (curr2 > 0 ? 3 : 1);
+      const dName = distObj ? distObj.distrito : label;
+      const dDep = distObj ? distObj.departamento : "";
+
+      const bCal = state.calMap.get(bSe), aCal = state.calMap.get(L);
+      const pct = c47 > 0 ? Math.round(((c50 - c47) / c47) * 100) : null;
+      const pctHtml = pct !== null ? ` <span class="${pct > 5 ? "up" : pct < -10 ? "dn" : ""}">(${pct >= 0 ? "+" : ""}${pct} %)</span>` : "";
+
+      $("left-sub").innerHTML = `${fmtRange(bCal?.inicio, bCal?.fin)} · <strong>${fmtNum(c47)}</strong> en ${dName} (${fmtNum(b1k)} a ≤1 km)`;
+      $("right-sub").innerHTML = `${fmtRange(aCal?.inicio, aCal?.fin)}* · <strong>${fmtNum(c50)}</strong> en ${dName}${pctHtml} (${fmtNum(a1k)} a ≤1 km)`;
+
+      let tCls = "", tTxt = "● Activo";
+      if (curr2 >= 8 && Math.max(ratio2, c47 > 0 ? Math.max(c49, c50) / c47 * 0.9 : 0) >= 1.7) {
+        tCls = ""; tTxt = `▲ Aumentando rápido (${fmtNum(c47)} → ${fmtNum(Math.max(c49, c50))}/sem.)`;
+      } else if (curr2 >= 4 && ratio2 >= 1.2) {
+        tCls = "is-rising"; tTxt = `↗ En aumento (${fmtNum(c47)} → ${fmtNum(c50)}*)`;
+      } else if (prev2 >= 6 && ratio2 <= 0.72 && c49 < c47) {
+        tCls = "is-cooling"; tTxt = `↘ Bajando (${fmtNum(c47)} → ${fmtNum(c50)}*)`;
+      } else {
+        tCls = "is-steady"; tTxt = curr2 > 0 ? `● Activo (${fmtNum(prev2 + curr2)} en 4 sem.)` : "○ Sin reportes recientes";
+      }
+
+      $("cv-place-name").textContent = dDep ? `${dName} · ${dDep}` : dName;
+      const tb = $("cv-trend-badge");
+      tb.className = "cv-trend-badge " + tCls;
+      tb.textContent = tTxt;
+
+      $("cv-radii-inline").innerHTML = `
+        <span>Últ. 4 sem. cerca de tu punto:</span>
+        <span><i class="dot d250"></i>≤250 m: <b>${fmtNum(res.recent.r250)}</b></span>
+        <span><i class="dot d500"></i>≤500 m: <b>${fmtNum(res.recent.r500)}</b></span>
+        <span><i class="dot d1000"></i>≤1 km: <b>${fmtNum(res.recent.r1000)}</b></span>
+      `;
+
+      const pctGeo = res.pctGeo !== null ? `${res.pctGeo.toFixed(0)} %` : "parcial";
+      $("cv-warning-strip").innerHTML = `
+        <span><strong>⚠️ Esto es solo una pequeña fracción:</strong> muestra únicamente casos notificados con dirección exacta (${pctGeo} en ${dName}); *la última semana aún está incompleta. Cuida especialmente a <strong>mayores de 60 años</strong>.</span>
+        <a href="sinadef/">Ver exceso de mortalidad (SINADEF) →</a>
+      `;
+
+      const waTxt = encodeURIComponent(
+        `Comparación de dengue en ${dName}: ${tTxt}. ` +
+        `${fmtRange(bCal?.inicio, bCal?.fin)}: ${c47} casos → ${fmtRange(aCal?.inicio, aCal?.fin)}: ${c50}* casos (solo una fracción de los reales). ` +
+        `Revisa tu zona en 1 clic (privado): https://dengue-peru-heatmap-2026.pages.dev/`
+      );
+      $("cv-wa").href = `https://api.whatsapp.com/send?text=${waTxt}`;
+    }
+
+    $("btn-back").addEventListener("click", () => {
+      state.inCompare = false;
+      $("compare-view").classList.add("hidden");
+      mapPeru.resize();
+    });
+
+    mapPeru.on("click", (e) => {
+      openZoneCompare(e.lngLat.lng, e.lngLat.lat, null, true, "zone");
+    });
+
+    function triggerGPS(btnEl) {
+      if (!navigator.geolocation) { alert("Tu navegador no soporta GPS. Haz clic en el mapa o busca tu distrito."); return; }
+      const orig = btnEl.textContent; btnEl.textContent = "Ubicando…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { btnEl.textContent = orig; openZoneCompare(pos.coords.longitude, pos.coords.latitude, "Mi ubicación", true, "zone"); },
+        () => { btnEl.textContent = orig; alert("No se pudo leer el GPS. Busca tu distrito o haz clic en el mapa."); },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+    $("btn-mizona").addEventListener("click", () => triggerGPS($("btn-mizona")));
+    $("cv-gps").addEventListener("click", () => triggerGPS($("cv-gps")));
+
+    const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+    function wireSearch(inputEl, ddEl) {
+      let t = null;
+      const draw = (dists, addrs) => {
+        const items = [];
+        for (const d of dists.slice(0, 5)) {
+          items.push(`<li data-kind="district" data-lng="${d.lng}" data-lat="${d.lat}" data-lbl="${d.distrito}"><div><strong>${d.distrito}</strong><span class="sdd-sub">${d.provincia}, ${d.departamento}</span></div><span class="sdd-tag">Distrito</span></li>`);
+        }
+        for (const a of addrs.slice(0, 4)) {
+          items.push(`<li data-kind="zone" data-lng="${a.lng}" data-lat="${a.lat}" data-lbl="${a.name}"><div><strong>${a.name}</strong><span class="sdd-sub">${a.sub}</span></div><span class="sdd-tag is-addr">Calle</span></li>`);
+        }
+        if (!items.length) { ddEl.classList.add("hidden"); return; }
+        ddEl.innerHTML = items.join(""); ddEl.classList.remove("hidden");
+        ddEl.querySelectorAll("li").forEach(li => li.addEventListener("click", () => {
+          ddEl.classList.add("hidden"); inputEl.value = li.dataset.lbl;
+          openZoneCompare(Number(li.dataset.lng), Number(li.dataset.lat), li.dataset.lbl, true, li.dataset.kind === "district" ? "district" : "zone");
+        }));
+      };
+      inputEl.addEventListener("input", () => {
+        const q = inputEl.value.trim(); clearTimeout(t);
+        if (q.length < 2 || !state.allData) { ddEl.classList.add("hidden"); return; }
+        const dM = state.allData.index.distritos.filter(d => d.searchText.includes(norm(q)));
+        draw(dM, []);
+        if (q.length >= 4) {
+          t = setTimeout(async () => {
+            try {
+              const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q + ", Peru")}&bbox=-81.5,-18.5,-68.5,0.2&limit=5`);
+              if (!r.ok) return;
+              const j = await r.json();
+              const addrs = (j.features || []).filter(f => f.geometry?.coordinates?.length === 2).map(f => {
+                const p = f.properties || {}, name = p.name || p.street || q;
+                const sub = [p.street && p.street !== name ? p.street : "", p.district || p.city || "", p.state || ""].filter(Boolean).join(", ");
+                return { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], name, sub: sub || "Perú" };
+              });
+              draw(dM, addrs);
+            } catch (_) {}
+          }, 320);
+        }
+      });
+      document.addEventListener("click", e => { if (!e.target.closest(".search-bar") && !e.target.closest(".cv-search-wrap")) ddEl.classList.add("hidden"); });
+    }
+    wireSearch($("search-input"), $("search-dd"));
+    wireSearch($("cv-search"), $("cv-dd"));
+
+    function updatePeruTimeline(rollingMode) {
+      if (!state.allData) return;
+      const ses = [];
+      const startSe = rollingMode ? Math.max(1, state.curSe - 3) : 1;
+      for (let s = startSe; s <= state.curSe; s++) ses.push(s);
+      mapPeru.getSource("peru-heat")?.setData(buildGeoJSON(ses));
+      $("tl-range").textContent = fmtShort(state.calMap.get(startSe)?.inicio, state.calMap.get(state.curSe)?.fin).replace("–", " al ");
+      $("tl-sub-main").textContent = state.curSe >= state.lastSe - 1
+        ? `Semanas ${startSe} a ${state.curSe}. Las dos últimas, incompletas.`
+        : `Semanas ${startSe} a ${state.curSe}.`;
+      const inSet = new Set(ses);
+      document.querySelectorAll(".wbar").forEach(el => {
+        const se = Number(el.dataset.se);
+        el.classList.toggle("is-in", inSet.has(se));
+        // Only highlight single active bar during scrubbing/playback — keep last 2 bars muted on full-year view!
+        el.classList.toggle("is-active", rollingMode && se === state.curSe);
+      });
+      $("scrubber").value = state.curSe;
+    }
+
+    function stopPlay() {
+      state.playing = false; clearInterval(state.playTimer);
+      $("play-ico").innerHTML = '<polygon points="7,4 20,12 7,20"/>';
+    }
+    $("btn-play").addEventListener("click", () => {
+      if (state.playing) { stopPlay(); return; }
+      state.playing = true;
+      if (state.curSe >= state.lastSe) state.curSe = 1;
+      $("play-ico").innerHTML = '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+      updatePeruTimeline(true);
+      state.playTimer = setInterval(() => {
+        if (state.curSe >= state.lastSe) { stopPlay(); return; }
+        state.curSe++; updatePeruTimeline(true);
+      }, 220);
+    });
+    $("scrubber").addEventListener("input", e => { stopPlay(); state.curSe = Number(e.target.value); updatePeruTimeline(state.curSe < state.lastSe); });
+
+    // ---- BOOT ----
+    mapPeru.on("load", async () => {
+      try {
+        const loaded = await window.DengueDataLoader.loadAll(window.DENGUE_CONFIG, m => { $("loader-msg").textContent = m; });
+        state.allData = loaded;
+        state.lastSe = Number(loaded.metadata?.ultima_semana || 50);
+        state.curSe = state.lastSe;
+        $("scrubber").max = state.lastSe;
+        for (const w of (loaded.calendarWeeks || [])) state.calMap.set(Number(w.se), w);
+
+        if (loaded.boundaries) {
+          mapPeru.addSource("peru-dist", { type: "geojson", data: loaded.boundaries });
+          mapPeru.addLayer({ id: "peru-dist-line", type: "line", source: "peru-dist", paint: { "line-color": "rgba(255,224,194,0.14)", "line-width": 0.4 } });
+        }
+
+        mapPeru.addSource("peru-heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        mapPeru.addLayer(buildEmberHeat("lyr-peru-heat", "peru-heat", true));
+
+        const bySeVal = new Map((loaded.nacionalSemanal || []).map(r => [Number(r.se), Number(r.notificados || r.mapeados || 0)]));
+        const maxV = Math.max(1, ...Array.from(bySeVal.values()));
+        const bw = $("bars-wrap");
+        bw.style.gridTemplateColumns = `repeat(${state.lastSe}, 1fr)`;
+        bw.innerHTML = Array.from({ length: state.lastSe }, (_, i) => {
+          const se = i + 1, v = bySeVal.get(se) || 0, h = Math.max(6, Math.round((v / maxV) * 100));
+          const inc = se >= state.lastSe - 1 ? " is-incomplete" : "";
+          return `<div class="wbar${inc}" data-se="${se}" style="height:${h}%"></div>`;
+        }).join("");
+        bw.querySelectorAll(".wbar").forEach(bar => bar.addEventListener("click", () => {
+          stopPlay(); state.curSe = Number(bar.dataset.se); updatePeruTimeline(true);
+        }));
+
+        updatePeruTimeline(false);
+        $("loader").classList.add("hidden");
+      } catch (err) {
+        $("loader-msg").textContent = "Error: " + err.message;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

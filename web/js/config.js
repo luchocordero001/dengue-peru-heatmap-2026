@@ -15,14 +15,14 @@ window.DENGUE_CONFIG = {
 
   // Rutas de datos generados por @data-engineer y @solver-engineer
   dataPaths: {
-    weekly: "data/dengue_2026_weekly.json?v=20261228se50",
+    weekly: "data/dengue_2026_weekly.json?v=20270102se51",
     geojson: "data/dengue_points.geojson?v=20261222a",
-    index: "data/distritos_index.json?v=20261228se50",
-    clusters: "data/clusters_2026_weekly.json?v=20261228se50",
-    solverMetrics: "data/solver_metrics.json?v=20261228se50",
+    index: "data/distritos_index.json?v=20270102se51",
+    clusters: "data/clusters_2026_weekly.json?v=20270102se51",
+    solverMetrics: "data/solver_metrics.json?v=20270102se51",
     boundaries: "data/peru_distritos_limites.geojson?v=20261222a",
-    forecast: "data/epi_forecast_2026.json?v=20261228se50",
-    backtest: "data/backtest_2026.json?v=20261228se50",
+    forecast: "data/epi_forecast_2026.json?v=20270102se51",
+    backtest: "data/backtest_2026.json?v=20270102se51",
     vaccines: "data/vaccines_2026.json?v=20261222a",
   },
 
