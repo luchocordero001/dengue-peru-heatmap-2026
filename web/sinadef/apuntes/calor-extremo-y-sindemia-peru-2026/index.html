@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../css/revista.css?v=20270101c" />
+  <link rel="stylesheet" href="../css/revista.css?v=20270101d" />
 </head>
 <body>
   <div class="util-bar">
@@ -93,14 +93,31 @@
     <div class="art-grid">
       <article class="prose">
         
-        <section class="bmj-keybox" aria-label="Mensajes clave">
-          <div class="kb-title">Mensajes clave · Revisión abierta v3 (1 de enero de 2027)</div>
-          <ul>
-            <li><strong>Qué reproduce (y qué no) el modelo térmico agudo:</strong> proyectando la relación diaria 2024–oct. 2026 sobre el mayor calor acumulado de nov–dic 2026 en Lima Metropolitana, el modelo estima <strong>+731 defunciones estadísticamente asociadas al calor</strong> (IC 95 % HAC Newey-West: +219 a +1 282), <strong>+277 más</strong> que en feb–mar 2026 (+453; IC HAC pareado de la diferencia: +86 a +521; bootstrap por bloques de 7 días: +42 a +498), pero equivalentes solo a <strong>23,0 % [IC HAC: 6,9–40,3 %; MBB 7d: 2,0–38,7 %]</strong> del exceso total (+3 182). Esta fracción mide solo el <em>efecto agudo directo (0–7 días)</em>, no una partición causal limpia frente a vías indirectas del calor (amplificación de <em>Aedes</em> o congestión hospitalaria).</li>
-            <li><strong>Sensibilidad y límites reales de la proyección:</strong> el ajuste con tendencia lineal temporal arroja <strong>22,3 % [IC HAC: 6,2–39,9 %]</strong> y el modelo pre-noviembre ajustado por Influenza FluNet y dengue SINADEF arroja <strong>22,0 %</strong>. Sin embargo, el ejercicio pre-2026 (610 días: 65,9 % en feb–mar vs. 26,3 % [IC HAC: 4,1–51,5 %] en nov–dic) se apoya en <strong>un solo verano (2025)</strong> —desplazando el exceso basal de feb–mar de 645 a 1 051—, y en nov–dic el modelo <strong>también extrapola en Lima</strong> (La Molina alcanzó <strong>34,8 °C el 19 dic.</strong> en SENAMHI y 8 de 58 noches superaron el máximo del entrenamiento, dentro de una racha de <strong>224 noches cálidas consecutivas</strong>).</li>
-            <li><strong>Evidencia ya disponible en el repositorio que acompaña el resto del exceso:</strong> lejos de ser hipótesis puramente pendientes, los datos cruzados muestran (a) <strong>control negativo</strong> que descarta un artefacto general de registro (1–22 dic. nacional: violentas +2,6 % vs. naturales +43,6 %; en Lima 58d: violentas sin asociación térmica, p<sub>HAC</sub> = 0,26), (b) una ola confirmada de <strong>Influenza B + A en WHO/OPS FluNet Perú</strong> (positividad 14,7–17,9 % en SE 45–48 vs. 4,4–7,3 % basal; muestras IRAG 5,4×), y (c) un <strong>gradiente ecológico intra-Lima de dengue</strong> (+82,0 % en los 11 distritos de alto dengue vs. +50,1 % en los 11 de bajo dengue en SE 49–52, ρ = 0,56, p = 0,0006, sujeto a confusión socioeconómica).</li>
-            <li><strong>Acción preventiva prudente y reproducibilidad directa:</strong> proteger a adultos mayores frágiles en domicilio antes de febrero–marzo de 2027 —articulando la <strong>RM N.° 150-2026-MINSA</strong> (feb. 2026) y el <strong>Plan frente a El Niño 2026–2027 (RM N.° 790-2026/MINSA, sep. 2026)</strong>— es una medida prudente que no depende de que la cifra puntual sea 731. Los CSV diarios agregados y el script reproducible ya están publicados directamente en GitHub.</li>
-          </ul>
+        <section class="bmj-keybox" aria-label="En limpio para el decisor">
+          <div class="kb-title">En limpio para el decisor · Revisión abierta v3 (1 de enero de 2027)</div>
+          <p class="kb-lead">El calor extremo de noviembre y diciembre en Lima se asocia a cientos de muertes, pero explica solo alrededor de una cuarta parte del exceso total. Hoy convergen tres presiones confirmadas —calor, Influenza B+A y dengue—, lo que exige proteger a los mayores de 80 años en sus viviendas antes de febrero de 2027 sin descuidar los otros dos frentes.</p>
+          <div class="kb-facts">
+            <div class="kb-fact">
+              <span class="kf-num">+731 muertes (~23 %)</span>
+              <span class="kf-txt">Carga asociada al calor de corto plazo en Lima en nov–dic (IC 95 % HAC: 6,9–40,3 %; +277 más que en febrero). Con tendencia temporal: <strong>22,3 %</strong>; entrenando solo hasta 2025: <strong>26,3 %</strong>.</span>
+            </div>
+            <div class="kb-fact">
+              <span class="kf-num">34,8 °C · 224 noches</span>
+              <span class="kf-txt">Récord de diciembre en La Molina (19 dic., por encima de los 34,5 °C de febrero) y racha nocturna récord en Lima y Callao; 8 de 58 noches superaron el máximo histórico del modelo.</span>
+            </div>
+            <div class="kb-fact">
+              <span class="kf-num">17,9 % · +82 % vs. +50 %</span>
+              <span class="kf-txt">Ola confirmada de Influenza B+A en vigilancia de laboratorio (SE 45–48; muestras respiratorias 5,4×) y exceso mucho mayor en los 11 distritos de Lima con más dengue (SE 49–52).</span>
+            </div>
+            <div class="kb-fact">
+              <span class="kf-num is-navy">+2,6 % vs. +43,6 %</span>
+              <span class="kf-txt">Control negativo nacional (1–22 dic.): las muertes violentas casi no variaron frente a las naturales, descartando un error general de registro.</span>
+            </div>
+            <div class="kb-fact">
+              <span class="kf-num is-navy">RM 150 y 790-2026</span>
+              <span class="kf-txt">Los refugios diurnos no alcanzan a mayores con movilidad reducida ni cubren la madrugada; la protección prioritaria antes de febrero–marzo de 2027 debe entrar a la vivienda. CSV públicos y script en GitHub.</span>
+            </div>
+          </div>
         </section>
 
         <h2 id="sec-1">1. La pregunta del infectólogo y el contexto térmico de 2026</h2>

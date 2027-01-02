@@ -916,7 +916,41 @@ table.art-table tbody td.num, table.art-table thead th.num { text-align: right; 
   flex: 1;
 }
 
-/* ---- EN LIMPIO PARA EL DECISOR (cierre operativo por sección) ---- */
+/* ---- EN LIMPIO PARA EL DECISOR (portada en 2 pisos + cierre por sección) ---- */
+.bmj-keybox .kb-lead {
+  font-family: var(--serif);
+  font-size: 16.8px;
+  line-height: 1.5;
+  color: var(--ink);
+  font-weight: 500;
+  margin: 0 0 14px !important;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #c9ddf2;
+}
+.kb-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kb-fact {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.46;
+  color: var(--ink-body);
+}
+.kb-fact .kf-num {
+  font-family: var(--sans);
+  font-size: 13.2px;
+  font-weight: 800;
+  color: var(--crimson);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.kb-fact .kf-num.is-navy { color: var(--bmj-blue-dark); }
+.kb-fact .kf-txt { color: var(--ink-body); }
 .decisor-strip {
   background: #f5f8fc;
   border: 1px solid #d5e2f0;
@@ -952,6 +986,10 @@ table.art-table tbody td.num, table.art-table thead th.num { text-align: right; 
 }
 
 /* ---- RESPONSIVE ---- */
+@media (max-width: 640px) {
+  .kb-fact { grid-template-columns: 1fr; gap: 2px; padding-bottom: 6px; border-bottom: 1px dashed #d5e2f0; }
+  .kb-fact:last-child { border-bottom: none; padding-bottom: 0; }
+}
 @media (max-width: 960px) {
   .issue-lead { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .archive-grid { grid-template-columns: minmax(0, 1fr); }
