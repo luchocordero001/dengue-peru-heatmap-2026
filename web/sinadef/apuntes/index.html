@@ -80,12 +80,12 @@
       <div class="subnav-tabs">
         <a href="./" class="is-active">Portada · Vol. 1</a>
         <a href="#por-que-apuntes">¿Por qué Apuntes?</a>
-        <a href="calor-extremo-y-sindemia-peru-2026/">e03 · Calor extremo (v2)</a>
+        <a href="calor-extremo-y-sindemia-peru-2026/">e03 · Calor extremo (v3)</a>
         <a href="valor-transaccional-vigilancia-epidemiologica-2026/">e02 · Valor transaccional</a>
         <a href="los-muertos-ya-avisaron-dos-veces-2026/">e01 · Alerta temprana</a>
         <a href="../">Monitor en vivo ↗</a>
       </div>
-      <span class="subnav-oa">Base calibrada post-DNIe · SINADEF / DGE / Open-Meteo</span>
+      <span class="subnav-oa">Base calibrada post-DNIe · SINADEF / DGE / FluNet / Open-Meteo</span>
     </div>
   </nav>
 
@@ -118,31 +118,31 @@
         <div class="cat-tag">
           Análisis · Clima, Salud y Sindemia
           <span class="sep">|</span>
-          <span class="dt">1 de enero de 2027 · e03 · Revisión abierta v2</span>
+          <span class="dt">1 de enero de 2027 · e03 · Revisión abierta v3</span>
         </div>
         <h2 class="lead-h1">
           <a href="calor-extremo-y-sindemia-peru-2026/">Dos excesos, dos relojes: cuánto reproduce el calor extremo en el Perú, qué deja sin explicar en diciembre de 2026 y qué hacer antes de febrero de 2027</a>
         </h2>
-        <p class="lead-sub">Evaluación contrafactual con modelos de rezagos distribuidos (SINADEF 2024–2026), diagnóstico diferencial multicausal y plan operativo sobre la RM N.° 150-2026-MINSA.</p>
+        <p class="lead-sub">Evaluación contrafactual con modelos de rezagos distribuidos (SINADEF 2024–2026), integración de vigilancia viral (FluNet) y dengue (DGE), y plan operativo sobre las RM N.° 150 y N.° 790-2026/MINSA.</p>
         <div class="byline-row">
           <strong>Luis Cordero-Muñoz</strong> · Médico cirujano, Magíster en Salud Pública · Observatorio de Mortalidad Perú
         </div>
         <p class="lead-excerpt">
-          <strong>Actualizado a v2 tras escrutinio metodológico abierto:</strong> en Lima, la carga absoluta asociada al calor en nov–dic (<strong>+731 muertes</strong>) supera la del verano récord de febrero (<strong>+453</strong>), pero equivale solo al <strong>23,0 % [IC 95 %: 7,7–40,2 %]</strong> del exceso total (<strong>26,3 % [3,2–54,3 %]</strong> entrenando únicamente hasta dic. 2025). Incluye sensibilidad en 6 métricas térmicas, contraste formal domicilio vs. hospital, siete hipótesis competitivas abiertas, análisis de cobertura efectiva de refugios térmicos y código reproducible en GitHub.
+          <strong>Actualizado a v3 tras dos rondas de escrutinio metodológico abierto:</strong> recalcula los intervalos con covarianza HAC Newey-West y bootstrap por bloques móviles (7 y 14 días), cuantifica la extrapolación térmica en Lima (incluidos los 34,8 °C de La Molina el 19 dic. y 224 noches cálidas), integra la evidencia del repositorio —positividad de Influenza FluNet (14,7–17,9 %), control negativo de muertes violentas y gradiente intra-Lima de dengue— y publica los CSV diarios agregados en GitHub para reproducibilidad directa en un comando.
         </p>
         <div class="action-row">
-          <a href="calor-extremo-y-sindemia-peru-2026/" class="btn btn-primary">Leer e03 (v2) →</a>
-          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03_v2.pdf">⬇ Descargar PDF v2 (A4)</a>
-          <a href="calor-extremo-y-sindemia-peru-2026/#revision-abierta" class="btn btn-outline">↻ Ver registro v1 → v2</a>
+          <a href="calor-extremo-y-sindemia-peru-2026/" class="btn btn-primary">Leer e03 (v3) →</a>
+          <a href="pdf/calor-extremo-y-sindemia-peru-2026.pdf" class="btn btn-crimson" download="Calor_Extremo_y_Sindemia_Peru_2026_Apuntes_e03_v3.pdf">⬇ Descargar PDF v3 (A4)</a>
+          <a href="calor-extremo-y-sindemia-peru-2026/#revision-abierta" class="btn btn-outline">↻ Ver registro v1 → v3</a>
         </div>
       </div>
 
       <aside class="lead-fig-card">
-        <a href="calor-extremo-y-sindemia-peru-2026/#figura-2" title="Ver Figura 2 (v2) en el artículo">
-          <img src="img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 v2 · Evaluación contrafactual DLNM con intervalos de confianza" loading="eager" />
+        <a href="calor-extremo-y-sindemia-peru-2026/#figura-2" title="Ver Figura 2 (v3) en el artículo">
+          <img src="img/figura3b-dlnm-contrafactual-calor-2026.png" alt="Figura 2 v3 · Evaluación contrafactual DLNM con intervalos HAC y bootstrap por bloques" loading="eager" />
         </a>
         <p class="lead-fig-cap">
-          <strong>Figura 2 (e03 · v2).</strong> Observado 2026 frente al modelo térmico (Tmax &gt; 27,1 °C), paradoja absoluta (+731 vs. +453), validación pre-2026 fuera de muestra e intervalos de confianza al 95 %.
+          <strong>Figura 2 (e03 · v3).</strong> Observado 2026 frente al modelo térmico (Tmax &gt; 27,1 °C), intervalos HAC y bootstrap por bloques móviles, sensibilidad con tendencia e integración con FluNet y dengue DGE.
         </p>
       </aside>
     </section>
